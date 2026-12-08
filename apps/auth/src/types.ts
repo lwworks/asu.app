@@ -8,6 +8,12 @@ export type Bindings = {
   BETTER_AUTH_URL: string;
   JWT_SECRET: string;
   CORS_ORIGINS: string;
+  /** Resend API key. If unset (local dev), emails are logged instead of sent. */
+  RESEND_API_KEY?: string;
+  /** Sender, e.g. `ASÜ.APP <noreply@xn--as-yka.app>`. Domain must be verified in Resend. */
+  EMAIL_FROM?: string;
+  /** Public web app URL used for links in emails, e.g. https://xn--as-yka.app */
+  APP_URL?: string;
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

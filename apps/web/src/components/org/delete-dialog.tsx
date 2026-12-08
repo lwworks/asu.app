@@ -12,11 +12,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useOrg } from "@/context/org";
+import { deleteOrg, errorMessage } from "@/lib/api";
 import { useNavigate } from "@tanstack/react-router";
 import { Trash2Icon } from "lucide-react";
 import { useState } from "react";
-
-const AUTH_URL = import.meta.env.VITE_AUTH_URL;
+import { toast } from "sonner";
 
 export const OrgDeleteDialog = ({
   orgId,
@@ -48,30 +48,35 @@ export const OrgDeleteDialog = ({
     setError(null);
     setLoading(true);
     try {
-      const res = await fetch(`${AUTH_URL}/api/orgs/${orgId}`, {
-        method: "DELETE",
-        credentials: "include",
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error ?? "Fehler beim Löschen");
-      }
-
-      const remaining = (await refreshOrgs()) ?? [];
-      setOpen(false);
-      setConfirmation("");
-
-      if (remaining.length > 0) {
-        await switchOrg(remaining[0].orgId);
-        navigate({ to: "/" });
-      } else {
-        clearCurrentOrg();
-        navigate({ to: "/neue-organisation" });
-      }
+      await deleteOrg(orgId);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unbekannter Fehler");
+      setError(
+        errorMessage(err, "Die Organisation konnte nicht gelöscht werden.")
+      );
       setLoading(false);
+      return;
     }
+
+    const remaining = ((await refreshOrgs()) ?? []).filter(
+      (o) => o.orgId !== orgId
+    );
+    setOpen(false);
+    setConfirmation("");
+    setLoading(false);
+    toast.success(`„${orgName}“ wurde gelöscht.`);
+
+    const next = remaining[0];
+    if (next) {
+      try {
+        await switchOrg(next.orgId);
+        navigate({ to: "/" });
+        return;
+      } catch {
+        // Fall through to the onboarding page.
+      }
+    }
+    clearCurrentOrg();
+    navigate({ to: "/willkommen" });
   };
 
   return (
@@ -114,9 +119,11 @@ export const OrgDeleteDialog = ({
             type="button"
             variant="destructive"
             onClick={handleDelete}
-            disabled={!matches || loading}
+            disabled={!matches}
+            loading={loading}
+            loadingText="Wird gelöscht…"
           >
-            {loading ? "Lösche..." : "Endgültig löschen"}
+            Endgültig löschen
           </Button>
         </DialogFooter>
       </DialogContent>

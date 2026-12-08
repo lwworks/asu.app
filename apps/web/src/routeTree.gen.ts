@@ -17,10 +17,13 @@ import { Route as AnmeldenRouteImport } from './routes/anmelden'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as EinladungCodeRouteImport } from './routes/einladung/$code'
+import { Route as AuthedWillkommenRouteImport } from './routes/_authed/willkommen'
 import { Route as AuthedNeueOrganisationRouteImport } from './routes/_authed/neue-organisation'
+import { Route as AuthedEinladungenRouteImport } from './routes/_authed/einladungen'
 import { Route as AppPersonalRouteImport } from './routes/_app/personal'
 import { Route as AppEinstellungenRouteImport } from './routes/_app/einstellungen'
-import { Route as AuthedEinladungCodeRouteImport } from './routes/_authed/einladung/$code'
+import { Route as AppEinstellungenEinladenRouteImport } from './routes/_app/einstellungen_.einladen'
 import { Route as AppEinsatzOperationSlugIndexRouteImport } from './routes/_app/einsatz/$operationSlug/index'
 import { Route as AppEinsatzOperationSlugTruppsRouteImport } from './routes/_app/einsatz/$operationSlug/trupps'
 import { Route as AppEinsatzOperationSlugExportRouteImport } from './routes/_app/einsatz/$operationSlug/export'
@@ -53,9 +56,24 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const EinladungCodeRoute = EinladungCodeRouteImport.update({
+  id: '/einladung/$code',
+  path: '/einladung/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthedWillkommenRoute = AuthedWillkommenRouteImport.update({
+  id: '/willkommen',
+  path: '/willkommen',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedNeueOrganisationRoute = AuthedNeueOrganisationRouteImport.update({
   id: '/neue-organisation',
   path: '/neue-organisation',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedEinladungenRoute = AuthedEinladungenRouteImport.update({
+  id: '/einladungen',
+  path: '/einladungen',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AppPersonalRoute = AppPersonalRouteImport.update({
@@ -68,11 +86,12 @@ const AppEinstellungenRoute = AppEinstellungenRouteImport.update({
   path: '/einstellungen',
   getParentRoute: () => AppRoute,
 } as any)
-const AuthedEinladungCodeRoute = AuthedEinladungCodeRouteImport.update({
-  id: '/einladung/$code',
-  path: '/einladung/$code',
-  getParentRoute: () => AuthedRoute,
-} as any)
+const AppEinstellungenEinladenRoute =
+  AppEinstellungenEinladenRouteImport.update({
+    id: '/einstellungen_/einladen',
+    path: '/einstellungen/einladen',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppEinsatzOperationSlugIndexRoute =
   AppEinsatzOperationSlugIndexRouteImport.update({
     id: '/einsatz/$operationSlug/',
@@ -99,8 +118,11 @@ export interface FileRoutesByFullPath {
   '/registrieren': typeof RegistrierenRoute
   '/einstellungen': typeof AppEinstellungenRoute
   '/personal': typeof AppPersonalRoute
+  '/einladungen': typeof AuthedEinladungenRoute
   '/neue-organisation': typeof AuthedNeueOrganisationRoute
-  '/einladung/$code': typeof AuthedEinladungCodeRoute
+  '/willkommen': typeof AuthedWillkommenRoute
+  '/einladung/$code': typeof EinladungCodeRoute
+  '/einstellungen/einladen': typeof AppEinstellungenEinladenRoute
   '/einsatz/$operationSlug/export': typeof AppEinsatzOperationSlugExportRoute
   '/einsatz/$operationSlug/trupps': typeof AppEinsatzOperationSlugTruppsRoute
   '/einsatz/$operationSlug/': typeof AppEinsatzOperationSlugIndexRoute
@@ -112,8 +134,11 @@ export interface FileRoutesByTo {
   '/registrieren': typeof RegistrierenRoute
   '/einstellungen': typeof AppEinstellungenRoute
   '/personal': typeof AppPersonalRoute
+  '/einladungen': typeof AuthedEinladungenRoute
   '/neue-organisation': typeof AuthedNeueOrganisationRoute
-  '/einladung/$code': typeof AuthedEinladungCodeRoute
+  '/willkommen': typeof AuthedWillkommenRoute
+  '/einladung/$code': typeof EinladungCodeRoute
+  '/einstellungen/einladen': typeof AppEinstellungenEinladenRoute
   '/einsatz/$operationSlug/export': typeof AppEinsatzOperationSlugExportRoute
   '/einsatz/$operationSlug/trupps': typeof AppEinsatzOperationSlugTruppsRoute
   '/einsatz/$operationSlug': typeof AppEinsatzOperationSlugIndexRoute
@@ -127,9 +152,12 @@ export interface FileRoutesById {
   '/registrieren': typeof RegistrierenRoute
   '/_app/einstellungen': typeof AppEinstellungenRoute
   '/_app/personal': typeof AppPersonalRoute
+  '/_authed/einladungen': typeof AuthedEinladungenRoute
   '/_authed/neue-organisation': typeof AuthedNeueOrganisationRoute
+  '/_authed/willkommen': typeof AuthedWillkommenRoute
+  '/einladung/$code': typeof EinladungCodeRoute
   '/_app/': typeof AppIndexRoute
-  '/_authed/einladung/$code': typeof AuthedEinladungCodeRoute
+  '/_app/einstellungen_/einladen': typeof AppEinstellungenEinladenRoute
   '/_app/einsatz/$operationSlug/export': typeof AppEinsatzOperationSlugExportRoute
   '/_app/einsatz/$operationSlug/trupps': typeof AppEinsatzOperationSlugTruppsRoute
   '/_app/einsatz/$operationSlug/': typeof AppEinsatzOperationSlugIndexRoute
@@ -143,8 +171,11 @@ export interface FileRouteTypes {
     | '/registrieren'
     | '/einstellungen'
     | '/personal'
+    | '/einladungen'
     | '/neue-organisation'
+    | '/willkommen'
     | '/einladung/$code'
+    | '/einstellungen/einladen'
     | '/einsatz/$operationSlug/export'
     | '/einsatz/$operationSlug/trupps'
     | '/einsatz/$operationSlug/'
@@ -156,8 +187,11 @@ export interface FileRouteTypes {
     | '/registrieren'
     | '/einstellungen'
     | '/personal'
+    | '/einladungen'
     | '/neue-organisation'
+    | '/willkommen'
     | '/einladung/$code'
+    | '/einstellungen/einladen'
     | '/einsatz/$operationSlug/export'
     | '/einsatz/$operationSlug/trupps'
     | '/einsatz/$operationSlug'
@@ -170,9 +204,12 @@ export interface FileRouteTypes {
     | '/registrieren'
     | '/_app/einstellungen'
     | '/_app/personal'
+    | '/_authed/einladungen'
     | '/_authed/neue-organisation'
+    | '/_authed/willkommen'
+    | '/einladung/$code'
     | '/_app/'
-    | '/_authed/einladung/$code'
+    | '/_app/einstellungen_/einladen'
     | '/_app/einsatz/$operationSlug/export'
     | '/_app/einsatz/$operationSlug/trupps'
     | '/_app/einsatz/$operationSlug/'
@@ -184,6 +221,7 @@ export interface RootRouteChildren {
   AnmeldenRoute: typeof AnmeldenRoute
   HomepageRoute: typeof HomepageRoute
   RegistrierenRoute: typeof RegistrierenRoute
+  EinladungCodeRoute: typeof EinladungCodeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -230,11 +268,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/einladung/$code': {
+      id: '/einladung/$code'
+      path: '/einladung/$code'
+      fullPath: '/einladung/$code'
+      preLoaderRoute: typeof EinladungCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authed/willkommen': {
+      id: '/_authed/willkommen'
+      path: '/willkommen'
+      fullPath: '/willkommen'
+      preLoaderRoute: typeof AuthedWillkommenRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/neue-organisation': {
       id: '/_authed/neue-organisation'
       path: '/neue-organisation'
       fullPath: '/neue-organisation'
       preLoaderRoute: typeof AuthedNeueOrganisationRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/einladungen': {
+      id: '/_authed/einladungen'
+      path: '/einladungen'
+      fullPath: '/einladungen'
+      preLoaderRoute: typeof AuthedEinladungenRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_app/personal': {
@@ -251,12 +310,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEinstellungenRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_authed/einladung/$code': {
-      id: '/_authed/einladung/$code'
-      path: '/einladung/$code'
-      fullPath: '/einladung/$code'
-      preLoaderRoute: typeof AuthedEinladungCodeRouteImport
-      parentRoute: typeof AuthedRoute
+    '/_app/einstellungen_/einladen': {
+      id: '/_app/einstellungen_/einladen'
+      path: '/einstellungen/einladen'
+      fullPath: '/einstellungen/einladen'
+      preLoaderRoute: typeof AppEinstellungenEinladenRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/einsatz/$operationSlug/': {
       id: '/_app/einsatz/$operationSlug/'
@@ -345,6 +404,15 @@ declare module './routes/_app/personal' {
     FileRoutesByPath['/_app/personal']['fullPath']
   >
 }
+declare module './routes/_authed/einladungen' {
+  const createFileRoute: CreateFileRoute<
+    '/_authed/einladungen',
+    FileRoutesByPath['/_authed/einladungen']['parentRoute'],
+    FileRoutesByPath['/_authed/einladungen']['id'],
+    FileRoutesByPath['/_authed/einladungen']['path'],
+    FileRoutesByPath['/_authed/einladungen']['fullPath']
+  >
+}
 declare module './routes/_authed/neue-organisation' {
   const createFileRoute: CreateFileRoute<
     '/_authed/neue-organisation',
@@ -352,6 +420,24 @@ declare module './routes/_authed/neue-organisation' {
     FileRoutesByPath['/_authed/neue-organisation']['id'],
     FileRoutesByPath['/_authed/neue-organisation']['path'],
     FileRoutesByPath['/_authed/neue-organisation']['fullPath']
+  >
+}
+declare module './routes/_authed/willkommen' {
+  const createFileRoute: CreateFileRoute<
+    '/_authed/willkommen',
+    FileRoutesByPath['/_authed/willkommen']['parentRoute'],
+    FileRoutesByPath['/_authed/willkommen']['id'],
+    FileRoutesByPath['/_authed/willkommen']['path'],
+    FileRoutesByPath['/_authed/willkommen']['fullPath']
+  >
+}
+declare module './routes/einladung/$code' {
+  const createFileRoute: CreateFileRoute<
+    '/einladung/$code',
+    FileRoutesByPath['/einladung/$code']['parentRoute'],
+    FileRoutesByPath['/einladung/$code']['id'],
+    FileRoutesByPath['/einladung/$code']['path'],
+    FileRoutesByPath['/einladung/$code']['fullPath']
   >
 }
 declare module './routes/_app/index' {
@@ -363,13 +449,13 @@ declare module './routes/_app/index' {
     FileRoutesByPath['/_app/']['fullPath']
   >
 }
-declare module './routes/_authed/einladung/$code' {
+declare module './routes/_app/einstellungen_.einladen' {
   const createFileRoute: CreateFileRoute<
-    '/_authed/einladung/$code',
-    FileRoutesByPath['/_authed/einladung/$code']['parentRoute'],
-    FileRoutesByPath['/_authed/einladung/$code']['id'],
-    FileRoutesByPath['/_authed/einladung/$code']['path'],
-    FileRoutesByPath['/_authed/einladung/$code']['fullPath']
+    '/_app/einstellungen_/einladen',
+    FileRoutesByPath['/_app/einstellungen_/einladen']['parentRoute'],
+    FileRoutesByPath['/_app/einstellungen_/einladen']['id'],
+    FileRoutesByPath['/_app/einstellungen_/einladen']['path'],
+    FileRoutesByPath['/_app/einstellungen_/einladen']['fullPath']
   >
 }
 declare module './routes/_app/einsatz/$operationSlug/export' {
@@ -404,6 +490,7 @@ interface AppRouteChildren {
   AppEinstellungenRoute: typeof AppEinstellungenRoute
   AppPersonalRoute: typeof AppPersonalRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppEinstellungenEinladenRoute: typeof AppEinstellungenEinladenRoute
   AppEinsatzOperationSlugExportRoute: typeof AppEinsatzOperationSlugExportRoute
   AppEinsatzOperationSlugTruppsRoute: typeof AppEinsatzOperationSlugTruppsRoute
   AppEinsatzOperationSlugIndexRoute: typeof AppEinsatzOperationSlugIndexRoute
@@ -413,6 +500,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppEinstellungenRoute: AppEinstellungenRoute,
   AppPersonalRoute: AppPersonalRoute,
   AppIndexRoute: AppIndexRoute,
+  AppEinstellungenEinladenRoute: AppEinstellungenEinladenRoute,
   AppEinsatzOperationSlugExportRoute: AppEinsatzOperationSlugExportRoute,
   AppEinsatzOperationSlugTruppsRoute: AppEinsatzOperationSlugTruppsRoute,
   AppEinsatzOperationSlugIndexRoute: AppEinsatzOperationSlugIndexRoute,
@@ -421,13 +509,15 @@ const AppRouteChildren: AppRouteChildren = {
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface AuthedRouteChildren {
+  AuthedEinladungenRoute: typeof AuthedEinladungenRoute
   AuthedNeueOrganisationRoute: typeof AuthedNeueOrganisationRoute
-  AuthedEinladungCodeRoute: typeof AuthedEinladungCodeRoute
+  AuthedWillkommenRoute: typeof AuthedWillkommenRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedEinladungenRoute: AuthedEinladungenRoute,
   AuthedNeueOrganisationRoute: AuthedNeueOrganisationRoute,
-  AuthedEinladungCodeRoute: AuthedEinladungCodeRoute,
+  AuthedWillkommenRoute: AuthedWillkommenRoute,
 }
 
 const AuthedRouteWithChildren =
@@ -439,6 +529,7 @@ const rootRouteChildren: RootRouteChildren = {
   AnmeldenRoute: AnmeldenRoute,
   HomepageRoute: HomepageRoute,
   RegistrierenRoute: RegistrierenRoute,
+  EinladungCodeRoute: EinladungCodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -32,15 +32,17 @@ This is an emergency operations management application ("ASÜ.APP") built with R
 
 ### Auth: BetterAuth on Hono
 
-- Auth server in `apps/auth/` — email+password and email OTP login
-- PostgreSQL database on Hetzner, Drizzle ORM
-- Custom routes for orgs, invites, sync tokens
+- Auth server in `apps/auth/` (Cloudflare Worker) — email+password and email OTP login (OTP sign-in does not create accounts)
+- Cloudflare D1 (SQLite) database, Drizzle ORM; migrations in `apps/auth/migrations/`
+- Emails via Resend (`apps/auth/src/email/`); without `RESEND_API_KEY` they are logged instead
+- Custom routes for orgs, members, invites (email-bound one-time codes), sync tokens
 - JWT sync tokens signed with shared secret (verified by CF Worker)
 
 ### Organizations
 
 - Users belong to organizations via memberships (admin | member)
-- Invite-based onboarding with expiring codes
+- Invites are bound to one email address each and expire after 7 days; `/einladung/$code` is public
+- Onboarding: `/registrieren` → `/willkommen` (create org or accept pending invite)
 - Org switcher in frontend — switching remounts LiveStore with new storeId
 
 ### State Management: Livestore (Event-Sourcing)
@@ -80,7 +82,7 @@ File-based routing in `apps/web/src/routes/`:
 - Parameterized routes use `$` prefix: `/einsatz/$operationSlug`
 - Route loaders fetch params: `loader: async ({ params }) => params.operationSlug`
 - `routeTree.gen.ts` is auto-generated
-- Auth routes: `/anmelden`, `/registrieren`, `/einladung/$code`, `/organisationen`
+- Auth routes: `/anmelden`, `/registrieren`, `/einladung/$code` (public), `/willkommen`, `/einladungen`, `/neue-organisation`
 
 ### UI Components
 

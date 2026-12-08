@@ -3,7 +3,7 @@ import type { AppEnv } from "./types.ts";
 import { getDb } from "./db.ts";
 import { getAuth } from "./auth.ts";
 import orgsRoutes from "./routes/orgs.ts";
-import invitesRoutes from "./routes/invites.ts";
+import invitesRoutes, { orgInvitesRoutes } from "./routes/invites.ts";
 import syncTokenRoutes from "./routes/sync-token.ts";
 import filesRoutes from "./routes/files.ts";
 
@@ -15,10 +15,16 @@ app.onError((err, c) => {
   const origins = c.env.CORS_ORIGINS?.split(",") ?? [];
   const origin = c.req.header("Origin");
   const allowedOrigin = origin && origins.includes(origin) ? origin : "";
-  const res = c.json({ error: String(err) }, 500);
+  const res = c.json(
+    {
+      error: "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.",
+      code: "internal_error",
+    },
+    500
+  );
   if (allowedOrigin) {
-    c.res.headers.set("Access-Control-Allow-Origin", allowedOrigin);
-    c.res.headers.set("Access-Control-Allow-Credentials", "true");
+    res.headers.set("Access-Control-Allow-Origin", allowedOrigin);
+    res.headers.set("Access-Control-Allow-Credentials", "true");
   }
   return res;
 });
@@ -58,7 +64,7 @@ app.use("*", async (c, next) => {
 // Initialize db + auth per request
 app.use("*", async (c, next) => {
   const db = getDb(c.env.DB);
-  const auth = getAuth(db, c.env);
+  const auth = getAuth(db, c.env, c.executionCtx);
   c.set("db", db);
   c.set("auth", auth);
   return next();
@@ -79,11 +85,16 @@ app.all("/api/auth/*", async (c) => {
 });
 
 // Custom routes
+app.route("/api/orgs/:orgId/invites", orgInvitesRoutes);
 app.route("/api/orgs", orgsRoutes);
-app.route("/api", invitesRoutes);
+app.route("/api/invites", invitesRoutes);
 app.route("/api/sync-token", syncTokenRoutes);
 app.route("/api/files", filesRoutes);
 
 app.get("/api/health", (c) => c.json({ status: "ok" }));
+
+app.notFound((c) =>
+  c.json({ error: "Nicht gefunden.", code: "not_found" }, 404)
+);
 
 export default app;

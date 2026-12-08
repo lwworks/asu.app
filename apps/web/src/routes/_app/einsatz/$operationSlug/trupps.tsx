@@ -1,3 +1,4 @@
+import { OperationAlerts } from "@/components/operation/alerts/operation-alerts";
 import { Header } from "@/components/layout/header";
 import { Main } from "@/components/layout/main";
 import { OperationSquads } from "@/components/operation/squads/overview";
@@ -26,6 +27,7 @@ function Squads() {
           { label: "Trupps", href: "/einsatz/$operationSlug/trupps" },
           { label: "Export", href: "/einsatz/$operationSlug/export" },
         ]}
+        center={<OperationAlerts operation={operation} />}
       />
       <Main>
         <OperationSquads

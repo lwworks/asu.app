@@ -14,6 +14,8 @@ import {
   ArchiveIcon,
   EllipsisVerticalIcon,
   EyeIcon,
+  ShieldIcon,
+  ShieldOffIcon,
   TextCursorInputIcon,
 } from "lucide-react";
 
@@ -30,6 +32,21 @@ export const SquadOptionsMenu = ({
   const handleArchiveSquad = () => {
     store.commit(
       events.squadArchived({ id: squad.id, archivedAt: currentTime })
+    );
+  };
+
+  const handleToggleSafetyTeam = () => {
+    const safetyTeam = !squad.safetyTeam;
+    store.commit(events.squadSafetyTeamChanged({ id: squad.id, safetyTeam }));
+    store.commit(
+      events.squadLogCreatedWithText({
+        id: crypto.randomUUID(),
+        squadId: squad.id,
+        text: safetyTeam
+          ? "Als Sicherheitstrupp eingeteilt"
+          : "Nicht mehr Sicherheitstrupp",
+        timestamp: currentTime,
+      })
     );
   };
 
@@ -60,6 +77,21 @@ export const SquadOptionsMenu = ({
         <DropdownMenuItem onClick={handleEditSquadName}>
           <TextCursorInputIcon className="size-3.5" />
           <span>Trupp umbenennen</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          disabled={squad.status === "ended" || squad.status === "archived"}
+          onClick={handleToggleSafetyTeam}
+        >
+          {squad.safetyTeam ? (
+            <ShieldOffIcon className="size-3.5" />
+          ) : (
+            <ShieldIcon className="size-3.5" />
+          )}
+          <span>
+            {squad.safetyTeam
+              ? "Nicht mehr Sicherheitstrupp"
+              : "Als Sicherheitstrupp einteilen"}
+          </span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem

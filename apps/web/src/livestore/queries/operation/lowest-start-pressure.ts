@@ -4,9 +4,10 @@ import { queryDb } from "@livestore/livestore";
 export const lowestStartPressure$ = (squadId: string) => {
   return queryDb(
     tables.squadMembers
-      .where({ squadId })
+      .where({ squadId, removedAt: null })
+      .where("startPressure", ">", 0)
       .orderBy("startPressure", "asc")
-      .first(),
+      .first({ fallback: () => null }),
     {
       label: "lowest-start-pressure",
     }

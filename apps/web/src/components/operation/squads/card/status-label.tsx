@@ -11,7 +11,7 @@ export const StatusLabel = ({ status }: { status: string }) => {
   return (
     <div
       className={cn(
-        "h-5 rounded-full w-fit px-2 flex items-center font-normal text-sm",
+        "h-5 rounded-full w-fit px-2 flex items-center font-normal text-sm shrink-0 whitespace-nowrap",
         status === "active" && "bg-primary text-primary-foreground",
         status === "paused" && "bg-primary text-primary-foreground",
         status === "standby" && "bg-secondary text-secondary-foreground",

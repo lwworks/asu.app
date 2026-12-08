@@ -19,19 +19,22 @@ import { UserMenu } from "./user-menu";
 export const Header = ({
   breadcrumbs,
   tabs,
+  center,
   children,
 }: {
   breadcrumbs?: { label: string; href: string }[];
   tabs?: HeaderTab[];
+  /** Content centered in the header row, e.g. operation alerts. */
+  center?: React.ReactNode;
   children?: React.ReactNode;
 }) => {
   const { currentTime } = useCurrentTime();
 
   return (
     <header className="border-b px-8">
-      <div className="flex items-center justify-between h-16">
-        <Breadcrumb>
-          <BreadcrumbList>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 h-16">
+        <Breadcrumb className="min-w-0 overflow-hidden">
+          <BreadcrumbList className="flex-nowrap">
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
                 <Link to="/">
@@ -40,22 +43,31 @@ export const Header = ({
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
-            <BreadcrumbItem>
+            <BreadcrumbItem className="min-w-0 whitespace-nowrap">
               <OrgSwitcher />
             </BreadcrumbItem>
-            {breadcrumbs?.map((breadcrumb) => (
+            {breadcrumbs?.map((breadcrumb, index) => (
               <Fragment key={breadcrumb.href}>
                 <BreadcrumbSeparator />
-                <BreadcrumbItem>
+                <BreadcrumbItem
+                  className={
+                    index === breadcrumbs.length - 1
+                      ? "min-w-16"
+                      : "shrink-0 whitespace-nowrap"
+                  }
+                >
                   <BreadcrumbLink asChild>
-                    <Link to={breadcrumb.href}>{breadcrumb.label}</Link>
+                    <Link to={breadcrumb.href} className="block truncate">
+                      {breadcrumb.label}
+                    </Link>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
               </Fragment>
             ))}
           </BreadcrumbList>
         </Breadcrumb>
-        <div className="flex items-center">
+        <div className="flex justify-center">{center}</div>
+        <div className="flex items-center justify-end">
           {children}
           <div className="w-44 flex items-center gap-2">
             <ClockIcon className="size-4 text-primary" />

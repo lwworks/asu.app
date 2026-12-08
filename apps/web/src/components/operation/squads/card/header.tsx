@@ -3,7 +3,13 @@ import { Input } from "@/components/ui/input";
 import { useCurrentTime } from "@/context/current-time";
 import { events } from "@/livestore/schema";
 import type { Squad } from "@/livestore/schema/operation/squad";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useStore } from "@livestore/react";
+import { ShieldIcon } from "lucide-react";
 import { useState } from "react";
 import { SquadOptionsMenu } from "./options-menu";
 import { StatusLabel } from "./status-label";
@@ -38,7 +44,7 @@ export const SquadHeader = ({
 
   return (
     <CardHeader className="h-17 py-0! pr-4.5 flex items-center justify-between bg-white/4 flex-none border-b">
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3 min-w-0">
         {editSquadName ? (
           <Input
             name="name"
@@ -55,9 +61,26 @@ export const SquadHeader = ({
             autoComplete="off"
           />
         ) : (
-          <CardTitle>{squad.name}</CardTitle>
+          <CardTitle className="whitespace-nowrap truncate">{squad.name}</CardTitle>
         )}
+        <div className="flex items-center gap-1.5 shrink-0">
         <StatusLabel status={squad.status} />
+        {squad.safetyTeam && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div
+                aria-label="Sicherheitstrupp"
+                className="size-5 shrink-0 rounded-full flex items-center justify-center bg-primary text-primary-foreground"
+              >
+                <ShieldIcon className="size-3" strokeWidth={2.5} />
+              </div>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Sicherheitstrupp</p>
+            </TooltipContent>
+          </Tooltip>
+        )}
+        </div>
       </div>
       {!readOnly && (
         <SquadOptionsMenu squad={squad} setEditSquadName={setEditSquadName} />

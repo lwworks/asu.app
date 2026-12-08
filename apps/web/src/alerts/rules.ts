@@ -1,0 +1,133 @@
+import {
+  computePressure,
+  PRESSURE_CONFIG,
+  squadStartPressure,
+  type PauseInterval,
+  type PressureReading,
+  type PressureState,
+} from "@/lib/pressure";
+import type { Squad } from "@/livestore/schema/operation/squad";
+import type { SquadMember } from "@/livestore/schema/operation/squad-member";
+import type { ActiveAlert, Alert, AlertSeverity } from "./types";
+
+/** After this time an acknowledged but unresolved alert sounds again. */
+export const ACKNOWLEDGEMENT_SNOOZE_MS = 2 * 60_000;
+
+export type SquadSnapshot = {
+  squad: Pick<
+    Squad,
+    "id" | "name" | "status" | "safetyTeam" | "startedAt" | "operationId"
+  >;
+  members: Pick<SquadMember, "startPressure" | "removedAt">[];
+  readings: PressureReading[];
+  pauses: PauseInterval[];
+};
+
+export const squadPressureState = (
+  { squad, members, readings, pauses }: SquadSnapshot,
+  now: Date
+): PressureState | null => {
+  if (!squad.startedAt) return null;
+  return computePressure({
+    startPressure: squadStartPressure(members),
+    startedAt: squad.startedAt,
+    readings,
+    pauses,
+    now,
+  });
+};
+
+export const evaluateAlerts = ({
+  operationId,
+  squads,
+  now,
+}: {
+  operationId: string;
+  squads: SquadSnapshot[];
+  now: Date;
+}): Alert[] => {
+  const alerts: Alert[] = [];
+
+  const active = squads.filter(({ squad }) => squad.status === "active");
+  // A paused safety team (mask off, outside the hazard area) is available too.
+  const availableSafetyTeams = squads.filter(
+    ({ squad, members }) =>
+      squad.safetyTeam &&
+      (squad.status === "standby" || squad.status === "paused") &&
+      members.some((member) => member.removedAt === null)
+  );
+
+  if (active.length > 0 && availableSafetyTeams.length === 0) {
+    alerts.push({
+      key: `safety-team-missing:${operationId}`,
+      type: "safety-team-missing",
+      severity: "critical",
+      operationId,
+      text: "Kein Sicherheitstrupp in Bereitstellung.",
+    });
+  }
+
+  for (const snapshot of active) {
+    const { squad } = snapshot;
+    const state = squadPressureState(snapshot, now);
+    if (!state) continue;
+
+    if (state.predicted <= PRESSURE_CONFIG.criticalPressure) {
+      alerts.push({
+        key: `pressure-critical:${squad.id}`,
+        type: "pressure-critical",
+        severity: "critical",
+        operationId,
+        squadId: squad.id,
+        text: `${squad.name} muss den Rückzug antreten.`,
+      });
+    }
+
+    const overdueBy =
+      state.minutesSinceReading - PRESSURE_CONFIG.checkIntervalMinutes;
+    if (overdueBy >= 0) {
+      alerts.push({
+        key: `pressure-check-overdue:${squad.id}:${state.anchor.timestamp.getTime()}`,
+        type: "pressure-check-overdue",
+        severity: "warning",
+        operationId,
+        squadId: squad.id,
+        text: `Druckabfrage bei ${squad.name} erforderlich.`,
+      });
+    }
+  }
+
+  return alerts;
+};
+
+const severityOrder: Record<AlertSeverity, number> = {
+  critical: 0,
+  warning: 1,
+};
+
+export const applyAcknowledgements = (
+  alerts: Alert[],
+  acknowledgements: { alertKey: string; acknowledgedAt: Date }[],
+  now: Date
+): ActiveAlert[] => {
+  const latest = new Map<string, Date>();
+  for (const { alertKey, acknowledgedAt } of acknowledgements) {
+    const previous = latest.get(alertKey);
+    if (!previous || acknowledgedAt > previous) {
+      latest.set(alertKey, acknowledgedAt);
+    }
+  }
+  return alerts
+    .map((alert) => {
+      const acknowledgedAt = latest.get(alert.key) ?? null;
+      const muted =
+        acknowledgedAt !== null &&
+        now.getTime() - acknowledgedAt.getTime() < ACKNOWLEDGEMENT_SNOOZE_MS;
+      return { ...alert, acknowledgedAt, muted };
+    })
+    .sort(
+      (a, b) =>
+        Number(a.muted) - Number(b.muted) ||
+        severityOrder[a.severity] - severityOrder[b.severity]
+    );
+};

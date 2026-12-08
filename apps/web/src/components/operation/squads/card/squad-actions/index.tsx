@@ -15,7 +15,12 @@ export const SquadActions = ({
   return (
     <div className="relative grid grid-cols-2 gap-2">
       {squad.status === "standby" && (
-        <StartOperationForm squadId={squad.id} memberCount={members.length} />
+        <StartOperationForm
+          squad={squad}
+          memberCount={
+            members.filter((member) => member.removedAt === null).length
+          }
+        />
       )}
       {squad.status === "active" && (
         <>

@@ -75,7 +75,7 @@ export const SquadLogs = ({
   }, [logs.length]);
 
   return (
-    <div className="flex flex-col flex-1 min-h-0">
+    <div className="flex flex-col flex-1 min-h-48">
       <div className="px-6 pt-6 flex text-xs uppercase text-muted-foreground/50 font-medium tracking-wider border-b pb-3 flex-none">
         <div className="w-17 shrink-0">Zeit</div>
         <div className="grow">Meldung</div>
@@ -112,24 +112,24 @@ export const SquadLogs = ({
           onSubmit={handleSubmitLog}
         >
           <Field className="grow">
-            <FieldLabel htmlFor="text" className="sr-only">
+            <FieldLabel htmlFor={`text-${squadId}`} className="sr-only">
               Meldung
             </FieldLabel>
             <Input
               name="text"
-              id="text"
+              id={`text-${squadId}`}
               type="text"
               placeholder="Meldung"
               autoComplete="off"
             />
           </Field>
           <Field className="w-25">
-            <FieldLabel htmlFor="pressure" className="sr-only">
+            <FieldLabel htmlFor={`pressure-${squadId}`} className="sr-only">
               Druck
             </FieldLabel>
             <Input
               name="pressure"
-              id="pressure"
+              id={`pressure-${squadId}`}
               type="number"
               placeholder="Druck"
               autoComplete="off"

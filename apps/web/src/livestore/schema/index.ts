@@ -6,12 +6,18 @@ import {
   operationsTable,
 } from "./operation";
 import {
+  alertAcknowledgementsTable,
+  alertEvents,
+  alertMaterializers,
+} from "./operation/alert";
+import {
   operationNotesEvents,
   operationNotesMaterializers,
   operationNotesTable,
 } from "./operation/note";
 import {
   squadsEvents,
+  squadPausesTable,
   squadsMaterializers,
   squadsTable,
 } from "./operation/squad";
@@ -32,6 +38,8 @@ export const tables = {
   operations: operationsTable,
   operationNotes: operationNotesTable,
   squads: squadsTable,
+  squadPauses: squadPausesTable,
+  alertAcknowledgements: alertAcknowledgementsTable,
   squadLogs: squadLogsTable,
   squadMembers: squadMembersTable,
   forces: forcesTable,
@@ -42,6 +50,7 @@ export const events = {
   ...operationsEvents,
   ...operationNotesEvents,
   ...squadsEvents,
+  ...alertEvents,
   ...squadLogsEvents,
   ...squadMembersEvents,
   ...forcesEvents,
@@ -51,6 +60,7 @@ const materializers = {
   ...operationsMaterializers,
   ...operationNotesMaterializers,
   ...squadsMaterializers,
+  ...alertMaterializers,
   ...squadLogsMaterializers,
   ...squadMembersMaterializers,
   ...forcesMaterializers,

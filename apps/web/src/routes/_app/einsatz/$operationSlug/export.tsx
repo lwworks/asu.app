@@ -1,3 +1,4 @@
+import { OperationAlerts } from "@/components/operation/alerts/operation-alerts";
 import { Header } from "@/components/layout/header";
 import { Main } from "@/components/layout/main";
 import { operation$ } from "@/livestore/queries/operation";
@@ -25,6 +26,7 @@ function Export() {
           { label: "Trupps", href: "/einsatz/$operationSlug/trupps" },
           { label: "Export", href: "/einsatz/$operationSlug/export" },
         ]}
+        center={<OperationAlerts operation={operation} />}
       />
       <Main>Export</Main>
     </>

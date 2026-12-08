@@ -1,4 +1,6 @@
+import type { AlertSeverity } from "@/alerts/types";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { cn } from "@/lib/cn";
 import { squadMembers$ } from "@/livestore/queries/operation/squad-members";
 import type { Squad } from "@/livestore/schema/operation/squad";
 import type { SquadMember } from "@/livestore/schema/operation/squad-member";
@@ -15,9 +17,12 @@ import { SquadStats } from "./stats";
 export const SquadCard = ({
   squad,
   readOnly = false,
+  alert = null,
 }: {
   squad: Squad;
   readOnly?: boolean;
+  /** Most severe open alert of this squad, highlights the card. */
+  alert?: { severity: AlertSeverity; muted: boolean } | null;
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const { store } = useStore();
@@ -30,10 +35,22 @@ export const SquadCard = ({
   return (
     <Card
       ref={cardRef}
-      className="w-96 shrink-0 py-0 gap-0 h-full flex flex-col overflow-hidden"
+      className={cn(
+        "relative w-96 shrink-0 py-0 gap-0 h-full flex flex-col overflow-hidden"
+      )}
     >
+      {alert && (
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute inset-0 z-10 rounded-[inherit] ring-2 ring-inset",
+            alert.severity === "critical" ? "ring-destructive" : "ring-primary",
+            !alert.muted && "animate-[pulse_1.2s_ease-in-out_infinite]"
+          )}
+        />
+      )}
       <SquadHeader squad={squad} readOnly={readOnly} />
-      <CardContent className="p-0 flex-1 flex flex-col min-h-0">
+      <CardContent className="p-0 flex-1 flex flex-col min-h-0 overflow-y-auto">
         <SquadMembers squad={squad} members={members} readOnly={readOnly} />
         {(squad.status === "active" || squad.status === "paused") && (
           <SquadStats squad={squad} members={members} />

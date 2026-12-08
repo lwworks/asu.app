@@ -42,14 +42,14 @@ export const OrgSwitcher = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="flex items-center gap-2 hover:text-foreground transition-colors outline-hidden cursor-pointer focus-visible:ring-[3px] focus-visible:ring-ring/50 rounded-sm"
+        className="flex max-w-full min-w-0 items-center gap-2 hover:text-foreground transition-colors outline-hidden cursor-pointer focus-visible:ring-[3px] focus-visible:ring-ring/50 rounded-sm"
         aria-label={
           pendingCount > 0
             ? `${currentOrg.name} – Organisation wechseln, ${pendingCount} offene ${pendingCount === 1 ? "Einladung" : "Einladungen"}`
             : `${currentOrg.name} – Organisation wechseln`
         }
       >
-        <span className="relative">
+        <span className="relative shrink-0">
           <OrgLogo
             name={currentOrg.name}
             logoUrl={currentOrg.logoUrl}
@@ -62,8 +62,8 @@ export const OrgSwitcher = () => {
             />
           )}
         </span>
-        {currentOrg.name}
-        <ChevronsUpDownIcon className="size-3.5" aria-hidden="true" />
+        <span className="truncate">{currentOrg.name}</span>
+        <ChevronsUpDownIcon className="size-3.5 shrink-0" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-56">
         {orgs.map((org) => (

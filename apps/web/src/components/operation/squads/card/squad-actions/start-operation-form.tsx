@@ -8,23 +8,26 @@ import {
 } from "@/components/ui/tooltip";
 import { useCurrentTime } from "@/context/current-time";
 import { cn } from "@/lib/utils";
+import { PRESSURE_CONFIG } from "@/lib/pressure";
 import { validateTimeInput } from "@/lib/validate-time-input";
 import { lowestStartPressure$ } from "@/livestore/queries/operation/lowest-start-pressure";
 import { events } from "@/livestore/schema";
+import type { Squad } from "@/livestore/schema/operation/squad";
 import { useStore } from "@livestore/react";
 import { format } from "date-fns";
 import { PlayIcon } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 export const StartOperationForm = ({
-  squadId,
+  squad,
   memberCount,
   className,
 }: {
-  squadId: string;
+  squad: Squad;
   memberCount: number;
   className?: string;
 }) => {
+  const squadId = squad.id;
   const { store } = useStore();
   const { currentTime } = useCurrentTime();
   const [inputError, setInputError] = useState<string>("");
@@ -42,7 +45,9 @@ export const StartOperationForm = ({
       }
       startTime = time!;
     }
-    const { startPressure } = store.query(lowestStartPressure$(squadId));
+    const startPressure =
+      store.query(lowestStartPressure$(squadId))?.startPressure ??
+      PRESSURE_CONFIG.defaultStartPressure;
     store.commit(events.squadStarted({ id: squadId, startedAt: startTime }));
     store.commit(
       events.squadLogCreatedWithTextAndPressure({

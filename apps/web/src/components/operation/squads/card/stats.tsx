@@ -3,49 +3,18 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { squadPressureState } from "@/alerts/rules";
 import { useCurrentTime } from "@/context/current-time";
 import { cn } from "@/lib/cn";
-import { duration } from "@/lib/duration";
+import { formatDuration } from "@/lib/duration";
+import { activeMs, PRESSURE_CONFIG } from "@/lib/pressure";
+import { squadPauses$ } from "@/livestore/queries/operation/alerts";
 import { logsWithPressure$ } from "@/livestore/queries/operation/logs-with-pressure";
-import { squadLogs$ } from "@/livestore/queries/operation/squad-logs";
-import type { Squad } from "@/livestore/schema/operation/squad";
+import type { Squad, SquadPause } from "@/livestore/schema/operation/squad";
 import type { SquadLog } from "@/livestore/schema/operation/squad-log";
 import type { SquadMember } from "@/livestore/schema/operation/squad-member";
 import { useStore } from "@livestore/react";
-import { differenceInMinutes, differenceInSeconds } from "date-fns";
 import { AlertTriangleIcon } from "lucide-react";
-
-const predictedPressure = (
-  startPressure: number,
-  startTime: Date | null,
-  currentTime: Date,
-  logs: SquadLog[],
-  defaultBarsPerMinute: number
-) => {
-  if (!startTime || !startPressure) return 0;
-  let duration = differenceInSeconds(currentTime, startTime) / 60;
-  let barsPerMinute = defaultBarsPerMinute;
-  let latestPressure = startPressure;
-
-  const logsWithLowerPressures = logs.filter(
-    (log) => log.pressure !== null && log.pressure < startPressure
-  );
-  if (logsWithLowerPressures.length > 0) {
-    const logWithLowestPressure = logsWithLowerPressures.sort(
-      (a, b) => a.pressure! - b.pressure!
-    )[0];
-    latestPressure = logWithLowestPressure.pressure!;
-    duration =
-      differenceInSeconds(logWithLowestPressure.timestamp, startTime) / 60;
-    barsPerMinute = (startPressure - latestPressure) / duration;
-    duration =
-      differenceInSeconds(currentTime, logWithLowestPressure.timestamp) / 60;
-  }
-  return Math.max(
-    Math.ceil((latestPressure - duration * barsPerMinute) / 5) * 5,
-    0
-  );
-};
 
 export const SquadStats = ({
   squad,
@@ -56,31 +25,30 @@ export const SquadStats = ({
 }) => {
   const { currentTime } = useCurrentTime();
   const { store } = useStore();
-  const logs = store.useQuery(squadLogs$(squad.id)) as SquadLog[];
   const logsWithPressure = store.useQuery(
     logsWithPressure$(squad.id)
   ) as SquadLog[];
-  const latestLogWithPressure =
-    logsWithPressure.length > 0 ? logsWithPressure[0] : null;
+  const pauses = store.useQuery(squadPauses$(squad.id)) as SquadPause[];
 
-  const defaultBarsPerMinute = 10;
-  const defaultStartPressure = 300;
-  const criticalPressure = 60;
-  const pressureUpdateInterval = 10;
-
-  const startPressure =
-    members
-      .filter((member) => member.startPressure !== null)
-      .sort((a, b) => a.startPressure! - b.startPressure!)[0]?.startPressure ??
-    defaultStartPressure;
-
-  const pressure = predictedPressure(
-    startPressure,
-    squad.startedAt,
-    currentTime,
-    logs,
-    defaultBarsPerMinute
+  const state = squadPressureState(
+    {
+      squad,
+      members,
+      readings: logsWithPressure.map((log) => ({
+        pressure: log.pressure!,
+        timestamp: log.timestamp,
+      })),
+      pauses,
+    },
+    currentTime
   );
+  const pressure = state?.predicted ?? 0;
+  const criticalPressure = PRESSURE_CONFIG.criticalPressure;
+  const pressureCheckDue =
+    squad.status === "active" &&
+    !!state &&
+    state.minutesSinceReading >= PRESSURE_CONFIG.checkIntervalMinutes;
+  const barMax = Math.max(PRESSURE_CONFIG.defaultStartPressure, pressure);
 
   return (
     <div>
@@ -92,7 +60,9 @@ export const SquadStats = ({
               squad.startedAt && "text-white"
             )}
           >
-            {squad.startedAt ? duration(squad.startedAt, currentTime) : "00:00"}
+            {squad.startedAt
+              ? formatDuration(activeMs(squad.startedAt, currentTime, pauses))
+              : "00:00"}
           </div>
           <div className="text-sm uppercase tracking-wider text-muted-foreground">
             im Einsatz
@@ -118,22 +88,16 @@ export const SquadStats = ({
                 </TooltipContent>
               </Tooltip>
             ) : (
-              <>
-                {latestLogWithPressure &&
-                  differenceInMinutes(
-                    currentTime,
-                    latestLogWithPressure.timestamp
-                  ) >= pressureUpdateInterval && (
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <AlertTriangleIcon className="size-6 text-destructive" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Druckabfrage erforderlich.</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  )}
-              </>
+              pressureCheckDue && (
+                <Tooltip>
+                  <TooltipTrigger>
+                    <AlertTriangleIcon className="size-6 text-destructive" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Druckabfrage erforderlich.</p>
+                  </TooltipContent>
+                </Tooltip>
+              )
             )}
           </div>
           <div className="text-sm uppercase tracking-wider text-muted-foreground">
@@ -154,7 +118,7 @@ export const SquadStats = ({
             "h-full bg-primary",
             pressure <= criticalPressure && "bg-destructive"
           )}
-          style={{ width: `${(pressure / 300) * 100}%` }}
+          style={{ width: `${Math.min(100, (pressure / barMax) * 100)}%` }}
         />
         {pressure >= 50 && (
           <div className="absolute inset-y-0 left-1/6 w-px -translate-x-px bg-zinc-800" />

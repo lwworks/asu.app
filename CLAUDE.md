@@ -91,6 +91,14 @@ File-based routing in `apps/web/src/routes/`:
 - Tailwind CSS with custom OKLch color scheme (primary: #F1FF00)
 - Lucide React for icons
 
+### UI Copy: Keep It Minimal
+
+The app is used under pressure during live operations. Every line of text competes with what matters.
+
+- Don't add explanatory hints, helper texts or status explanations ("Ton kommt in 2 Min. wieder", "Nach dem Start steht kein … mehr bereit"). Users know the domain and their own actions.
+- Communicate state through visuals (color, icon, emphasis) rather than sentences.
+- Only show text that the user needs to act on right now. When in doubt, leave it out.
+
 ### Path Aliases
 
 `@/*` maps to `./src/*` (configured in apps/web/tsconfig.app.json)

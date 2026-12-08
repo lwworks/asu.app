@@ -1,4 +1,5 @@
 import {
+  AlertSoundSetting,
   FontSizeSetting,
   ModeSetting,
   SquadOrderSetting,
@@ -35,6 +36,9 @@ export const UiSettingsDrawer = () => {
             </Button>
           </DrawerClose>
         </DrawerHeader>
+        <div className="p-6 border-b space-y-6">
+          <AlertSoundSetting />
+        </div>
         <div className="p-6 border-b space-y-6">
           <SquadOrderSetting />
         </div>

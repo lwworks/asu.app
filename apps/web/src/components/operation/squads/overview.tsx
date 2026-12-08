@@ -1,3 +1,4 @@
+import { useOperationAlerts } from "@/alerts/use-operation-alerts";
 import { SquadCard } from "@/components/operation/squads/card";
 import { operationSquads$ } from "@/livestore/queries/operation/squads";
 import { uiSettings$ } from "@/livestore/queries/ui-settings";
@@ -23,6 +24,7 @@ export const OperationSquads = ({
   const { store } = useStore();
   const squads = store.useQuery(operationSquads$(operationId));
   const uiSettings = store.useQuery(uiSettings$);
+  const alerts = useOperationAlerts(operationId);
 
   const sortedSquads = useMemo(() => {
     return [...squads].sort((a, b) => {
@@ -40,7 +42,13 @@ export const OperationSquads = ({
     <section className="p-8 h-full overflow-x-auto">
       <div className="h-full flex gap-8 items-stretch">
         {sortedSquads.map((squad) => (
-          <SquadCard key={squad.id} squad={squad} readOnly={readOnly} />
+          <SquadCard
+            key={squad.id}
+            squad={squad}
+            readOnly={readOnly}
+            // alerts are sorted: unmuted first, then by severity
+            alert={alerts.find((alert) => alert.squadId === squad.id) ?? null}
+          />
         ))}
         {!readOnly && <NewSquadButton operationId={operationId} />}
         <div className="w-px shrink-0" />

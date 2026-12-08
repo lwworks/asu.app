@@ -1,9 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { getDownloadUrl } from "@/lib/s3";
+import { alertAcknowledgements$ } from "@/livestore/queries/operation/alerts";
 import { operationNotes$ } from "@/livestore/queries/operation/notes";
 import { squadLogs$ } from "@/livestore/queries/operation/squad-logs";
 import { operationSquads$ } from "@/livestore/queries/operation/squads";
 import type { Operation } from "@/livestore/schema/operation";
+import type { AlertAcknowledgement } from "@/livestore/schema/operation/alert";
 import type { OperationNote } from "@/livestore/schema/operation/note";
 import type { Squad } from "@/livestore/schema/operation/squad";
 import type { SquadLog } from "@/livestore/schema/operation/squad-log";
@@ -71,6 +73,37 @@ const NotesCollector = ({
     }));
     onEntries("notes", entries);
   }, [notes, operationId, onEntries]);
+
+  return null;
+};
+
+const AlertAcknowledgementsCollector = ({
+  operationId,
+  squads,
+  onEntries,
+}: {
+  operationId: string;
+  squads: Squad[];
+  onEntries: (key: string, entries: EventEntry[]) => void;
+}) => {
+  const { store } = useStore();
+  const acknowledgements = store.useQuery(
+    alertAcknowledgements$(operationId)
+  ) as AlertAcknowledgement[];
+
+  useEffect(() => {
+    const squadNames = new Map(squads.map((squad) => [squad.id, squad.name]));
+    const entries: EventEntry[] = acknowledgements.map((ack) => ({
+      id: ack.id,
+      timestamp: ack.acknowledgedAt,
+      source: (ack.squadId && squadNames.get(ack.squadId)) || "Einsatz",
+      text: `Meldung quittiert: ${ack.title.replace(/\.$/, "")}${
+        ack.userName ? ` (${ack.userName})` : ""
+      }`,
+      pressure: null,
+    }));
+    onEntries("alert-acknowledgements", entries);
+  }, [acknowledgements, squads, onEntries]);
 
   return null;
 };
@@ -158,6 +191,11 @@ export const OperationEventLog = ({
       ))}
       <NotesCollector
         operationId={operation.id}
+        onEntries={handleEntries}
+      />
+      <AlertAcknowledgementsCollector
+        operationId={operation.id}
+        squads={squads}
         onEntries={handleEntries}
       />
       <div className="relative flex-1 min-h-0">

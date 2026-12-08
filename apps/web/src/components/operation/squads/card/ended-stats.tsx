@@ -1,15 +1,9 @@
-import type { Squad } from "@/livestore/schema/operation/squad";
+import { formatDuration } from "@/lib/duration";
+import { activeMs } from "@/lib/pressure";
+import { squadPauses$ } from "@/livestore/queries/operation/alerts";
+import type { Squad, SquadPause } from "@/livestore/schema/operation/squad";
 import type { SquadMember } from "@/livestore/schema/operation/squad-member";
-import { differenceInSeconds } from "date-fns";
-
-const formatDuration = (totalSeconds: number) => {
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  return `${hours > 0 ? `${hours.toString().padStart(2, "0")}:` : ""}${minutes
-    .toString()
-    .padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
-};
+import { useStore } from "@livestore/react";
 
 export const EndedStats = ({
   squad,
@@ -18,15 +12,14 @@ export const EndedStats = ({
   squad: Squad;
   members: SquadMember[];
 }) => {
+  const { store } = useStore();
+  const pauses = store.useQuery(squadPauses$(squad.id)) as SquadPause[];
+  // Pauses still open at the end (ended while paused) run until endedAt.
   const activeDuration =
     squad.startedAt && squad.endedAt
       ? formatDuration(
-        Math.max(
-          differenceInSeconds(squad.endedAt, squad.startedAt) -
-          Math.floor((squad.totalPausedMs ?? 0) / 1000),
-          0
+          activeMs(squad.startedAt, squad.endedAt, pauses, squad.endedAt)
         )
-      )
       : null;
 
   const highestStartPressure = Math.max(

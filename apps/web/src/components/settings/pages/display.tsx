@@ -1,4 +1,5 @@
 import {
+  AlertSoundSetting,
   FontSizeSetting,
   ModeSetting,
   SquadOrderSetting,
@@ -15,7 +16,10 @@ export function DisplaySettingsPage() {
       />
       <div className="space-y-6">
         <SettingsSection title="Einsatz">
-          <SquadOrderSetting />
+          <div className="space-y-6">
+            <AlertSoundSetting />
+            <SquadOrderSetting />
+          </div>
         </SettingsSection>
         <SettingsSection title="Gerät & Anzeige">
           <div className="space-y-6">

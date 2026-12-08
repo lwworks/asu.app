@@ -39,6 +39,22 @@ export const squadsTable = State.SQLite.table({
 
 export type Squad = typeof squadsTable.Type;
 
+/** One row per pause, derived from the pause/resume events. */
+export const squadPausesTable = State.SQLite.table({
+  name: "squadPause",
+  columns: {
+    id: State.SQLite.text({ primaryKey: true }),
+    squadId: State.SQLite.text(),
+    pausedAt: State.SQLite.integer({ schema: Schema.DateFromNumber }),
+    resumedAt: State.SQLite.integer({
+      schema: Schema.DateFromNumber,
+      nullable: true,
+    }),
+  },
+});
+
+export type SquadPause = typeof squadPausesTable.Type;
+
 export const squadsEvents = {
   squadCreated: Events.synced({
     name: "v1.SquadCreated",
@@ -90,6 +106,10 @@ export const squadsEvents = {
     name: "v1.SquadNameUpdated",
     schema: Schema.Struct({ id: Schema.String, name: Schema.String }),
   }),
+  squadSafetyTeamChanged: Events.synced({
+    name: "v1.SquadSafetyTeamChanged",
+    schema: Schema.Struct({ id: Schema.String, safetyTeam: Schema.Boolean }),
+  }),
 };
 
 export const squadsMaterializers = State.SQLite.materializers(squadsEvents, {
@@ -117,10 +137,24 @@ export const squadsMaterializers = State.SQLite.materializers(squadsEvents, {
     squadsTable.update({ endPressuresCompletedAt }).where({ id }),
   "v1.SquadArchived": ({ id, archivedAt }) =>
     squadsTable.update({ archivedAt, status: "archived" }).where({ id }),
-  "v1.SquadPaused": ({ id, pausedAt }) =>
+  "v1.SquadPaused": ({ id, pausedAt }) => [
     squadsTable.update({ status: "paused", pausedAt }).where({ id }),
-  "v1.SquadResumed": ({ id, totalPausedMs }) =>
-    squadsTable.update({ status: "active", pausedAt: null, totalPausedMs }).where({ id }),
+    squadPausesTable.insert({
+      id: `${id}-${pausedAt.getTime()}`,
+      squadId: id,
+      pausedAt,
+    }).onConflict("id", "ignore"),
+  ],
+  "v1.SquadResumed": ({ id, resumedAt, totalPausedMs }) => [
+    squadsTable
+      .update({ status: "active", pausedAt: null, totalPausedMs })
+      .where({ id }),
+    squadPausesTable
+      .update({ resumedAt })
+      .where({ squadId: id, resumedAt: null }),
+  ],
   "v1.SquadNameUpdated": ({ id, name }) =>
     squadsTable.update({ name }).where({ id }),
+  "v1.SquadSafetyTeamChanged": ({ id, safetyTeam }) =>
+    squadsTable.update({ safetyTeam }).where({ id }),
 });

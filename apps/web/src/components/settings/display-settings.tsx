@@ -1,3 +1,5 @@
+import { playAlertTone, unlockAudio } from "@/alerts/sound";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { uiSettings$ } from "@/livestore/queries/ui-settings";
@@ -15,9 +17,12 @@ import {
   ClockIcon,
   MonitorIcon,
   MoonIcon,
+  PlayIcon,
   SunIcon,
   TabletIcon,
   TabletSmartphoneIcon,
+  Volume2Icon,
+  VolumeXIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -47,6 +52,44 @@ function Setting({
       </div>
       {children}
     </div>
+  );
+}
+
+export function AlertSoundSetting() {
+  const [settings, update] = useUiSettings();
+  return (
+    <Setting label="Warnton">
+      <div className="flex gap-2">
+        <ToggleGroup
+          value={settings.alertSound === false ? "off" : "on"}
+          onValueChange={(v: "on" | "off") =>
+            v && update({ alertSound: v === "on" })
+          }
+          type="single"
+          variant="outline"
+          className="grow"
+        >
+          <ToggleGroupItem value="on" className="grow">
+            <Volume2Icon className="size-4 opacity-50" />
+            <span>An</span>
+          </ToggleGroupItem>
+          <ToggleGroupItem value="off" className="grow">
+            <VolumeXIcon className="size-4 opacity-50" />
+            <span>Aus</span>
+          </ToggleGroupItem>
+        </ToggleGroup>
+        <Button
+          variant="outline"
+          onClick={async () => {
+            await unlockAudio();
+            playAlertTone();
+          }}
+        >
+          <PlayIcon className="size-4 opacity-50" />
+          <span>Testen</span>
+        </Button>
+      </div>
+    </Setting>
   );
 }
 

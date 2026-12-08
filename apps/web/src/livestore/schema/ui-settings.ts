@@ -12,6 +12,8 @@ export const uiSettingsTable = State.SQLite.clientDocument({
     theme: Schema.Literal("light", "dark", "system"),
     fontSize: Schema.Literal("default", "lg", "xl"),
     squadOrder: Schema.Literal("status", "createdAt", "alphabetical"),
+    /** Alert sounds on this device; missing means on. */
+    alertSound: Schema.optional(Schema.Boolean),
   }),
   default: {
     id: SessionIdSymbol,
@@ -20,6 +22,7 @@ export const uiSettingsTable = State.SQLite.clientDocument({
       theme: "dark",
       fontSize: "default",
       squadOrder: "createdAt",
+      alertSound: true,
     },
   },
 });

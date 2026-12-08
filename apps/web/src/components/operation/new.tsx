@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { UserAvatar } from "@/components/user/avatar";
 import { useAuth } from "@/context/auth";
 import { useCurrentTime } from "@/context/current-time";
 import { cn } from "@/lib/cn";
@@ -22,7 +21,6 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
-  FieldTitle,
 } from "../ui/field";
 import { Input } from "../ui/input";
 
@@ -122,16 +120,6 @@ export const NewOperation = ({ className }: { className?: string }) => {
                 required
               />
             </Field>
-            {user && (
-              <Field>
-                <FieldTitle>Überwachende/r</FieldTitle>
-                <div className="flex items-center gap-3 text-sm">
-                  <UserAvatar name={user.name} image={user.image} size="sm" />
-                  <span className="text-foreground">{user.name}</span>
-                  <span className="text-muted-foreground">(du)</span>
-                </div>
-              </Field>
-            )}
           </FieldGroup>
         </CardContent>
         <CardFooter className="grid grid-cols-2 gap-2 border-t bg-white/4 pb-6">

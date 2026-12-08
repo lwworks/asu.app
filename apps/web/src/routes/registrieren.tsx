@@ -182,7 +182,7 @@ function RegistrierenPage() {
                     ? "email-hint"
                     : undefined
               }
-              className={emailLocked ? "bg-muted/50 text-muted-foreground" : undefined}
+              className={emailLocked ? "bg-muted/50" : undefined}
               disabled={loading}
               required
             />

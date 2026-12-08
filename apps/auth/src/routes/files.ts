@@ -1,15 +1,16 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { loadSession, requireAuth } from "../middleware/auth.ts";
-import { organization } from "../schema.ts";
+import { membership, organization } from "../schema.ts";
 import type { AppEnv } from "../types.ts";
 import { requireOrgAccess } from "../lib/access.ts";
 import { apiError } from "../lib/http.ts";
 
 const MAX_BYTES = 25 * 1024 * 1024;
 const KEY_RE =
-  /^(organizations|operations)\/[A-Za-z0-9._-]+\/[A-Za-z0-9._/-]+$/;
+  /^(organizations|operations|users)\/[A-Za-z0-9._-]+\/[A-Za-z0-9._/-]+$/;
 
 function isValidKey(key: string) {
   return KEY_RE.test(key) && !key.includes("..") && !key.endsWith("/");
@@ -18,6 +19,27 @@ function isValidKey(key: string) {
 async function denyUnlessOrgMember(c: Context<AppEnv>, orgId: string) {
   const access = await requireOrgAccess(c, orgId);
   return access instanceof Response ? access : null;
+}
+
+/**
+ * Avatars live under `users/<userId>/`. Only the user may write there; anyone
+ * who shares an organization with them may read (to show it next to their
+ * name, e.g. as record keeper of an operation).
+ */
+async function denyUnlessSharesOrg(c: Context<AppEnv>, ownerId: string) {
+  const selfId = c.get("user").id;
+  if (selfId === ownerId) return null;
+  const own = alias(membership, "own");
+  const [row] = await c
+    .get("db")
+    .select({ orgId: own.orgId })
+    .from(own)
+    .innerJoin(membership, eq(membership.orgId, own.orgId))
+    .where(and(eq(own.userId, selfId), eq(membership.userId, ownerId)))
+    .limit(1);
+  return row
+    ? null
+    : apiError(c, 403, "forbidden", "Kein Zugriff auf diese Datei.");
 }
 
 /**
@@ -53,6 +75,10 @@ app.put("/", requireAuth, async (c) => {
     if (denied) return denied;
   }
 
+  if (key.startsWith("users/") && key.split("/")[1] !== c.get("user").id) {
+    return apiError(c, 403, "forbidden", "Kein Zugriff auf diese Datei.");
+  }
+
   const body = c.req.raw.body;
   if (!body) {
     return apiError(c, 400, "missing_body", "Keine Datei übermittelt.");
@@ -80,6 +106,11 @@ app.get("/", async (c) => {
 
   if (!isPublic && key.startsWith("organizations/")) {
     const denied = await denyUnlessOrgMember(c, key.split("/")[1]!);
+    if (denied) return denied;
+  }
+
+  if (key.startsWith("users/")) {
+    const denied = await denyUnlessSharesOrg(c, key.split("/")[1]!);
     if (denied) return denied;
   }
 

@@ -9,7 +9,10 @@ export const operationsTable = State.SQLite.table({
     createdAt: State.SQLite.integer({
       schema: Schema.DateFromNumber,
     }),
+    /** Display name of the record keeper (Überwachende/r). */
     recordKeeper: State.SQLite.text({ nullable: true }),
+    /** User id of the record keeper; `null` for legacy free-text entries. */
+    recordKeeperId: State.SQLite.text({ nullable: true }),
     completedAt: State.SQLite.integer({
       nullable: true,
       schema: Schema.DateFromNumber,
@@ -32,11 +35,21 @@ export const operationsEvents = {
       slug: Schema.String,
       createdAt: Schema.Date,
       recordKeeper: Schema.String,
+      recordKeeperId: Schema.optional(Schema.String),
     }),
   }),
+  /** @deprecated Free-text record keeper. Use `recordKeeperAssigned`. */
   recordKeeperUpdated: Events.synced({
     name: "v1.RecordKeeperUpdated",
     schema: Schema.Struct({ id: Schema.String, recordKeeper: Schema.String }),
+  }),
+  recordKeeperAssigned: Events.synced({
+    name: "v1.RecordKeeperAssigned",
+    schema: Schema.Struct({
+      id: Schema.String,
+      userId: Schema.String,
+      name: Schema.String,
+    }),
   }),
   operationCompleted: Events.synced({
     name: "v1.OperationCompleted",
@@ -57,6 +70,7 @@ export const operationsMaterializers = State.SQLite.materializers(
       slug,
       createdAt,
       recordKeeper,
+      recordKeeperId,
     }) =>
       operationsTable.insert({
         id,
@@ -64,9 +78,16 @@ export const operationsMaterializers = State.SQLite.materializers(
         slug,
         createdAt,
         recordKeeper,
+        recordKeeperId: recordKeeperId ?? null,
       }),
     "v1.RecordKeeperUpdated": ({ id, recordKeeper }) =>
-      operationsTable.update({ recordKeeper }).where({ id }),
+      operationsTable
+        .update({ recordKeeper, recordKeeperId: null })
+        .where({ id }),
+    "v1.RecordKeeperAssigned": ({ id, userId, name }) =>
+      operationsTable
+        .update({ recordKeeper: name, recordKeeperId: userId })
+        .where({ id }),
     "v1.OperationCompleted": ({ id, completedAt }) =>
       operationsTable.update({ completedAt }).where({ id }),
     "v1.OperationArchived": ({ id, archivedAt }) =>

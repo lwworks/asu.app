@@ -1,4 +1,6 @@
 import { Button } from "@/components/ui/button";
+import { UserAvatar } from "@/components/user/avatar";
+import { useAuth } from "@/context/auth";
 import { useCurrentTime } from "@/context/current-time";
 import { cn } from "@/lib/cn";
 import { events } from "@/livestore/schema";
@@ -15,11 +17,18 @@ import {
   CardHeader,
   CardTitle,
 } from "../ui/card";
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "../ui/field";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldTitle,
+} from "../ui/field";
 import { Input } from "../ui/input";
 
 export const NewOperation = ({ className }: { className?: string }) => {
   const { currentTime } = useCurrentTime();
+  const { user } = useAuth();
   const [withFirstSquad, setWithFirstSquad] = useState<boolean>(false);
   const { store } = useStore();
   const navigate = useNavigate();
@@ -38,7 +47,6 @@ export const NewOperation = ({ className }: { className?: string }) => {
       `${format(createdAt, "yyyyMMdd-HHmm")}-${description}`,
       { lower: true, strict: true }
     );
-    const recordKeeper = formData.get("record-keeper") as string;
     const operationId = crypto.randomUUID();
     const squadId = crypto.randomUUID();
 
@@ -48,7 +56,8 @@ export const NewOperation = ({ className }: { className?: string }) => {
         description,
         slug,
         createdAt,
-        recordKeeper,
+        recordKeeper: user?.name ?? "",
+        recordKeeperId: user?.id,
       })
     );
     if (withFirstSquad) {
@@ -113,14 +122,16 @@ export const NewOperation = ({ className }: { className?: string }) => {
                 required
               />
             </Field>
-            <Field>
-              <FieldLabel htmlFor="record-keeper">Überwachende/r</FieldLabel>
-              <Input
-                id="record-keeper"
-                name="record-keeper"
-                placeholder="Max Mustermann"
-              />
-            </Field>
+            {user && (
+              <Field>
+                <FieldTitle>Überwachende/r</FieldTitle>
+                <div className="flex items-center gap-3 text-sm">
+                  <UserAvatar name={user.name} image={user.image} size="sm" />
+                  <span className="text-foreground">{user.name}</span>
+                  <span className="text-muted-foreground">(du)</span>
+                </div>
+              </Field>
+            )}
           </FieldGroup>
         </CardContent>
         <CardFooter className="grid grid-cols-2 gap-2 border-t bg-white/4 pb-6">

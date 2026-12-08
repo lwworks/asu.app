@@ -131,7 +131,7 @@ export function FirstStepsChecklist({ className }: { className?: string }) {
       title: "Wappen hochladen",
       description: "Damit alle sofort sehen, in welcher Organisation sie sind.",
       done: !!currentOrg.logoUrl,
-      action: { type: "link", to: "/einstellungen", hash: "wappen" },
+      action: { type: "link", to: "/einstellungen/organisation", hash: "wappen" },
     },
     {
       id: "forces",
@@ -261,7 +261,7 @@ type Step = {
   action:
     | {
         type: "link";
-        to: "/einstellungen" | "/einstellungen/einladen" | "/personal";
+        to: "/einstellungen/organisation" | "/einstellungen/einladen" | "/personal";
         hash?: string;
       }
     | { type: "focus"; elementId: string };

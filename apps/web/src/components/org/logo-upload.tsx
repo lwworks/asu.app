@@ -3,7 +3,8 @@ import { useOrg } from "@/context/org";
 import { orgLogoKey, uploadFile } from "@/lib/s3";
 import { Trash2Icon, UploadIcon } from "lucide-react";
 import { useRef, useState } from "react";
-import { OrgLogo, invalidateLogoCache } from "./logo";
+import { invalidateStoredImage } from "@/lib/stored-image";
+import { OrgLogo } from "./logo";
 
 const AUTH_URL = import.meta.env.VITE_AUTH_URL;
 
@@ -41,7 +42,7 @@ export const OrgLogoUpload = ({
       const key = orgLogoKey(orgId, file.name);
       const publicUrl = await uploadFile(file, key);
       await persistLogoUrl(publicUrl);
-      if (logoUrl) invalidateLogoCache(logoUrl);
+      if (logoUrl) invalidateStoredImage(logoUrl);
       await refreshOrgs();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unbekannter Fehler");
@@ -57,7 +58,7 @@ export const OrgLogoUpload = ({
     setUploading(true);
     try {
       await persistLogoUrl(null);
-      invalidateLogoCache(logoUrl);
+      invalidateStoredImage(logoUrl);
       await refreshOrgs();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unbekannter Fehler");

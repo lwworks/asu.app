@@ -5,7 +5,6 @@ import {
   CardAction,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -17,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { UserAvatar } from "@/components/user/avatar";
 import { useAuth } from "@/context/auth";
 import { useOrg } from "@/context/org";
 import {
@@ -34,7 +34,6 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { InlineConfirm } from "./inline-confirm";
 import { OpenInvites } from "./open-invites";
-import { LeaveOrg } from "./leave-org";
 import { LoadError } from "./load-error";
 import { ROLE_LABELS, formatDate, useRequest } from "./shared";
 
@@ -44,11 +43,9 @@ const COLUMNS =
 
 export function MembersCard({
   orgId,
-  orgName,
   isAdmin,
 }: {
   orgId: string;
-  orgName: string;
   isAdmin: boolean;
 }) {
   const { user } = useAuth();
@@ -62,7 +59,7 @@ export function MembersCard({
   return (
     <Card className="py-0 w-full gap-0">
       <CardHeader className="border-b pt-6 bg-white/4">
-        <CardTitle className="text-2xl">Mitglieder</CardTitle>
+        <CardTitle className="text-lg">Mitglieder</CardTitle>
         <CardDescription>
           {isAdmin
             ? "Lege fest, wer Zugriff auf diese Organisation hat."
@@ -110,15 +107,6 @@ export function MembersCard({
           <OpenInvites orgId={orgId} />
         </section>
       )}
-
-      <CardFooter className="border-t py-4">
-        <LeaveOrg
-          orgId={orgId}
-          orgName={orgName}
-          selfId={user?.id}
-          members={members.status === "success" ? members.data : null}
-        />
-      </CardFooter>
     </Card>
   );
 }
@@ -128,6 +116,7 @@ function MembersSkeleton() {
     <div aria-busy="true" aria-label="Mitglieder werden geladen" className="divide-y">
       {[0, 1, 2].map((i) => (
         <div key={i} className="flex items-center gap-4 py-3">
+          <Skeleton className="size-10 rounded-full" />
           <div className="flex-1 space-y-2">
             <Skeleton className="h-4 w-40" />
             <Skeleton className="h-3 w-56" />
@@ -278,7 +267,13 @@ function MemberRow({
   return (
     <li className="py-3">
       <div className={cn(COLUMNS, "flex flex-col gap-2")}>
-        <div className="min-w-0">
+        <div className="flex min-w-0 items-center gap-3">
+          <UserAvatar
+            name={member.name || member.email}
+            image={member.image}
+            size="lg"
+          />
+          <div className="min-w-0">
           <div className="flex items-center gap-2 min-w-0">
             <span className="truncate text-sm font-medium text-foreground">
               {member.name || member.email}
@@ -291,6 +286,7 @@ function MemberRow({
           </div>
           <div className="truncate text-sm text-muted-foreground">
             {member.email}
+          </div>
           </div>
         </div>
 

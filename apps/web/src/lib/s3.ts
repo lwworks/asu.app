@@ -92,3 +92,8 @@ export function orgLogoKey(orgId: string, fileName: string): string {
   const ext = fileName.includes(".") ? fileName.split(".").pop() : "";
   return `organizations/${orgId}/logo-${Date.now()}${ext ? `.${ext}` : ""}`;
 }
+
+export function userAvatarKey(userId: string, fileName: string): string {
+  const ext = fileName.includes(".") ? fileName.split(".").pop() : "";
+  return `users/${userId}/avatar-${Date.now()}${ext ? `.${ext}` : ""}`;
+}

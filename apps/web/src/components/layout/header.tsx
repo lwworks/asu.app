@@ -5,16 +5,16 @@ import {
   BreadcrumbList,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/visuals/logo";
-import { useAuth } from "@/context/auth";
 import { useCurrentTime } from "@/context/current-time";
 import { Link } from "@tanstack/react-router";
 import { format } from "date-fns";
-import { ClockIcon, LogOutIcon } from "lucide-react";
+import { ClockIcon } from "lucide-react";
 import { Fragment } from "react/jsx-runtime";
+import type { HeaderTab } from "./main-tabs";
 import { OrgSwitcher } from "./org-switcher";
 import { UiSettingsDrawer } from "./ui-settings-drawer";
+import { UserMenu } from "./user-menu";
 
 export const Header = ({
   breadcrumbs,
@@ -22,11 +22,10 @@ export const Header = ({
   children,
 }: {
   breadcrumbs?: { label: string; href: string }[];
-  tabs?: { label: string; href: string }[];
+  tabs?: HeaderTab[];
   children?: React.ReactNode;
 }) => {
   const { currentTime } = useCurrentTime();
-  const { signOut } = useAuth();
 
   return (
     <header className="border-b px-8">
@@ -63,9 +62,7 @@ export const Header = ({
             <div className="text-sm text-foreground">{format(currentTime, "dd.MM.yyyy HH:mm:ss")}</div>
           </div>
           <UiSettingsDrawer />
-          <Button variant="outline" size="icon" onClick={signOut} className="ml-2">
-            <LogOutIcon className="size-4" />
-          </Button>
+          <UserMenu />
         </div>
       </div>
       <ul className="flex -mb-px text-sm gap-4">
@@ -74,7 +71,7 @@ export const Header = ({
             <Link
               to={tab.href}
               className="flex items-end border-b border-transparent hover:text-foreground transition-all pb-3 h-8 data-[status=active]:border-primary data-[status=active]:text-foreground"
-              activeOptions={{ exact: true }}
+              activeOptions={{ exact: tab.exact ?? true }}
             >
               {tab.label}
             </Link>

@@ -1,15 +1,13 @@
 import { Header } from "@/components/layout/header";
 import { Main } from "@/components/layout/main";
+import { MAIN_TABS } from "@/components/layout/main-tabs";
 import { IconOutline } from "../visuals/icon-outline";
 
 export const NotFoundPage = () => {
   return (
     <>
       <Header
-        tabs={[
-          { label: "Einsätze", href: "/" },
-          { label: "Einstellungen", href: "/einstellungen" },
-        ]}
+        tabs={MAIN_TABS}
       />
       <Main className="flex flex-col items-center justify-center gap-4 pb-32">
         <div className="flex items-center gap-4">

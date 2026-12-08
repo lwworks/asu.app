@@ -1,9 +1,5 @@
-import { SettingsPage } from "@/components/pages/settings";
+import { SettingsLayout } from "@/components/settings/layout";
 
 export const Route = createFileRoute({
-  component: Settings,
+  component: SettingsLayout,
 });
-
-function Settings() {
-  return <SettingsPage />;
-}

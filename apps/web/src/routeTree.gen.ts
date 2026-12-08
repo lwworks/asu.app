@@ -23,7 +23,12 @@ import { Route as AuthedNeueOrganisationRouteImport } from './routes/_authed/neu
 import { Route as AuthedEinladungenRouteImport } from './routes/_authed/einladungen'
 import { Route as AppPersonalRouteImport } from './routes/_app/personal'
 import { Route as AppEinstellungenRouteImport } from './routes/_app/einstellungen'
-import { Route as AppEinstellungenEinladenRouteImport } from './routes/_app/einstellungen_.einladen'
+import { Route as AppEinstellungenIndexRouteImport } from './routes/_app/einstellungen/index'
+import { Route as AppEinstellungenProfilRouteImport } from './routes/_app/einstellungen/profil'
+import { Route as AppEinstellungenOrganisationRouteImport } from './routes/_app/einstellungen/organisation'
+import { Route as AppEinstellungenMitgliederRouteImport } from './routes/_app/einstellungen/mitglieder'
+import { Route as AppEinstellungenEinladenRouteImport } from './routes/_app/einstellungen/einladen'
+import { Route as AppEinstellungenDarstellungRouteImport } from './routes/_app/einstellungen/darstellung'
 import { Route as AppEinsatzOperationSlugIndexRouteImport } from './routes/_app/einsatz/$operationSlug/index'
 import { Route as AppEinsatzOperationSlugTruppsRouteImport } from './routes/_app/einsatz/$operationSlug/trupps'
 import { Route as AppEinsatzOperationSlugExportRouteImport } from './routes/_app/einsatz/$operationSlug/export'
@@ -86,11 +91,39 @@ const AppEinstellungenRoute = AppEinstellungenRouteImport.update({
   path: '/einstellungen',
   getParentRoute: () => AppRoute,
 } as any)
+const AppEinstellungenIndexRoute = AppEinstellungenIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppEinstellungenRoute,
+} as any)
+const AppEinstellungenProfilRoute = AppEinstellungenProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
+  getParentRoute: () => AppEinstellungenRoute,
+} as any)
+const AppEinstellungenOrganisationRoute =
+  AppEinstellungenOrganisationRouteImport.update({
+    id: '/organisation',
+    path: '/organisation',
+    getParentRoute: () => AppEinstellungenRoute,
+  } as any)
+const AppEinstellungenMitgliederRoute =
+  AppEinstellungenMitgliederRouteImport.update({
+    id: '/mitglieder',
+    path: '/mitglieder',
+    getParentRoute: () => AppEinstellungenRoute,
+  } as any)
 const AppEinstellungenEinladenRoute =
   AppEinstellungenEinladenRouteImport.update({
-    id: '/einstellungen_/einladen',
-    path: '/einstellungen/einladen',
-    getParentRoute: () => AppRoute,
+    id: '/einladen',
+    path: '/einladen',
+    getParentRoute: () => AppEinstellungenRoute,
+  } as any)
+const AppEinstellungenDarstellungRoute =
+  AppEinstellungenDarstellungRouteImport.update({
+    id: '/darstellung',
+    path: '/darstellung',
+    getParentRoute: () => AppEinstellungenRoute,
   } as any)
 const AppEinsatzOperationSlugIndexRoute =
   AppEinsatzOperationSlugIndexRouteImport.update({
@@ -116,13 +149,18 @@ export interface FileRoutesByFullPath {
   '/anmelden': typeof AnmeldenRoute
   '/homepage': typeof HomepageRoute
   '/registrieren': typeof RegistrierenRoute
-  '/einstellungen': typeof AppEinstellungenRoute
+  '/einstellungen': typeof AppEinstellungenRouteWithChildren
   '/personal': typeof AppPersonalRoute
   '/einladungen': typeof AuthedEinladungenRoute
   '/neue-organisation': typeof AuthedNeueOrganisationRoute
   '/willkommen': typeof AuthedWillkommenRoute
   '/einladung/$code': typeof EinladungCodeRoute
+  '/einstellungen/darstellung': typeof AppEinstellungenDarstellungRoute
   '/einstellungen/einladen': typeof AppEinstellungenEinladenRoute
+  '/einstellungen/mitglieder': typeof AppEinstellungenMitgliederRoute
+  '/einstellungen/organisation': typeof AppEinstellungenOrganisationRoute
+  '/einstellungen/profil': typeof AppEinstellungenProfilRoute
+  '/einstellungen/': typeof AppEinstellungenIndexRoute
   '/einsatz/$operationSlug/export': typeof AppEinsatzOperationSlugExportRoute
   '/einsatz/$operationSlug/trupps': typeof AppEinsatzOperationSlugTruppsRoute
   '/einsatz/$operationSlug/': typeof AppEinsatzOperationSlugIndexRoute
@@ -132,13 +170,17 @@ export interface FileRoutesByTo {
   '/anmelden': typeof AnmeldenRoute
   '/homepage': typeof HomepageRoute
   '/registrieren': typeof RegistrierenRoute
-  '/einstellungen': typeof AppEinstellungenRoute
   '/personal': typeof AppPersonalRoute
   '/einladungen': typeof AuthedEinladungenRoute
   '/neue-organisation': typeof AuthedNeueOrganisationRoute
   '/willkommen': typeof AuthedWillkommenRoute
   '/einladung/$code': typeof EinladungCodeRoute
+  '/einstellungen/darstellung': typeof AppEinstellungenDarstellungRoute
   '/einstellungen/einladen': typeof AppEinstellungenEinladenRoute
+  '/einstellungen/mitglieder': typeof AppEinstellungenMitgliederRoute
+  '/einstellungen/organisation': typeof AppEinstellungenOrganisationRoute
+  '/einstellungen/profil': typeof AppEinstellungenProfilRoute
+  '/einstellungen': typeof AppEinstellungenIndexRoute
   '/einsatz/$operationSlug/export': typeof AppEinsatzOperationSlugExportRoute
   '/einsatz/$operationSlug/trupps': typeof AppEinsatzOperationSlugTruppsRoute
   '/einsatz/$operationSlug': typeof AppEinsatzOperationSlugIndexRoute
@@ -150,14 +192,19 @@ export interface FileRoutesById {
   '/anmelden': typeof AnmeldenRoute
   '/homepage': typeof HomepageRoute
   '/registrieren': typeof RegistrierenRoute
-  '/_app/einstellungen': typeof AppEinstellungenRoute
+  '/_app/einstellungen': typeof AppEinstellungenRouteWithChildren
   '/_app/personal': typeof AppPersonalRoute
   '/_authed/einladungen': typeof AuthedEinladungenRoute
   '/_authed/neue-organisation': typeof AuthedNeueOrganisationRoute
   '/_authed/willkommen': typeof AuthedWillkommenRoute
   '/einladung/$code': typeof EinladungCodeRoute
   '/_app/': typeof AppIndexRoute
-  '/_app/einstellungen_/einladen': typeof AppEinstellungenEinladenRoute
+  '/_app/einstellungen/darstellung': typeof AppEinstellungenDarstellungRoute
+  '/_app/einstellungen/einladen': typeof AppEinstellungenEinladenRoute
+  '/_app/einstellungen/mitglieder': typeof AppEinstellungenMitgliederRoute
+  '/_app/einstellungen/organisation': typeof AppEinstellungenOrganisationRoute
+  '/_app/einstellungen/profil': typeof AppEinstellungenProfilRoute
+  '/_app/einstellungen/': typeof AppEinstellungenIndexRoute
   '/_app/einsatz/$operationSlug/export': typeof AppEinsatzOperationSlugExportRoute
   '/_app/einsatz/$operationSlug/trupps': typeof AppEinsatzOperationSlugTruppsRoute
   '/_app/einsatz/$operationSlug/': typeof AppEinsatzOperationSlugIndexRoute
@@ -175,7 +222,12 @@ export interface FileRouteTypes {
     | '/neue-organisation'
     | '/willkommen'
     | '/einladung/$code'
+    | '/einstellungen/darstellung'
     | '/einstellungen/einladen'
+    | '/einstellungen/mitglieder'
+    | '/einstellungen/organisation'
+    | '/einstellungen/profil'
+    | '/einstellungen/'
     | '/einsatz/$operationSlug/export'
     | '/einsatz/$operationSlug/trupps'
     | '/einsatz/$operationSlug/'
@@ -185,13 +237,17 @@ export interface FileRouteTypes {
     | '/anmelden'
     | '/homepage'
     | '/registrieren'
-    | '/einstellungen'
     | '/personal'
     | '/einladungen'
     | '/neue-organisation'
     | '/willkommen'
     | '/einladung/$code'
+    | '/einstellungen/darstellung'
     | '/einstellungen/einladen'
+    | '/einstellungen/mitglieder'
+    | '/einstellungen/organisation'
+    | '/einstellungen/profil'
+    | '/einstellungen'
     | '/einsatz/$operationSlug/export'
     | '/einsatz/$operationSlug/trupps'
     | '/einsatz/$operationSlug'
@@ -209,7 +265,12 @@ export interface FileRouteTypes {
     | '/_authed/willkommen'
     | '/einladung/$code'
     | '/_app/'
-    | '/_app/einstellungen_/einladen'
+    | '/_app/einstellungen/darstellung'
+    | '/_app/einstellungen/einladen'
+    | '/_app/einstellungen/mitglieder'
+    | '/_app/einstellungen/organisation'
+    | '/_app/einstellungen/profil'
+    | '/_app/einstellungen/'
     | '/_app/einsatz/$operationSlug/export'
     | '/_app/einsatz/$operationSlug/trupps'
     | '/_app/einsatz/$operationSlug/'
@@ -310,12 +371,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEinstellungenRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/einstellungen_/einladen': {
-      id: '/_app/einstellungen_/einladen'
-      path: '/einstellungen/einladen'
+    '/_app/einstellungen/': {
+      id: '/_app/einstellungen/'
+      path: '/'
+      fullPath: '/einstellungen/'
+      preLoaderRoute: typeof AppEinstellungenIndexRouteImport
+      parentRoute: typeof AppEinstellungenRoute
+    }
+    '/_app/einstellungen/profil': {
+      id: '/_app/einstellungen/profil'
+      path: '/profil'
+      fullPath: '/einstellungen/profil'
+      preLoaderRoute: typeof AppEinstellungenProfilRouteImport
+      parentRoute: typeof AppEinstellungenRoute
+    }
+    '/_app/einstellungen/organisation': {
+      id: '/_app/einstellungen/organisation'
+      path: '/organisation'
+      fullPath: '/einstellungen/organisation'
+      preLoaderRoute: typeof AppEinstellungenOrganisationRouteImport
+      parentRoute: typeof AppEinstellungenRoute
+    }
+    '/_app/einstellungen/mitglieder': {
+      id: '/_app/einstellungen/mitglieder'
+      path: '/mitglieder'
+      fullPath: '/einstellungen/mitglieder'
+      preLoaderRoute: typeof AppEinstellungenMitgliederRouteImport
+      parentRoute: typeof AppEinstellungenRoute
+    }
+    '/_app/einstellungen/einladen': {
+      id: '/_app/einstellungen/einladen'
+      path: '/einladen'
       fullPath: '/einstellungen/einladen'
       preLoaderRoute: typeof AppEinstellungenEinladenRouteImport
-      parentRoute: typeof AppRoute
+      parentRoute: typeof AppEinstellungenRoute
+    }
+    '/_app/einstellungen/darstellung': {
+      id: '/_app/einstellungen/darstellung'
+      path: '/darstellung'
+      fullPath: '/einstellungen/darstellung'
+      preLoaderRoute: typeof AppEinstellungenDarstellungRouteImport
+      parentRoute: typeof AppEinstellungenRoute
     }
     '/_app/einsatz/$operationSlug/': {
       id: '/_app/einsatz/$operationSlug/'
@@ -449,13 +545,58 @@ declare module './routes/_app/index' {
     FileRoutesByPath['/_app/']['fullPath']
   >
 }
-declare module './routes/_app/einstellungen_.einladen' {
+declare module './routes/_app/einstellungen/darstellung' {
   const createFileRoute: CreateFileRoute<
-    '/_app/einstellungen_/einladen',
-    FileRoutesByPath['/_app/einstellungen_/einladen']['parentRoute'],
-    FileRoutesByPath['/_app/einstellungen_/einladen']['id'],
-    FileRoutesByPath['/_app/einstellungen_/einladen']['path'],
-    FileRoutesByPath['/_app/einstellungen_/einladen']['fullPath']
+    '/_app/einstellungen/darstellung',
+    FileRoutesByPath['/_app/einstellungen/darstellung']['parentRoute'],
+    FileRoutesByPath['/_app/einstellungen/darstellung']['id'],
+    FileRoutesByPath['/_app/einstellungen/darstellung']['path'],
+    FileRoutesByPath['/_app/einstellungen/darstellung']['fullPath']
+  >
+}
+declare module './routes/_app/einstellungen/einladen' {
+  const createFileRoute: CreateFileRoute<
+    '/_app/einstellungen/einladen',
+    FileRoutesByPath['/_app/einstellungen/einladen']['parentRoute'],
+    FileRoutesByPath['/_app/einstellungen/einladen']['id'],
+    FileRoutesByPath['/_app/einstellungen/einladen']['path'],
+    FileRoutesByPath['/_app/einstellungen/einladen']['fullPath']
+  >
+}
+declare module './routes/_app/einstellungen/mitglieder' {
+  const createFileRoute: CreateFileRoute<
+    '/_app/einstellungen/mitglieder',
+    FileRoutesByPath['/_app/einstellungen/mitglieder']['parentRoute'],
+    FileRoutesByPath['/_app/einstellungen/mitglieder']['id'],
+    FileRoutesByPath['/_app/einstellungen/mitglieder']['path'],
+    FileRoutesByPath['/_app/einstellungen/mitglieder']['fullPath']
+  >
+}
+declare module './routes/_app/einstellungen/organisation' {
+  const createFileRoute: CreateFileRoute<
+    '/_app/einstellungen/organisation',
+    FileRoutesByPath['/_app/einstellungen/organisation']['parentRoute'],
+    FileRoutesByPath['/_app/einstellungen/organisation']['id'],
+    FileRoutesByPath['/_app/einstellungen/organisation']['path'],
+    FileRoutesByPath['/_app/einstellungen/organisation']['fullPath']
+  >
+}
+declare module './routes/_app/einstellungen/profil' {
+  const createFileRoute: CreateFileRoute<
+    '/_app/einstellungen/profil',
+    FileRoutesByPath['/_app/einstellungen/profil']['parentRoute'],
+    FileRoutesByPath['/_app/einstellungen/profil']['id'],
+    FileRoutesByPath['/_app/einstellungen/profil']['path'],
+    FileRoutesByPath['/_app/einstellungen/profil']['fullPath']
+  >
+}
+declare module './routes/_app/einstellungen/index' {
+  const createFileRoute: CreateFileRoute<
+    '/_app/einstellungen/',
+    FileRoutesByPath['/_app/einstellungen/']['parentRoute'],
+    FileRoutesByPath['/_app/einstellungen/']['id'],
+    FileRoutesByPath['/_app/einstellungen/']['path'],
+    FileRoutesByPath['/_app/einstellungen/']['fullPath']
   >
 }
 declare module './routes/_app/einsatz/$operationSlug/export' {
@@ -486,21 +627,40 @@ declare module './routes/_app/einsatz/$operationSlug/index' {
   >
 }
 
+interface AppEinstellungenRouteChildren {
+  AppEinstellungenDarstellungRoute: typeof AppEinstellungenDarstellungRoute
+  AppEinstellungenEinladenRoute: typeof AppEinstellungenEinladenRoute
+  AppEinstellungenMitgliederRoute: typeof AppEinstellungenMitgliederRoute
+  AppEinstellungenOrganisationRoute: typeof AppEinstellungenOrganisationRoute
+  AppEinstellungenProfilRoute: typeof AppEinstellungenProfilRoute
+  AppEinstellungenIndexRoute: typeof AppEinstellungenIndexRoute
+}
+
+const AppEinstellungenRouteChildren: AppEinstellungenRouteChildren = {
+  AppEinstellungenDarstellungRoute: AppEinstellungenDarstellungRoute,
+  AppEinstellungenEinladenRoute: AppEinstellungenEinladenRoute,
+  AppEinstellungenMitgliederRoute: AppEinstellungenMitgliederRoute,
+  AppEinstellungenOrganisationRoute: AppEinstellungenOrganisationRoute,
+  AppEinstellungenProfilRoute: AppEinstellungenProfilRoute,
+  AppEinstellungenIndexRoute: AppEinstellungenIndexRoute,
+}
+
+const AppEinstellungenRouteWithChildren =
+  AppEinstellungenRoute._addFileChildren(AppEinstellungenRouteChildren)
+
 interface AppRouteChildren {
-  AppEinstellungenRoute: typeof AppEinstellungenRoute
+  AppEinstellungenRoute: typeof AppEinstellungenRouteWithChildren
   AppPersonalRoute: typeof AppPersonalRoute
   AppIndexRoute: typeof AppIndexRoute
-  AppEinstellungenEinladenRoute: typeof AppEinstellungenEinladenRoute
   AppEinsatzOperationSlugExportRoute: typeof AppEinsatzOperationSlugExportRoute
   AppEinsatzOperationSlugTruppsRoute: typeof AppEinsatzOperationSlugTruppsRoute
   AppEinsatzOperationSlugIndexRoute: typeof AppEinsatzOperationSlugIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppEinstellungenRoute: AppEinstellungenRoute,
+  AppEinstellungenRoute: AppEinstellungenRouteWithChildren,
   AppPersonalRoute: AppPersonalRoute,
   AppIndexRoute: AppIndexRoute,
-  AppEinstellungenEinladenRoute: AppEinstellungenEinladenRoute,
   AppEinsatzOperationSlugExportRoute: AppEinsatzOperationSlugExportRoute,
   AppEinsatzOperationSlugTruppsRoute: AppEinsatzOperationSlugTruppsRoute,
   AppEinsatzOperationSlugIndexRoute: AppEinsatzOperationSlugIndexRoute,

@@ -15,6 +15,20 @@
       "when": 1776497191624,
       "tag": "0001_aspiring_terrax",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796726533750,
+      "tag": "0002_better_auth_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796726549624,
+      "tag": "0003_invite_email",
+      "breakpoints": true
     }
   ]
 }

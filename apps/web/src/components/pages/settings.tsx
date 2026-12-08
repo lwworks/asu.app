@@ -4,6 +4,7 @@ import { OrgDeleteDialog } from "@/components/org/delete-dialog";
 import { OrgLogo } from "@/components/org/logo";
 import { OrgLogoUpload } from "@/components/org/logo-upload";
 import { OrgNameInput } from "@/components/org/name-input";
+import { MembersCard } from "@/components/settings/members-card";
 import {
   Card,
   CardContent,
@@ -28,9 +29,9 @@ export const SettingsPage = () => {
           { label: "Einstellungen", href: "/einstellungen" },
         ]}
       />
-      <Main>
+      <Main className="overflow-y-auto">
         {currentOrg && (
-          <div className="p-8 max-w-2xl space-y-6">
+          <div className="p-4 sm:p-8 max-w-2xl space-y-6">
             <Card className="py-0 w-full">
               <CardHeader className="border-b pt-6 bg-white/4">
                 <CardTitle className="text-2xl">Organisation</CardTitle>
@@ -55,7 +56,7 @@ export const SettingsPage = () => {
                       </div>
                     )}
                   </Field>
-                  <Field>
+                  <Field id="wappen" className="scroll-mt-8">
                     <FieldLabel>Wappen</FieldLabel>
                     {isAdmin ? (
                       <OrgLogoUpload
@@ -64,17 +65,19 @@ export const SettingsPage = () => {
                         logoUrl={currentOrg.logoUrl}
                       />
                     ) : (
-                      <OrgLogo
-                        name={currentOrg.name}
-                        logoUrl={currentOrg.logoUrl}
-                        size="lg"
-                      />
+                      <div>
+                        <OrgLogo
+                          name={currentOrg.name}
+                          logoUrl={currentOrg.logoUrl}
+                          size="lg"
+                        />
+                      </div>
                     )}
                   </Field>
                 </FieldGroup>
               </CardContent>
               {isAdmin && (
-                <CardFooter className="justify-between border-t bg-destructive/5 py-4">
+                <CardFooter className="flex-col items-stretch gap-3 border-t bg-destructive/5 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-sm text-muted-foreground">
                     Das Löschen einer Organisation ist endgültig.
                   </p>
@@ -85,6 +88,12 @@ export const SettingsPage = () => {
                 </CardFooter>
               )}
             </Card>
+            <MembersCard
+              key={currentOrg.orgId}
+              orgId={currentOrg.orgId}
+              orgName={currentOrg.name}
+              isAdmin={isAdmin}
+            />
           </div>
         )}
       </Main>

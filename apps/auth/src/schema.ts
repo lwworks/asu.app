@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
 
 // BetterAuth tables
 export const user = sqliteTable("user", {
@@ -74,14 +74,31 @@ export const membership = sqliteTable("membership", {
     .$defaultFn(() => new Date()),
 });
 
-export const invite = sqliteTable("invite", {
-  id: text("id").primaryKey(),
-  orgId: text("org_id")
-    .notNull()
-    .references(() => organization.id),
-  code: text("code").notNull().unique(),
-  createdBy: text("created_by").notNull(),
-  expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
-  usedAt: integer("used_at", { mode: "timestamp" }),
-  usedBy: text("used_by"),
-});
+export const invite = sqliteTable(
+  "invite",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id")
+      .notNull()
+      .references(() => organization.id),
+    code: text("code").notNull().unique(),
+    /** Lowercased invitee email. Null only for legacy (pre-email) invites. */
+    email: text("email"),
+    role: text("role", { enum: ["admin", "member"] })
+      .notNull()
+      .default("member"),
+    createdBy: text("created_by").notNull(),
+    /** Null only for legacy invites. */
+    createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
+      () => new Date()
+    ),
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+    usedAt: integer("used_at", { mode: "timestamp" }),
+    usedBy: text("used_by"),
+    revokedAt: integer("revoked_at", { mode: "timestamp" }),
+  },
+  (table) => [
+    index("invite_email_idx").on(table.email),
+    index("invite_org_id_idx").on(table.orgId),
+  ]
+);

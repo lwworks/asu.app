@@ -6,9 +6,10 @@ import { cn } from "@/lib/cn";
 import { tables } from "@/livestore/schema";
 import { queryDb } from "@livestore/livestore";
 import { useStore } from "@livestore/react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   ArrowRightIcon,
+  ChevronUpIcon,
   CircleCheckIcon,
   CircleIcon,
   LoaderCircleIcon,
@@ -24,7 +25,11 @@ const operationCount$ = queryDb(tables.operations.count(), {
   label: "first-steps-operation-count",
 });
 
-type StoredState = { dismissed?: boolean; membersDone?: boolean };
+type StoredState = {
+  dismissed?: boolean;
+  collapsed?: boolean;
+  membersDone?: boolean;
+};
 
 const storageKey = (orgId: string) => `asu-first-steps:${orgId}`;
 
@@ -108,7 +113,10 @@ export function FirstStepsChecklist({ className }: { className?: string }) {
   const operationCount = store.useQuery(operationCount$) as number;
   const [stored, updateStored] = useStoredState(orgId);
 
-  const active = !!currentOrg && isAdmin && !stored.dismissed;
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // Don't cover the screen during an operation.
+  const hiddenOnPage = pathname.startsWith("/einsatz/");
+  const active = !!currentOrg && isAdmin && !stored.dismissed && !hiddenOnPage;
   const membersStatus = useMembersStep(
     orgId,
     active && !stored.membersDone,
@@ -143,7 +151,7 @@ export function FirstStepsChecklist({ className }: { className?: string }) {
     {
       id: "operation",
       title: "Ersten Einsatz anlegen",
-      description: "Starte links einen Einsatz – gern auch zur Übung.",
+      description: "Starte einen Einsatz – gern auch zur Übung.",
       done: operationCount > 0,
       action: { type: "focus", elementId: "description" },
     },
@@ -152,43 +160,49 @@ export function FirstStepsChecklist({ className }: { className?: string }) {
   const doneCount = steps.filter((s) => s.done).length;
   if (doneCount === steps.length) return null;
 
+  const collapsed = !!stored.collapsed;
+  const progress = (doneCount / steps.length) * 100;
+
   return (
     <Card
-      className={cn("@container shrink-0 gap-0 overflow-hidden py-0", className)}
+      className={cn(
+        "fixed right-4 bottom-4 left-4 z-40 gap-0 overflow-hidden py-0 shadow-2xl sm:left-auto sm:w-88",
+        className
+      )}
       aria-labelledby="first-steps-title"
       role="region"
     >
-      <div className="flex items-center gap-4 border-b bg-white/4 py-4 pr-3 pl-6">
-        <div className="min-w-0 flex-1">
-          <h2
-            id="first-steps-title"
-            className="text-lg leading-tight font-semibold text-foreground"
-          >
-            Erste Schritte
-          </h2>
-          <p className="truncate text-sm text-muted-foreground">
-            Richte {currentOrg.name} in wenigen Minuten ein.
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-3">
-          <span className="text-sm text-foreground tabular-nums">
-            {doneCount} von {steps.length}
+      <div className="flex items-center gap-1 pr-2">
+        <button
+          type="button"
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-3 pl-4 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
+          aria-expanded={!collapsed}
+          aria-controls="first-steps-list"
+          onClick={() => updateStored({ collapsed: !collapsed })}
+        >
+          <ProgressRing value={progress} />
+          <span className="min-w-0 flex-1">
+            <span
+              id="first-steps-title"
+              className="block text-sm leading-tight font-semibold text-foreground"
+            >
+              Erste Schritte
+            </span>
+            <span className="block text-xs text-muted-foreground tabular-nums">
+              {doneCount} von {steps.length} erledigt
+            </span>
           </span>
-          <div
-            role="progressbar"
-            aria-label="Fortschritt der ersten Schritte"
-            aria-valuemin={0}
-            aria-valuemax={steps.length}
-            aria-valuenow={doneCount}
-            aria-valuetext={`${doneCount} von ${steps.length} erledigt`}
-            className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-muted @md:block"
-          >
-            <div
-              className="h-full rounded-full bg-primary transition-[width] duration-500"
-              style={{ width: `${(doneCount / steps.length) * 100}%` }}
-            />
-          </div>
-        </div>
+          <ChevronUpIcon
+            className={cn(
+              "size-4 shrink-0 text-muted-foreground transition-transform",
+              collapsed ? "" : "rotate-180"
+            )}
+            aria-hidden="true"
+          />
+          <span className="sr-only">
+            {collapsed ? "Ausklappen" : "Einklappen"}
+          </span>
+        </button>
         <Button
           type="button"
           variant="ghost"
@@ -201,14 +215,40 @@ export function FirstStepsChecklist({ className }: { className?: string }) {
           <XIcon />
         </Button>
       </div>
-      <ol className="grid grid-cols-1 gap-px bg-border @md:grid-cols-2 @5xl:grid-cols-4">
-        {steps.map((step, index) => (
-          <li key={step.id} className="bg-card">
-            <StepItem step={step} index={index} />
-          </li>
-        ))}
-      </ol>
+      {!collapsed && (
+        <ol
+          id="first-steps-list"
+          className="flex max-h-[60dvh] flex-col gap-px overflow-y-auto border-t bg-border"
+        >
+          {steps.map((step, index) => (
+            <li key={step.id} className="bg-card">
+              <StepItem step={step} index={index} />
+            </li>
+          ))}
+        </ol>
+      )}
     </Card>
+  );
+}
+
+function ProgressRing({ value }: { value: number }) {
+  const r = 9;
+  const c = 2 * Math.PI * r;
+  return (
+    <svg viewBox="0 0 24 24" className="size-7 shrink-0 -rotate-90" aria-hidden="true">
+      <circle cx="12" cy="12" r={r} fill="none" strokeWidth="3" className="stroke-muted" />
+      <circle
+        cx="12"
+        cy="12"
+        r={r}
+        fill="none"
+        strokeWidth="3"
+        strokeLinecap="round"
+        className="stroke-primary transition-[stroke-dashoffset] duration-500"
+        strokeDasharray={c}
+        strokeDashoffset={c * (1 - value / 100)}
+      />
+    </svg>
   );
 }
 
@@ -228,6 +268,7 @@ type Step = {
 };
 
 function StepItem({ step, index }: { step: Step; index: number }) {
+  const navigate = useNavigate();
   const icon = step.done ? (
     <CircleCheckIcon className="size-5 shrink-0 text-primary" aria-hidden="true" />
   ) : step.pending ? (
@@ -274,7 +315,7 @@ function StepItem({ step, index }: { step: Step; index: number }) {
   );
 
   const itemClass =
-    "group flex h-full w-full items-start gap-3 px-6 py-4 text-left outline-none transition-colors focus-visible:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50";
+    "group flex h-full w-full items-start gap-3 px-4 py-3 text-left outline-none transition-colors focus-visible:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50";
 
   if (step.done) {
     return <div className={itemClass}>{body}</div>;
@@ -286,11 +327,22 @@ function StepItem({ step, index }: { step: Step; index: number }) {
       <button
         type="button"
         className={cn(itemClass, "cursor-pointer hover:bg-accent/50")}
-        onClick={() => {
-          const el = document.getElementById(elementId);
-          if (!el) return;
-          el.scrollIntoView({ block: "center", behavior: "smooth" });
-          el.focus({ preventScroll: true });
+        onClick={async () => {
+          const focus = () => {
+            const el = document.getElementById(elementId);
+            if (!el) return false;
+            el.scrollIntoView({ block: "center", behavior: "smooth" });
+            el.focus({ preventScroll: true });
+            return true;
+          };
+          if (focus()) return;
+          // The field lives on the dashboard — go there first.
+          await navigate({ to: "/" });
+          let tries = 0;
+          const retry = () => {
+            if (!focus() && tries++ < 30) requestAnimationFrame(retry);
+          };
+          retry();
         }}
       >
         {body}

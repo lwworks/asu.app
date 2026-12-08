@@ -91,13 +91,13 @@ export const NewOperation = ({ className }: { className?: string }) => {
   };
 
   return (
-    <Card className={cn("w-128 py-0", className)}>
-      <CardHeader className="border-b pt-6 bg-white/4">
-        <CardTitle className="text-2xl">Neuer Einsatz</CardTitle>
+    <Card className={cn("w-128", className)}>
+      <CardHeader>
+        <CardTitle>Neuer Einsatz</CardTitle>
         <CardDescription>Starte einen neuen Einsatz.</CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit} className="grow flex flex-col">
-        <CardContent className="pb-6 grow">
+        <CardContent className="grow">
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="start-date">Startzeit</FieldLabel>
@@ -122,7 +122,7 @@ export const NewOperation = ({ className }: { className?: string }) => {
             </Field>
           </FieldGroup>
         </CardContent>
-        <CardFooter className="grid grid-cols-2 gap-2 border-t bg-white/4 pb-6">
+        <CardFooter className="grid grid-cols-2 gap-2">
           <Button type="submit" className="w-full order-2">
             Einsatz starten
           </Button>

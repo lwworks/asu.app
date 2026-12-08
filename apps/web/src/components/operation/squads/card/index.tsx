@@ -36,7 +36,7 @@ export const SquadCard = ({
     <Card
       ref={cardRef}
       className={cn(
-        "relative w-96 shrink-0 py-0 gap-0 h-full flex flex-col overflow-hidden"
+        "relative w-96 shrink-0 h-full"
       )}
     >
       {alert && (
@@ -61,12 +61,12 @@ export const SquadCard = ({
       {!readOnly &&
         (isEnded ? (
           membersWithoutEndPressure.length > 0 && (
-            <CardFooter className="block p-6 bg-white/4 border-t flex-none">
+            <CardFooter className="block flex-none">
               <EndPressures squadId={squad.id} members={members} />
             </CardFooter>
           )
         ) : (
-          <CardFooter className="block p-6 bg-white/4 border-t flex-none">
+          <CardFooter className="block flex-none">
             <SquadActions squad={squad} members={members} />
           </CardFooter>
         ))}

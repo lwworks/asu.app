@@ -10,15 +10,16 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        default:
+          "bg-primary bg-linear-to-b from-white/10 to-black/5 text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(0_0_0/0.25)] hover:from-white/15",
         destructive:
-          "bg-destructive text-black hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
+          "bg-destructive bg-linear-to-b from-white/8 to-black/5 text-black shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_1px_2px_rgb(0_0_0/0.25)] hover:from-white/12 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
         outline:
-          "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50",
+          "border bg-background bg-linear-to-b from-white to-black/3 shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:from-white/6 dark:to-transparent dark:border-input dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] dark:hover:bg-input/50",
         "outline-destructive":
-          "border border-destructive dark:border-destructive text-destructive bg-background shadow-xs hover:bg-accent dark:bg-input/30 dark:hover:bg-input/50",
+          "border border-destructive dark:border-destructive text-destructive bg-background bg-linear-to-b from-white to-black/3 shadow-xs hover:bg-accent dark:bg-input/30 dark:from-white/6 dark:to-transparent dark:hover:bg-input/50",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+          "bg-secondary bg-linear-to-b from-transparent to-black/8 text-secondary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_1px_2px_rgb(0_0_0/0.25)] hover:bg-secondary/90",
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",

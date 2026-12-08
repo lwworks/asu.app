@@ -194,26 +194,25 @@ export function SettingsSection({
     <Card
       id={id}
       className={cn(
-        "w-full scroll-mt-8 gap-0 py-0",
+        "w-full scroll-mt-8",
         destructive && "border-destructive/40",
         className
       )}
     >
-      <CardHeader className="border-b bg-white/4 pt-6">
-        <CardTitle className="text-lg">{title}</CardTitle>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
         {action && <CardAction>{action}</CardAction>}
       </CardHeader>
       {children && (
-        <CardContent className={cn("py-6", contentClassName)}>
+        <CardContent className={contentClassName}>
           {children}
         </CardContent>
       )}
       {footer && (
         <CardFooter
           className={cn(
-            "flex-col items-stretch gap-3 border-t py-4 sm:flex-row sm:items-center sm:justify-between",
-            destructive ? "bg-destructive/5" : "bg-white/4"
+            "flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between"
           )}
         >
           {footer}

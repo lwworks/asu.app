@@ -113,15 +113,15 @@ export const ImportForces = () => {
   };
 
   return (
-    <Card className="py-0 w-full">
-      <CardHeader className="border-b pt-6 bg-white/4">
-        <CardTitle className="text-2xl">Import</CardTitle>
+    <Card className="w-full">
+      <CardHeader>
+        <CardTitle>Import</CardTitle>
         <CardDescription>
           Importiere Personal aus einer CSV-Datei.
         </CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit}>
-        <CardContent className="pb-6">
+        <CardContent>
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="format">Format</FieldLabel>
@@ -167,7 +167,7 @@ export const ImportForces = () => {
             </Field>
           </FieldGroup>
         </CardContent>
-        <CardFooter className="flex justify-between gap-4 border-t bg-white/4 pb-6">
+        <CardFooter className="justify-between gap-4">
           <div>
             {error && (
               <p className="text-destructive text-xs font-normal flex items-center gap-1">

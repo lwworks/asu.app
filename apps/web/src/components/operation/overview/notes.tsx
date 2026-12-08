@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useCurrentTime } from "@/context/current-time";
 import { getDownloadUrl, noteAttachmentKey, uploadFile } from "@/lib/s3";
@@ -74,7 +74,8 @@ export const OperationNotes = ({ operationId }: { operationId: string }) => {
   }, [userNotes.length]);
 
   return (
-    <Card className="p-0 flex flex-col flex-1 min-h-0 gap-0">
+    <Card className="flex-1 min-h-0">
+      <CardContent className="p-0 flex flex-col flex-1 min-h-0 overflow-hidden">
       <div className="px-6 pt-6 flex text-xs uppercase text-muted-foreground/50 font-medium tracking-wider border-b pb-3 flex-none">
         <div className="w-17 shrink-0">Zeit</div>
         <div className="grow">Notiz</div>
@@ -117,8 +118,9 @@ export const OperationNotes = ({ operationId }: { operationId: string }) => {
         <div className="absolute inset-x-0 top-0 h-3 bg-gradient-to-b from-card to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-3 bg-gradient-to-t from-card to-transparent" />
       </div>
+      </CardContent>
       {selectedFile && (
-        <div className="px-6 flex items-center gap-2 text-sm text-muted-foreground">
+        <div className="px-4 pt-3 flex items-center gap-2 text-sm text-muted-foreground">
           <FileIcon className="size-3.5 shrink-0" />
           <span className="truncate">{selectedFile.name}</span>
           <button
@@ -134,7 +136,7 @@ export const OperationNotes = ({ operationId }: { operationId: string }) => {
         </div>
       )}
       <form
-        className="flex gap-2 p-6 pt-3 relative z-10 flex-none"
+        className="flex items-center gap-2 p-3 flex-none"
         onSubmit={handleSubmit}
       >
         <input

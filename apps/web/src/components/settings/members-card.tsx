@@ -57,9 +57,9 @@ export function MembersCard({
       : 0;
 
   return (
-    <Card className="py-0 w-full gap-0">
-      <CardHeader className="border-b pt-6 bg-white/4">
-        <CardTitle className="text-lg">Mitglieder</CardTitle>
+    <Card className="w-full">
+      <CardHeader>
+        <CardTitle>Mitglieder</CardTitle>
         <CardDescription>
           {isAdmin
             ? "Lege fest, wer Zugriff auf diese Organisation hat."
@@ -97,16 +97,15 @@ export function MembersCard({
             onChange={members.setData}
           />
         )}
+        {isAdmin && (
+          <section
+            aria-labelledby="open-invites-title"
+            className="-mx-6 mt-2 border-t px-6 pt-5"
+          >
+            <OpenInvites orgId={orgId} />
+          </section>
+        )}
       </CardContent>
-
-      {isAdmin && (
-        <section
-          aria-labelledby="open-invites-title"
-          className="border-t px-6 pt-5 pb-2"
-        >
-          <OpenInvites orgId={orgId} />
-        </section>
-      )}
     </Card>
   );
 }

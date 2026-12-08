@@ -1,9 +1,11 @@
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCurrentTime } from "@/context/current-time";
 import { duration } from "@/lib/duration";
 import { operationSquads$ } from "@/livestore/queries/operation/squads";
 import type { Operation } from "@/livestore/schema/operation";
 import { useStore } from "@livestore/react";
+import { Link } from "@tanstack/react-router";
+import { ArrowRightIcon } from "lucide-react";
 
 export const OperationStats = ({ operation }: { operation: Operation }) => {
   const { currentTime } = useCurrentTime();
@@ -13,7 +15,18 @@ export const OperationStats = ({ operation }: { operation: Operation }) => {
   const activeSquads = squads.filter(squad => squad.startedAt);
 
   return (
-    <Card className="p-0 grid grid-cols-4 gap-0">
+    <Card>
+      <CardHeader asChild>
+        <Link
+          to="/einsatz/$operationSlug/trupps"
+          params={{ operationSlug: operation.slug }}
+          className="flex items-center justify-between"
+        >
+          <CardTitle>Trupps</CardTitle>
+          <ArrowRightIcon className="size-4 text-muted-foreground" />
+        </Link>
+      </CardHeader>
+      <CardContent className="p-0 grid grid-cols-4">
       <div className="p-6 border-r">
         <div className="text-3xl font-mono">
           {duration(operation.createdAt, operation.completedAt ?? currentTime)}
@@ -30,6 +43,7 @@ export const OperationStats = ({ operation }: { operation: Operation }) => {
           Trupp{activeSquads.length !== 1 ? "s" : ""} eingesetzt
         </div>
       </div>
+      </CardContent>
     </Card>
   )
 }

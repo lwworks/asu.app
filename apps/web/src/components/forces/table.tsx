@@ -170,9 +170,9 @@ export const ForcesTable = () => {
   });
 
   return (
-    <Card className="flex-1 py-0 gap-0">
-      <CardHeader className="py-6 border-b bg-white/4 flex items-center justify-between">
-        <CardTitle className="text-2xl">Verfügbares Personal</CardTitle>
+    <Card className="flex-1 min-h-0">
+      <CardHeader className="flex items-center justify-between py-3">
+        <CardTitle>Verfügbares Personal</CardTitle>
         <div className="flex items-start gap-2">
           <div className="relative">
             <Input
@@ -204,7 +204,7 @@ export const ForcesTable = () => {
           />
         </div>
       </CardHeader>
-      <CardContent className="p-0 h-[calc(100%-4.25rem)] overflow-auto">
+      <CardContent className="p-0 flex-1 min-h-0 overflow-auto">
         <Table wrapperClassName="overflow-x-visible">
           <TableHeader className="sticky top-0 z-10 bg-card">
             {table.getHeaderGroups().map((headerGroup) => (

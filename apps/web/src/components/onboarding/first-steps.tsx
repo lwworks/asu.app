@@ -166,7 +166,7 @@ export function FirstStepsChecklist({ className }: { className?: string }) {
   return (
     <Card
       className={cn(
-        "fixed right-4 bottom-4 left-4 z-40 gap-0 overflow-hidden py-0 shadow-2xl sm:left-auto sm:w-88",
+        "fixed right-4 bottom-4 left-4 z-40 shadow-2xl sm:left-auto sm:w-88",
         className
       )}
       aria-labelledby="first-steps-title"
@@ -218,7 +218,7 @@ export function FirstStepsChecklist({ className }: { className?: string }) {
       {!collapsed && (
         <ol
           id="first-steps-list"
-          className="flex max-h-[60dvh] flex-col gap-px overflow-y-auto border-t bg-border"
+          className="flex max-h-[60dvh] flex-col gap-px -mx-px -mb-px overflow-y-auto rounded-xl border bg-border"
         >
           {steps.map((step, index) => (
             <li key={step.id} className="bg-card">

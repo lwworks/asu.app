@@ -43,7 +43,7 @@ export const SquadHeader = ({
   };
 
   return (
-    <CardHeader className="h-17 py-0! pr-4.5 flex items-center justify-between bg-white/4 flex-none border-b">
+    <CardHeader className="h-14 py-0 pr-2.5 flex items-center justify-between flex-none">
       <div className="flex items-center gap-3 min-w-0">
         {editSquadName ? (
           <Input
@@ -61,7 +61,7 @@ export const SquadHeader = ({
             autoComplete="off"
           />
         ) : (
-          <CardTitle className="whitespace-nowrap truncate">{squad.name}</CardTitle>
+          <CardTitle className="whitespace-nowrap truncate text-lg font-semibold text-foreground">{squad.name}</CardTitle>
         )}
         <div className="flex items-center gap-1.5 shrink-0">
         <StatusLabel status={squad.status} />

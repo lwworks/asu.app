@@ -85,18 +85,18 @@ export function InvitePage() {
 
 function NotAllowedCard() {
   return (
-    <Card className="w-full gap-0 py-0">
-      <CardHeader className="border-b bg-white/4 pt-6">
-        <CardTitle className="text-2xl">Mitglieder einladen</CardTitle>
+    <Card className="w-full">
+      <CardHeader>
+        <CardTitle>Mitglieder einladen</CardTitle>
       </CardHeader>
-      <CardContent className="flex items-start gap-3 py-6 text-sm">
+      <CardContent className="flex items-start gap-3 text-sm">
         <LockIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         <p className="text-muted-foreground">
           Nur Admins können neue Mitglieder einladen. Wende dich an einen Admin
           deiner Organisation – du findest sie unter „Mitglieder“.
         </p>
       </CardContent>
-      <CardFooter className="border-t bg-white/4 py-4">
+      <CardFooter>
         <Button asChild variant="outline">
           <Link to="/einstellungen/mitglieder">Zurück zu den Mitgliedern</Link>
         </Button>
@@ -166,15 +166,15 @@ function InviteCard({ orgId, orgName }: { orgId: string; orgName: string }) {
   const hintId = "invite-emails-hint";
 
   return (
-    <Card className="w-full gap-0 py-0">
-      <CardHeader className="border-b bg-white/4 pt-6">
-        <CardTitle className="text-2xl">Mitglieder einladen</CardTitle>
+    <Card className="w-full">
+      <CardHeader>
+        <CardTitle>Mitglieder einladen</CardTitle>
         <CardDescription>
           Lade Personen per E-Mail zu <strong className="font-medium text-foreground">{orgName}</strong> ein.
         </CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit} noValidate>
-        <CardContent className="py-6">
+        <CardContent>
           <FieldGroup>
             <Field data-invalid={tooMany || undefined}>
               <div className="flex items-baseline justify-between gap-4">
@@ -284,7 +284,7 @@ function InviteCard({ orgId, orgName }: { orgId: string; orgName: string }) {
             )}
           </FieldGroup>
         </CardContent>
-        <CardFooter className="flex-col-reverse gap-2 border-t bg-white/4 py-4 sm:flex-row sm:justify-end">
+        <CardFooter className="flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button asChild variant="ghost" className="w-full sm:w-auto">
             <Link to="/einstellungen/mitglieder">Abbrechen</Link>
           </Button>
@@ -325,8 +325,8 @@ function InviteResult({
   }, []);
 
   return (
-    <Card className="w-full gap-0 py-0">
-      <CardHeader className="border-b bg-white/4 pt-6">
+    <Card className="w-full">
+      <CardHeader>
         <div className="flex items-start gap-3">
           {sent > 0 ? (
             <CircleCheckIcon className="mt-0.5 size-6 shrink-0 text-primary" />
@@ -351,7 +351,7 @@ function InviteResult({
           </div>
         </div>
       </CardHeader>
-      <CardContent className="space-y-6 py-6">
+      <CardContent className="space-y-6">
         {sent > 0 && (
           <section aria-labelledby="invite-sent-title" className="space-y-2">
             <h3
@@ -411,7 +411,7 @@ function InviteResult({
           </section>
         )}
       </CardContent>
-      <CardFooter className="flex-col-reverse gap-2 border-t bg-white/4 py-4 sm:flex-row sm:justify-end">
+      <CardFooter className="flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button
           type="button"
           variant="outline"

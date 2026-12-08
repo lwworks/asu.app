@@ -36,6 +36,7 @@ async function loadMember(
       userId: membership.userId,
       name: user.name,
       email: user.email,
+      image: user.image,
       role: membership.role,
       joinedAt: membership.createdAt,
     })
@@ -179,6 +180,7 @@ app.get("/:orgId/members", async (c) => {
       userId: membership.userId,
       name: user.name,
       email: user.email,
+      image: user.image,
       role: membership.role,
       joinedAt: membership.createdAt,
     })

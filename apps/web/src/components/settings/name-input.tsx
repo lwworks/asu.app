@@ -1,46 +1,38 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useOrg } from "@/context/org";
 import { useEffect, useState } from "react";
 
-const AUTH_URL = import.meta.env.VITE_AUTH_URL;
-
-export const OrgNameInput = ({
-  orgId,
-  name,
+/**
+ * Text input with an explicit save button. Enter saves, Escape resets.
+ * `onSave` throws with a user-facing message on failure.
+ */
+export function SaveableNameInput({
+  id,
+  value: initial,
+  onSave,
+  minLength = 1,
 }: {
-  orgId: string;
-  name: string;
-}) => {
-  const { refreshOrgs } = useOrg();
-  const [value, setValue] = useState(name);
+  id?: string;
+  value: string;
+  onSave: (value: string) => Promise<void>;
+  minLength?: number;
+}) {
+  const [value, setValue] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setValue(name);
-  }, [name]);
+  useEffect(() => setValue(initial), [initial]);
 
   const trimmed = value.trim();
-  const dirty = trimmed !== name;
-  const canSave = dirty && trimmed.length > 0 && !saving;
+  const dirty = trimmed !== initial;
+  const canSave = dirty && trimmed.length >= minLength && !saving;
 
   const save = async () => {
     if (!canSave) return;
     setError(null);
     setSaving(true);
     try {
-      const res = await fetch(`${AUTH_URL}/api/orgs/${orgId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ name: trimmed }),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error ?? "Fehler beim Speichern");
-      }
-      await refreshOrgs();
+      await onSave(trimmed);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unbekannter Fehler");
     } finally {
@@ -52,29 +44,33 @@ export const OrgNameInput = ({
     <div className="space-y-1">
       <div className="flex gap-2">
         <Input
+          id={id}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
-              save();
+              void save();
             } else if (e.key === "Escape") {
-              setValue(name);
+              setValue(initial);
             }
           }}
           disabled={saving}
         />
         <Button
           type="button"
-          size="default"
           variant="secondary"
           onClick={save}
           disabled={!canSave}
         >
-          {saving ? "Speichere..." : "Speichern"}
+          {saving ? "Speichere…" : "Speichern"}
         </Button>
       </div>
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
-};
+}

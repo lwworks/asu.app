@@ -24,6 +24,7 @@ export type Member = {
   userId: string;
   name: string;
   email: string;
+  image: string | null;
   role: Role;
   joinedAt: string;
 };

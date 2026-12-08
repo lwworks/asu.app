@@ -1,5 +1,3 @@
-import { Header } from "@/components/layout/header";
-import { Main } from "@/components/layout/main";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -55,12 +53,6 @@ const SKIP_REASONS: Record<InviteSkipReason, string> = {
   send_failed: "E-Mail konnte nicht gesendet werden",
 };
 
-const TABS = [
-  { label: "Einsätze", href: "/" },
-  { label: "Personal", href: "/personal" },
-  { label: "Einstellungen", href: "/einstellungen" },
-];
-
 const plural = (n: number, one: string, many: string) =>
   `${n} ${n === 1 ? one : many}`;
 
@@ -69,30 +61,25 @@ export function InvitePage() {
   const isAdmin = currentOrg?.role === "admin";
 
   return (
-    <>
-      <Header tabs={TABS} />
-      <Main className="overflow-y-auto">
-        <div className="max-w-2xl space-y-4 p-4 sm:p-8">
-          <Button
-            asChild
-            variant="ghost"
-            size="sm"
-            className="-ml-2 text-muted-foreground hover:text-foreground"
-          >
-            <Link to="/einstellungen">
-              <ArrowLeftIcon aria-hidden="true" />
-              Einstellungen
-            </Link>
-          </Button>
-          {currentOrg &&
-            (isAdmin ? (
-              <InviteCard orgId={currentOrg.orgId} orgName={currentOrg.name} />
-            ) : (
-              <NotAllowedCard />
-            ))}
-        </div>
-      </Main>
-    </>
+    <div className="space-y-4">
+      <Button
+        asChild
+        variant="ghost"
+        size="sm"
+        className="-ml-2 text-muted-foreground hover:text-foreground"
+      >
+        <Link to="/einstellungen/mitglieder">
+          <ArrowLeftIcon aria-hidden="true" />
+          Mitglieder
+        </Link>
+      </Button>
+      {currentOrg &&
+        (isAdmin ? (
+          <InviteCard orgId={currentOrg.orgId} orgName={currentOrg.name} />
+        ) : (
+          <NotAllowedCard />
+        ))}
+    </div>
   );
 }
 
@@ -106,13 +93,12 @@ function NotAllowedCard() {
         <LockIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         <p className="text-muted-foreground">
           Nur Admins können neue Mitglieder einladen. Wende dich an einen Admin
-          deiner Organisation – du findest sie in den Einstellungen unter
-          „Mitglieder“.
+          deiner Organisation – du findest sie unter „Mitglieder“.
         </p>
       </CardContent>
       <CardFooter className="border-t bg-white/4 py-4">
         <Button asChild variant="outline">
-          <Link to="/einstellungen">Zurück zu den Einstellungen</Link>
+          <Link to="/einstellungen/mitglieder">Zurück zu den Mitgliedern</Link>
         </Button>
       </CardFooter>
     </Card>
@@ -300,7 +286,7 @@ function InviteCard({ orgId, orgName }: { orgId: string; orgName: string }) {
         </CardContent>
         <CardFooter className="flex-col-reverse gap-2 border-t bg-white/4 py-4 sm:flex-row sm:justify-end">
           <Button asChild variant="ghost" className="w-full sm:w-auto">
-            <Link to="/einstellungen">Abbrechen</Link>
+            <Link to="/einstellungen/mitglieder">Abbrechen</Link>
           </Button>
           <Button
             type="submit"
@@ -359,7 +345,7 @@ function InviteResult({
             </h2>
             <p className="text-sm text-muted-foreground">
               {sent > 0
-                ? `${sent === 1 ? "Die Person bekommt" : "Die Personen bekommen"} jetzt eine E-Mail und ${sent === 1 ? "kann" : "können"} als ${ROLE_LABELS[role]} beitreten. Bis dahin findest du ${sent === 1 ? "die Einladung" : "die Einladungen"} in den Einstellungen unter „Offene Einladungen“.`
+                ? `${sent === 1 ? "Die Person bekommt" : "Die Personen bekommen"} jetzt eine E-Mail und ${sent === 1 ? "kann" : "können"} als ${ROLE_LABELS[role]} beitreten. Bis dahin findest du ${sent === 1 ? "die Einladung" : "die Einladungen"} unter „Mitglieder“ bei den offenen Einladungen.`
                 : "Für keine der Adressen konnte eine Einladung verschickt werden."}
             </p>
           </div>
@@ -435,7 +421,7 @@ function InviteResult({
           Weitere einladen
         </Button>
         <Button asChild className="w-full sm:w-auto">
-          <Link to="/einstellungen">Zurück zu den Einstellungen</Link>
+          <Link to="/einstellungen/mitglieder">Zurück zu den Mitgliedern</Link>
         </Button>
       </CardFooter>
     </Card>

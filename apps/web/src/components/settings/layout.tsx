@@ -1,0 +1,224 @@
+import { Header } from "@/components/layout/header";
+import { Main } from "@/components/layout/main";
+import { MAIN_TABS } from "@/components/layout/main-tabs";
+import { OrgLogo } from "@/components/org/logo";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { UserAvatar } from "@/components/user/avatar";
+import { useAuth } from "@/context/auth";
+import { useOrg } from "@/context/org";
+import { cn } from "@/lib/cn";
+import { Link, Outlet, useLocation } from "@tanstack/react-router";
+import {
+  BuildingIcon,
+  SlidersHorizontalIcon,
+  UserIcon,
+  UsersIcon,
+  type LucideIcon,
+} from "lucide-react";
+import type { ReactNode } from "react";
+
+type NavTarget =
+  | "/einstellungen/profil"
+  | "/einstellungen/darstellung"
+  | "/einstellungen/organisation"
+  | "/einstellungen/mitglieder";
+
+/**
+ * Settings shell: personal settings (profile, display) and settings of the
+ * current organization, each with its own sub-page.
+ */
+export function SettingsLayout() {
+  const { user } = useAuth();
+  const { currentOrg } = useOrg();
+
+  return (
+    <>
+      <Header tabs={MAIN_TABS} />
+      <Main className="overflow-y-auto">
+        <div className="flex flex-col gap-6 p-4 sm:p-8 md:flex-row md:gap-12">
+          <nav
+            aria-label="Einstellungen"
+            className="flex shrink-0 flex-col gap-6 md:sticky md:top-0 md:w-60 md:self-start"
+          >
+            <NavGroup
+              label="Persönlich"
+              badge={
+                user && (
+                  <UserAvatar name={user.name} image={user.image} size="xs" />
+                )
+              }
+            >
+              <NavItem to="/einstellungen/profil" icon={UserIcon}>
+                Profil
+              </NavItem>
+              <NavItem
+                to="/einstellungen/darstellung"
+                icon={SlidersHorizontalIcon}
+              >
+                Darstellung
+              </NavItem>
+            </NavGroup>
+            {currentOrg && (
+              <NavGroup
+                label={currentOrg.name}
+                badge={
+                  <OrgLogo
+                    name={currentOrg.name}
+                    logoUrl={currentOrg.logoUrl}
+                    size="sm"
+                  />
+                }
+              >
+                <NavItem to="/einstellungen/organisation" icon={BuildingIcon}>
+                  Organisation
+                </NavItem>
+                <NavItem
+                  to="/einstellungen/mitglieder"
+                  icon={UsersIcon}
+                  alsoActiveOn="/einstellungen/einladen"
+                >
+                  Mitglieder
+                </NavItem>
+              </NavGroup>
+            )}
+          </nav>
+          <div className="min-w-0 max-w-2xl flex-1 pb-16">
+            <Outlet />
+          </div>
+        </div>
+      </Main>
+    </>
+  );
+}
+
+function NavGroup({
+  label,
+  badge,
+  children,
+}: {
+  label: string;
+  badge?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="space-y-1">
+      <div className="flex min-w-0 items-center gap-2 px-3 pb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        {badge}
+        <span className="truncate">{label}</span>
+      </div>
+      <ul className="flex flex-wrap gap-1 md:flex-col">{children}</ul>
+    </div>
+  );
+}
+
+function NavItem({
+  to,
+  icon: Icon,
+  alsoActiveOn,
+  children,
+}: {
+  to: NavTarget;
+  icon: LucideIcon;
+  alsoActiveOn?: string;
+  children: ReactNode;
+}) {
+  const pathname = useLocation({ select: (l) => l.pathname });
+  const forceActive = !!alsoActiveOn && pathname.startsWith(alsoActiveOn);
+
+  return (
+    <li>
+      <Link
+        to={to}
+        data-status={forceActive ? "active" : undefined}
+        className={cn(
+          "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors hover:bg-white/4 hover:text-foreground",
+          "data-[status=active]:bg-white/6 data-[status=active]:text-foreground"
+        )}
+      >
+        <Icon className="size-4 opacity-60" aria-hidden="true" />
+        {children}
+      </Link>
+    </li>
+  );
+}
+
+/** Page title + intro for a settings sub-page. */
+export function SettingsPageHeader({
+  title,
+  description,
+}: {
+  title: string;
+  description?: ReactNode;
+}) {
+  return (
+    <div className="mb-6 space-y-1">
+      <h1 className="text-2xl text-foreground">{title}</h1>
+      {description && (
+        <p className="text-sm text-muted-foreground">{description}</p>
+      )}
+    </div>
+  );
+}
+
+/** One card on a settings page. */
+export function SettingsSection({
+  id,
+  title,
+  description,
+  action,
+  footer,
+  destructive,
+  className,
+  contentClassName,
+  children,
+}: {
+  id?: string;
+  title: string;
+  description?: ReactNode;
+  action?: ReactNode;
+  footer?: ReactNode;
+  destructive?: boolean;
+  className?: string;
+  contentClassName?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <Card
+      id={id}
+      className={cn(
+        "w-full scroll-mt-8 gap-0 py-0",
+        destructive && "border-destructive/40",
+        className
+      )}
+    >
+      <CardHeader className="border-b bg-white/4 pt-6">
+        <CardTitle className="text-lg">{title}</CardTitle>
+        {description && <CardDescription>{description}</CardDescription>}
+        {action && <CardAction>{action}</CardAction>}
+      </CardHeader>
+      {children && (
+        <CardContent className={cn("py-6", contentClassName)}>
+          {children}
+        </CardContent>
+      )}
+      {footer && (
+        <CardFooter
+          className={cn(
+            "flex-col items-stretch gap-3 border-t py-4 sm:flex-row sm:items-center sm:justify-between",
+            destructive ? "bg-destructive/5" : "bg-white/4"
+          )}
+        >
+          {footer}
+        </CardFooter>
+      )}
+    </Card>
+  );
+}

@@ -10,6 +10,8 @@ type User = {
   id: string;
   email: string;
   name: string;
+  /** Stored file key of the avatar, see `userAvatarKey`. */
+  image: string | null;
 };
 
 type AuthContextValue = {
@@ -41,6 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         id: session.data.user.id,
         email: session.data.user.email,
         name: session.data.user.name,
+        image: session.data.user.image ?? null,
       }
     : null;
 

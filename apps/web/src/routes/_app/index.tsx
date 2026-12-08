@@ -1,5 +1,6 @@
 import { Header } from "@/components/layout/header";
 import { Main } from "@/components/layout/main";
+import { MAIN_TABS } from "@/components/layout/main-tabs";
 import { NewOperation } from "@/components/operation/new";
 import { OperationsOverview } from "@/components/operation/overview";
 
@@ -11,11 +12,7 @@ function Index() {
   return (
     <>
       <Header
-        tabs={[
-          { label: "Einsätze", href: "/" },
-          { label: "Personal", href: "/personal" },
-          { label: "Einstellungen", href: "/einstellungen" },
-        ]}
+        tabs={MAIN_TABS}
       />
       <Main>
         <div className="h-full flex gap-8 p-8 items-stretch">

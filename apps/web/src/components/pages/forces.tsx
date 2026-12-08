@@ -2,16 +2,13 @@ import { ImportForces } from "@/components/forces/import";
 import { ForcesTable } from "@/components/forces/table";
 import { Header } from "@/components/layout/header";
 import { Main } from "@/components/layout/main";
+import { MAIN_TABS } from "@/components/layout/main-tabs";
 
 export const ForcesPage = () => {
   return (
     <>
       <Header
-        tabs={[
-          { label: "Einsätze", href: "/" },
-          { label: "Personal", href: "/personal" },
-          { label: "Einstellungen", href: "/einstellungen" },
-        ]}
+        tabs={MAIN_TABS}
       />
       <Main className="p-8 flex items-stretch gap-8">
         <ForcesTable />

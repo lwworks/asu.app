@@ -44,58 +44,58 @@ export function SettingsLayout() {
   return (
     <>
       <Header tabs={MAIN_TABS} />
-      <Main className="overflow-y-auto">
-        <div className="flex flex-col gap-6 p-4 sm:p-8 md:flex-row md:gap-12">
-          <nav
-            aria-label="Einstellungen"
-            className="flex shrink-0 flex-col gap-6 md:sticky md:top-0 md:w-60 md:self-start"
+      <Main className="flex flex-col overflow-y-auto md:flex-row md:overflow-hidden">
+        <nav
+          aria-label="Einstellungen"
+          className="flex shrink-0 flex-col gap-6 border-b px-4 py-6 sm:px-8 md:w-76 md:overflow-y-auto md:border-r md:border-b-0 md:py-8"
+        >
+          <NavGroup
+            label="Persönlich"
+            badge={
+              user && (
+                <UserAvatar name={user.name} image={user.image} size="xs" />
+              )
+            }
           >
+            <NavItem to="/einstellungen/profil" icon={UserIcon}>
+              Profil
+            </NavItem>
+            <NavItem
+              to="/einstellungen/darstellung"
+              icon={SlidersHorizontalIcon}
+            >
+              Darstellung
+            </NavItem>
+          </NavGroup>
+          {currentOrg && (
             <NavGroup
-              label="Persönlich"
+              label={currentOrg.name}
               badge={
-                user && (
-                  <UserAvatar name={user.name} image={user.image} size="xs" />
-                )
+                <OrgLogo
+                  name={currentOrg.name}
+                  logoUrl={currentOrg.logoUrl}
+                  size="sm"
+                />
               }
             >
-              <NavItem to="/einstellungen/profil" icon={UserIcon}>
-                Profil
+              <NavItem to="/einstellungen/organisation" icon={BuildingIcon}>
+                Organisation
               </NavItem>
               <NavItem
-                to="/einstellungen/darstellung"
-                icon={SlidersHorizontalIcon}
+                to="/einstellungen/mitglieder"
+                icon={UsersIcon}
+                alsoActiveOn="/einstellungen/einladen"
               >
-                Darstellung
+                Mitglieder
+              </NavItem>
+              <NavItem to="/einstellungen/einsaetze" icon={SirenIcon}>
+                Einsätze
               </NavItem>
             </NavGroup>
-            {currentOrg && (
-              <NavGroup
-                label={currentOrg.name}
-                badge={
-                  <OrgLogo
-                    name={currentOrg.name}
-                    logoUrl={currentOrg.logoUrl}
-                    size="sm"
-                  />
-                }
-              >
-                <NavItem to="/einstellungen/organisation" icon={BuildingIcon}>
-                  Organisation
-                </NavItem>
-                <NavItem
-                  to="/einstellungen/mitglieder"
-                  icon={UsersIcon}
-                  alsoActiveOn="/einstellungen/einladen"
-                >
-                  Mitglieder
-                </NavItem>
-                <NavItem to="/einstellungen/einsaetze" icon={SirenIcon}>
-                  Einsätze
-                </NavItem>
-              </NavGroup>
-            )}
-          </nav>
-          <div className="min-w-0 max-w-2xl flex-1 pb-16">
+          )}
+        </nav>
+        <div className="min-w-0 flex-1 px-4 py-6 sm:px-8 md:overflow-y-auto md:py-8">
+          <div className="max-w-2xl pb-16">
             <Outlet />
           </div>
         </div>

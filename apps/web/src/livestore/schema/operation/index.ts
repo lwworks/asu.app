@@ -13,6 +13,8 @@ export const operationsTable = State.SQLite.table({
     recordKeeper: State.SQLite.text({ nullable: true }),
     /** User id of the record keeper; `null` for legacy free-text entries. */
     recordKeeperId: State.SQLite.text({ nullable: true }),
+    /** Radio channel (Rufgruppe), free text. */
+    radioGroup: State.SQLite.text({ nullable: true }),
     completedAt: State.SQLite.integer({
       nullable: true,
       schema: Schema.DateFromNumber,
@@ -36,7 +38,13 @@ export const operationsEvents = {
       createdAt: Schema.Date,
       recordKeeper: Schema.String,
       recordKeeperId: Schema.optional(Schema.String),
+      radioGroup: Schema.optional(Schema.String),
     }),
+  }),
+  /** Empty string clears the radio group. */
+  radioGroupSet: Events.synced({
+    name: "v1.RadioGroupSet",
+    schema: Schema.Struct({ id: Schema.String, radioGroup: Schema.String }),
   }),
   /** @deprecated Free-text record keeper. Use `recordKeeperAssigned`. */
   recordKeeperUpdated: Events.synced({
@@ -71,6 +79,7 @@ export const operationsMaterializers = State.SQLite.materializers(
       createdAt,
       recordKeeper,
       recordKeeperId,
+      radioGroup,
     }) =>
       operationsTable.insert({
         id,
@@ -79,7 +88,12 @@ export const operationsMaterializers = State.SQLite.materializers(
         createdAt,
         recordKeeper,
         recordKeeperId: recordKeeperId ?? null,
+        radioGroup: radioGroup?.trim() || null,
       }),
+    "v1.RadioGroupSet": ({ id, radioGroup }) =>
+      operationsTable
+        .update({ radioGroup: radioGroup.trim() || null })
+        .where({ id }),
     "v1.RecordKeeperUpdated": ({ id, recordKeeper }) =>
       operationsTable
         .update({ recordKeeper, recordKeeperId: null })

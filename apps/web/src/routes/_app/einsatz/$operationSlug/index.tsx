@@ -1,3 +1,4 @@
+import { OperationRadioGroup } from "@/components/operation/radio-group";
 import { OperationAlerts } from "@/components/operation/alerts/operation-alerts";
 import { Header } from "@/components/layout/header";
 import { OperationOverviewPage } from "@/components/pages/operation/overview";
@@ -27,7 +28,9 @@ function Operation() {
           { label: "Export", href: "/einsatz/$operationSlug/export" },
         ]}
         center={<OperationAlerts operation={operation} />}
-      />
+      >
+        <OperationRadioGroup operation={operation} />
+      </Header>
       <OperationOverviewPage operation={operation} />
     </>
   );

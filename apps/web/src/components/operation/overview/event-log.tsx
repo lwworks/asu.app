@@ -65,7 +65,7 @@ const NotesCollector = ({
     const entries: EventEntry[] = notes.map((note) => ({
       id: note.id,
       timestamp: note.timestamp,
-      source: note.kind === "record-keeper" ? "Einsatz" : "Notiz",
+      source: note.kind ? "Einsatz" : "Notiz",
       text: note.text,
       pressure: null,
       attachmentUrl: note.attachmentUrl,

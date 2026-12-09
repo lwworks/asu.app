@@ -27,6 +27,7 @@ import { Route as AppEinstellungenIndexRouteImport } from './routes/_app/einstel
 import { Route as AppEinstellungenProfilRouteImport } from './routes/_app/einstellungen/profil'
 import { Route as AppEinstellungenOrganisationRouteImport } from './routes/_app/einstellungen/organisation'
 import { Route as AppEinstellungenMitgliederRouteImport } from './routes/_app/einstellungen/mitglieder'
+import { Route as AppEinstellungenEinsaetzeRouteImport } from './routes/_app/einstellungen/einsaetze'
 import { Route as AppEinstellungenEinladenRouteImport } from './routes/_app/einstellungen/einladen'
 import { Route as AppEinstellungenDarstellungRouteImport } from './routes/_app/einstellungen/darstellung'
 import { Route as AppEinsatzOperationSlugIndexRouteImport } from './routes/_app/einsatz/$operationSlug/index'
@@ -113,6 +114,12 @@ const AppEinstellungenMitgliederRoute =
     path: '/mitglieder',
     getParentRoute: () => AppEinstellungenRoute,
   } as any)
+const AppEinstellungenEinsaetzeRoute =
+  AppEinstellungenEinsaetzeRouteImport.update({
+    id: '/einsaetze',
+    path: '/einsaetze',
+    getParentRoute: () => AppEinstellungenRoute,
+  } as any)
 const AppEinstellungenEinladenRoute =
   AppEinstellungenEinladenRouteImport.update({
     id: '/einladen',
@@ -157,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/einladung/$code': typeof EinladungCodeRoute
   '/einstellungen/darstellung': typeof AppEinstellungenDarstellungRoute
   '/einstellungen/einladen': typeof AppEinstellungenEinladenRoute
+  '/einstellungen/einsaetze': typeof AppEinstellungenEinsaetzeRoute
   '/einstellungen/mitglieder': typeof AppEinstellungenMitgliederRoute
   '/einstellungen/organisation': typeof AppEinstellungenOrganisationRoute
   '/einstellungen/profil': typeof AppEinstellungenProfilRoute
@@ -177,6 +185,7 @@ export interface FileRoutesByTo {
   '/einladung/$code': typeof EinladungCodeRoute
   '/einstellungen/darstellung': typeof AppEinstellungenDarstellungRoute
   '/einstellungen/einladen': typeof AppEinstellungenEinladenRoute
+  '/einstellungen/einsaetze': typeof AppEinstellungenEinsaetzeRoute
   '/einstellungen/mitglieder': typeof AppEinstellungenMitgliederRoute
   '/einstellungen/organisation': typeof AppEinstellungenOrganisationRoute
   '/einstellungen/profil': typeof AppEinstellungenProfilRoute
@@ -201,6 +210,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/einstellungen/darstellung': typeof AppEinstellungenDarstellungRoute
   '/_app/einstellungen/einladen': typeof AppEinstellungenEinladenRoute
+  '/_app/einstellungen/einsaetze': typeof AppEinstellungenEinsaetzeRoute
   '/_app/einstellungen/mitglieder': typeof AppEinstellungenMitgliederRoute
   '/_app/einstellungen/organisation': typeof AppEinstellungenOrganisationRoute
   '/_app/einstellungen/profil': typeof AppEinstellungenProfilRoute
@@ -224,6 +234,7 @@ export interface FileRouteTypes {
     | '/einladung/$code'
     | '/einstellungen/darstellung'
     | '/einstellungen/einladen'
+    | '/einstellungen/einsaetze'
     | '/einstellungen/mitglieder'
     | '/einstellungen/organisation'
     | '/einstellungen/profil'
@@ -244,6 +255,7 @@ export interface FileRouteTypes {
     | '/einladung/$code'
     | '/einstellungen/darstellung'
     | '/einstellungen/einladen'
+    | '/einstellungen/einsaetze'
     | '/einstellungen/mitglieder'
     | '/einstellungen/organisation'
     | '/einstellungen/profil'
@@ -267,6 +279,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/einstellungen/darstellung'
     | '/_app/einstellungen/einladen'
+    | '/_app/einstellungen/einsaetze'
     | '/_app/einstellungen/mitglieder'
     | '/_app/einstellungen/organisation'
     | '/_app/einstellungen/profil'
@@ -397,6 +410,13 @@ declare module '@tanstack/react-router' {
       path: '/mitglieder'
       fullPath: '/einstellungen/mitglieder'
       preLoaderRoute: typeof AppEinstellungenMitgliederRouteImport
+      parentRoute: typeof AppEinstellungenRoute
+    }
+    '/_app/einstellungen/einsaetze': {
+      id: '/_app/einstellungen/einsaetze'
+      path: '/einsaetze'
+      fullPath: '/einstellungen/einsaetze'
+      preLoaderRoute: typeof AppEinstellungenEinsaetzeRouteImport
       parentRoute: typeof AppEinstellungenRoute
     }
     '/_app/einstellungen/einladen': {
@@ -563,6 +583,15 @@ declare module './routes/_app/einstellungen/einladen' {
     FileRoutesByPath['/_app/einstellungen/einladen']['fullPath']
   >
 }
+declare module './routes/_app/einstellungen/einsaetze' {
+  const createFileRoute: CreateFileRoute<
+    '/_app/einstellungen/einsaetze',
+    FileRoutesByPath['/_app/einstellungen/einsaetze']['parentRoute'],
+    FileRoutesByPath['/_app/einstellungen/einsaetze']['id'],
+    FileRoutesByPath['/_app/einstellungen/einsaetze']['path'],
+    FileRoutesByPath['/_app/einstellungen/einsaetze']['fullPath']
+  >
+}
 declare module './routes/_app/einstellungen/mitglieder' {
   const createFileRoute: CreateFileRoute<
     '/_app/einstellungen/mitglieder',
@@ -630,6 +659,7 @@ declare module './routes/_app/einsatz/$operationSlug/index' {
 interface AppEinstellungenRouteChildren {
   AppEinstellungenDarstellungRoute: typeof AppEinstellungenDarstellungRoute
   AppEinstellungenEinladenRoute: typeof AppEinstellungenEinladenRoute
+  AppEinstellungenEinsaetzeRoute: typeof AppEinstellungenEinsaetzeRoute
   AppEinstellungenMitgliederRoute: typeof AppEinstellungenMitgliederRoute
   AppEinstellungenOrganisationRoute: typeof AppEinstellungenOrganisationRoute
   AppEinstellungenProfilRoute: typeof AppEinstellungenProfilRoute
@@ -639,6 +669,7 @@ interface AppEinstellungenRouteChildren {
 const AppEinstellungenRouteChildren: AppEinstellungenRouteChildren = {
   AppEinstellungenDarstellungRoute: AppEinstellungenDarstellungRoute,
   AppEinstellungenEinladenRoute: AppEinstellungenEinladenRoute,
+  AppEinstellungenEinsaetzeRoute: AppEinstellungenEinsaetzeRoute,
   AppEinstellungenMitgliederRoute: AppEinstellungenMitgliederRoute,
   AppEinstellungenOrganisationRoute: AppEinstellungenOrganisationRoute,
   AppEinstellungenProfilRoute: AppEinstellungenProfilRoute,

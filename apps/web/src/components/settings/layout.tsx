@@ -18,6 +18,7 @@ import { cn } from "@/lib/cn";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import {
   BuildingIcon,
+  SirenIcon,
   SlidersHorizontalIcon,
   UserIcon,
   UsersIcon,
@@ -29,7 +30,8 @@ type NavTarget =
   | "/einstellungen/profil"
   | "/einstellungen/darstellung"
   | "/einstellungen/organisation"
-  | "/einstellungen/mitglieder";
+  | "/einstellungen/mitglieder"
+  | "/einstellungen/einsaetze";
 
 /**
  * Settings shell: personal settings (profile, display) and settings of the
@@ -86,6 +88,9 @@ export function SettingsLayout() {
                   alsoActiveOn="/einstellungen/einladen"
                 >
                   Mitglieder
+                </NavItem>
+                <NavItem to="/einstellungen/einsaetze" icon={SirenIcon}>
+                  Einsätze
                 </NavItem>
               </NavGroup>
             )}

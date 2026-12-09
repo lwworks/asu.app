@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth";
 import { useCurrentTime } from "@/context/current-time";
 import { cn } from "@/lib/cn";
+import { defaultRadioGroup$ } from "@/livestore/queries/org-settings";
 import { events } from "@/livestore/schema";
 import { useStore } from "@livestore/react";
 import { useNavigate } from "@tanstack/react-router";
@@ -29,6 +30,7 @@ export const NewOperation = ({ className }: { className?: string }) => {
   const { user } = useAuth();
   const [withFirstSquad, setWithFirstSquad] = useState<boolean>(false);
   const { store } = useStore();
+  const defaultRadioGroup = store.useQuery(defaultRadioGroup$);
   const navigate = useNavigate();
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -41,6 +43,7 @@ export const NewOperation = ({ className }: { className?: string }) => {
       if (isValid(parsed)) createdAt = parsed;
     }
     const description = formData.get("description") as string;
+    const radioGroup = (formData.get("radio-group") as string).trim();
     const slug = slugify(
       `${format(createdAt, "yyyyMMdd-HHmm")}-${description}`,
       { lower: true, strict: true }
@@ -56,8 +59,20 @@ export const NewOperation = ({ className }: { className?: string }) => {
         createdAt,
         recordKeeper: user?.name ?? "",
         recordKeeperId: user?.id,
+        radioGroup: radioGroup || undefined,
       })
     );
+    if (radioGroup) {
+      store.commit(
+        events.operationNoteCreated({
+          id: crypto.randomUUID(),
+          operationId,
+          text: `Rufgruppe: ${radioGroup}`,
+          timestamp: createdAt,
+          kind: "radio-group",
+        })
+      );
+    }
     if (withFirstSquad) {
       store.commit(
         events.squadCreated({
@@ -118,6 +133,16 @@ export const NewOperation = ({ className }: { className?: string }) => {
                 name="description"
                 placeholder="B3 Oerel"
                 required
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="radio-group">Rufgruppe</FieldLabel>
+              <Input
+                id="radio-group"
+                name="radio-group"
+                key={defaultRadioGroup}
+                defaultValue={defaultRadioGroup}
+                autoComplete="off"
               />
             </Field>
           </FieldGroup>

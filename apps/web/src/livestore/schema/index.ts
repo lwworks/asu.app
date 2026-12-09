@@ -1,3 +1,8 @@
+import {
+  orgSettingsEvents,
+  orgSettingsMaterializers,
+  orgSettingsTable,
+} from "./org-settings";
 import { makeSchema, State } from "@livestore/livestore";
 import { forcesEvents, forcesMaterializers, forcesTable } from "./force";
 import {
@@ -43,6 +48,7 @@ export const tables = {
   squadLogs: squadLogsTable,
   squadMembers: squadMembersTable,
   forces: forcesTable,
+  orgSettings: orgSettingsTable,
 };
 
 export const events = {
@@ -54,6 +60,7 @@ export const events = {
   ...squadLogsEvents,
   ...squadMembersEvents,
   ...forcesEvents,
+  ...orgSettingsEvents,
 };
 
 const materializers = {
@@ -64,6 +71,7 @@ const materializers = {
   ...squadLogsMaterializers,
   ...squadMembersMaterializers,
   ...forcesMaterializers,
+  ...orgSettingsMaterializers,
 };
 
 const state = State.SQLite.makeState({ tables, materializers });

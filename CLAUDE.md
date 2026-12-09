@@ -26,6 +26,8 @@ pnpm --filter @asu/auth dev           # Start auth server (tsx watch)
 pnpm --filter @asu/sync dev           # Start sync worker (wrangler dev)
 ```
 
+**Preview on another device / "Preview-Link":** run `.claude/skills/lan-preview/start.sh` (whole stack locally, HTTPS over LAN). Vercel previews can't reach the servers. Details and gotchas: `.claude/skills/lan-preview/SKILL.md`.
+
 ## Architecture Overview
 
 This is an emergency operations management application ("ASÜ.APP") built with React 19, TypeScript, and Vite. The app manages operations (Einsätze), squads (Trupps), and personnel (Personal/Forces).

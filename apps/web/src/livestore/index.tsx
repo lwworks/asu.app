@@ -1,12 +1,50 @@
 import LiveStoreWorker from "@/livestore/livestore.worker.ts?worker";
+import OpfsCleanupWorker from "@/livestore/opfs-cleanup.worker.ts?worker";
 import { schema } from "@/livestore/schema/index.ts";
 import { makePersistedAdapter } from "@livestore/adapter-web";
 import LiveStoreSharedWorker from "@livestore/adapter-web/shared-worker?sharedworker";
 import { LiveStoreProvider } from "@livestore/react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { unstable_batchedUpdates as batchUpdates } from "react-dom";
 import { StoreError } from "./error";
 import { Loading } from "./loading";
+
+let cleanup: Promise<void> | undefined;
+
+/**
+ * Releases OPFS pool slots of outdated state databases before LiveStore
+ * boots (see opfs-cleanup.worker.ts). Runs once per page load.
+ */
+const cleanupOpfs = () => {
+  cleanup ??= new Promise<void>((resolve) => {
+    let worker: Worker;
+    try {
+      worker = new OpfsCleanupWorker();
+    } catch {
+      return resolve();
+    }
+    const done = () => {
+      worker.terminate();
+      resolve();
+    };
+    const timeout = setTimeout(done, 3000);
+    worker.onmessage = (event: MessageEvent<{ released: string[] }>) => {
+      clearTimeout(timeout);
+      if (event.data.released.length > 0) {
+        console.info("Released outdated LiveStore state files", event.data.released);
+      }
+      done();
+    };
+    worker.onerror = () => {
+      clearTimeout(timeout);
+      done();
+    };
+    worker.postMessage({
+      currentStateFile: `state${schema.state.sqlite.hash}.db`,
+    });
+  });
+  return cleanup;
+};
 
 type Props = {
   children: React.ReactNode;
@@ -39,6 +77,17 @@ export const Livestore = ({ children, orgId, syncToken }: Props) => {
   }, []);
 
   const syncPayload = useMemo(() => ({ authToken: syncToken }), [syncToken]);
+
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let active = true;
+    cleanupOpfs().then(() => active && setReady(true));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (!ready) return <Loading stage="loading" />;
 
   return (
     <LiveStoreProvider

@@ -13,7 +13,6 @@ import {
   ChevronsUpDownIcon,
   MailIcon,
   PlusIcon,
-  TicketIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -80,7 +79,7 @@ export const OrgSwitcher = () => {
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
-        {pendingCount > 0 ? (
+        {pendingCount > 0 && (
           <DropdownMenuItem asChild>
             <Link to="/einladungen">
               <MailIcon className="size-4" />
@@ -88,13 +87,6 @@ export const OrgSwitcher = () => {
               <span className="ml-auto rounded-full bg-primary px-1.5 py-0.5 text-xs leading-none font-semibold text-primary-foreground tabular-nums">
                 {pendingCount}
               </span>
-            </Link>
-          </DropdownMenuItem>
-        ) : (
-          <DropdownMenuItem asChild>
-            <Link to="/einladungen">
-              <TicketIcon className="size-4" />
-              Einladung einlösen
             </Link>
           </DropdownMenuItem>
         )}

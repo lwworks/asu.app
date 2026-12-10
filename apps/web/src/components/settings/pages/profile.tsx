@@ -1,16 +1,14 @@
-import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/context/auth";
 import { authClient } from "@/lib/auth-client";
-import { LogOutIcon } from "lucide-react";
 import { toast } from "sonner";
 import { AvatarUpload } from "../avatar-upload";
 import { SettingsPageHeader, SettingsSection } from "../layout";
 import { SaveableNameInput } from "../name-input";
 
 export function ProfileSettingsPage() {
-  const { user, refreshSession, signOut } = useAuth();
+  const { user, refreshSession } = useAuth();
   if (!user) return null;
 
   const saveName = async (name: string) => {
@@ -56,27 +54,6 @@ export function ProfileSettingsPage() {
             </Field>
           </FieldGroup>
         </SettingsSection>
-
-        <SettingsSection
-          title="Sitzung"
-          footer={
-            <>
-              <p className="text-sm text-muted-foreground">
-                Angemeldet als{" "}
-                <span className="text-foreground">{user.email}</span>
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                className="shrink-0"
-                onClick={() => void signOut()}
-              >
-                <LogOutIcon />
-                Abmelden
-              </Button>
-            </>
-          }
-        />
       </div>
     </>
   );

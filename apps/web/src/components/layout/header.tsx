@@ -33,7 +33,8 @@ export const Header = ({
   return (
     <header className="border-b px-8">
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 h-16">
-        <Breadcrumb className="min-w-0 overflow-hidden">
+        {/* Vertical padding keeps the org invite dot from being clipped. */}
+        <Breadcrumb className="-my-2 min-w-0 overflow-hidden py-2">
           <BreadcrumbList className="flex-nowrap">
             <BreadcrumbItem>
               <BreadcrumbLink asChild>

@@ -95,7 +95,7 @@ export function SettingsLayout() {
           )}
         </nav>
         <div className="min-w-0 flex-1 px-4 py-6 sm:px-8 md:overflow-y-auto md:py-8">
-          <div className="max-w-2xl pb-16">
+          <div className="pb-16">
             <Outlet />
           </div>
         </div>

@@ -32,7 +32,7 @@ function CardHeader({
     <Comp
       data-slot="card-header"
       className={cn(
-        "@container/card-header grid auto-rows-min items-center gap-x-4 gap-y-1.5 px-6 py-3.5 outline-none has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] has-data-[slot=card-description]:items-start",
+        "@container/card-header grid auto-rows-min items-center gap-x-4 gap-y-1.5 px-6 py-3.5 outline-none [&:has(+[data-slot=card-footer])]:pb-1 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] has-data-[slot=card-description]:items-start",
         className
       )}
       {...props}
@@ -87,7 +87,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-footer"
-      className={cn("flex items-center px-6 py-3", className)}
+      className={cn("flex items-center px-6 py-3 [[data-slot=card-header]+&]:pt-0", className)}
       {...props}
     />
   )

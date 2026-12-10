@@ -10,13 +10,22 @@ import {
 import { UserAvatar } from "@/components/user/avatar";
 import { useAuth } from "@/context/auth";
 import { Link } from "@tanstack/react-router";
-import { BuildingIcon, LogOutIcon, UserIcon } from "lucide-react";
+import {
+  BuildingIcon,
+  LogOutIcon,
+  SlidersHorizontalIcon,
+  UserIcon,
+} from "lucide-react";
+import { useState } from "react";
+import { UiSettingsDrawer } from "./ui-settings-drawer";
 
 export const UserMenu = () => {
   const { user, signOut } = useAuth();
+  const [displaySettingsOpen, setDisplaySettingsOpen] = useState(false);
   if (!user) return null;
 
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
@@ -28,7 +37,14 @@ export const UserMenu = () => {
           <UserAvatar name={user.name} image={user.image} size="md" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60">
+      <DropdownMenuContent
+        align="end"
+        className="w-60"
+        // Don't pull focus back to the avatar while the drawer takes over
+        onCloseAutoFocus={(event) => {
+          if (displaySettingsOpen) event.preventDefault();
+        }}
+      >
         <DropdownMenuLabel className="flex items-center gap-3 font-normal">
           <UserAvatar name={user.name} image={user.image} size="lg" />
           <div className="min-w-0">
@@ -41,6 +57,10 @@ export const UserMenu = () => {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => setDisplaySettingsOpen(true)}>
+          <SlidersHorizontalIcon />
+          Darstellung
+        </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link to="/einstellungen/profil">
             <UserIcon />
@@ -60,5 +80,10 @@ export const UserMenu = () => {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+    <UiSettingsDrawer
+      open={displaySettingsOpen}
+      onOpenChange={setDisplaySettingsOpen}
+    />
+    </>
   );
 };

@@ -13,7 +13,6 @@ import { ArrowUpRightIcon, ClockIcon } from "lucide-react";
 import { Fragment } from "react/jsx-runtime";
 import type { HeaderTab } from "./main-tabs";
 import { OrgSwitcher } from "./org-switcher";
-import { UiSettingsDrawer } from "./ui-settings-drawer";
 import { UserMenu } from "./user-menu";
 
 export const Header = ({
@@ -74,7 +73,6 @@ export const Header = ({
             <ClockIcon className="size-4 text-primary" />
             <div className="text-sm text-foreground">{format(currentTime, "dd.MM.yyyy HH:mm:ss")}</div>
           </div>
-          <UiSettingsDrawer />
           <UserMenu />
         </div>
       </div>

@@ -51,6 +51,7 @@ export const SquadHeader = ({
             id="name"
             placeholder="Trupp-Name"
             autoFocus
+            onFocus={(event) => event.currentTarget.select()}
             defaultValue={squad.name ?? ""}
             onBlur={() => setEditSquadName(false)}
             onKeyDown={(event) => {

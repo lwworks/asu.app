@@ -13,20 +13,20 @@ import {
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
-  DrawerTrigger,
 } from "@/components/ui/drawer";
 import { Link } from "@tanstack/react-router";
-import { ArrowRightIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
+import { ArrowRightIcon, XIcon } from "lucide-react";
 
-/** Quick access to the display settings while working in an operation. */
-export const UiSettingsDrawer = () => {
+/** Quick access to the display settings, opened from the user menu. */
+export const UiSettingsDrawer = ({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) => {
   return (
-    <Drawer direction="right">
-      <DrawerTrigger asChild>
-        <Button variant="outline" size="icon" aria-label="Darstellung">
-          <SlidersHorizontalIcon className="size-4" />
-        </Button>
-      </DrawerTrigger>
+    <Drawer direction="right" open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="p-0">
         <DrawerHeader className="px-6 py-4 bg-white/4 border-b flex flex-row items-center justify-between">
           <DrawerTitle className="text-lg">Darstellung</DrawerTitle>

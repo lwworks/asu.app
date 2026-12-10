@@ -3,6 +3,7 @@ import { SquadCard } from "@/components/operation/squads/card";
 import { operationSquads$ } from "@/livestore/queries/operation/squads";
 import { uiSettings$ } from "@/livestore/queries/ui-settings";
 import { useStore } from "@livestore/react";
+import { MotionConfig, motion } from "motion/react";
 import { useMemo } from "react";
 import { NewSquadButton } from "./new-squad-button";
 
@@ -39,20 +40,38 @@ export const OperationSquads = ({
   }, [squads, uiSettings]);
 
   return (
-    <section className="p-8 h-full overflow-x-auto">
-      <div className="h-full flex gap-8 items-stretch">
-        {sortedSquads.map((squad) => (
-          <SquadCard
-            key={squad.id}
-            squad={squad}
-            readOnly={readOnly}
-            // alerts are sorted: unmuted first, then by severity
-            alert={alerts.find((alert) => alert.squadId === squad.id) ?? null}
-          />
-        ))}
-        {!readOnly && <NewSquadButton operationId={operationId} />}
-        <div className="w-px shrink-0" />
-      </div>
-    </section>
+    <MotionConfig
+      reducedMotion="user"
+      transition={{ type: "spring", duration: 0.45, bounce: 0.15 }}
+    >
+      {/* layoutScroll: measure positions relative to the horizontal scroll */}
+      <motion.section layoutScroll className="p-8 h-full overflow-x-auto">
+        <div className="h-full flex gap-8 items-stretch">
+          {sortedSquads.map((squad) => (
+            // Animates reordering, e.g. when a squad moves to another status group
+            <motion.div
+              key={squad.id}
+              layout="position"
+              className="h-full shrink-0 flex"
+            >
+              <SquadCard
+                squad={squad}
+                readOnly={readOnly}
+                // alerts are sorted: unmuted first, then by severity
+                alert={
+                  alerts.find((alert) => alert.squadId === squad.id) ?? null
+                }
+              />
+            </motion.div>
+          ))}
+          {!readOnly && (
+            <motion.div layout="position" className="shrink-0 flex">
+              <NewSquadButton operationId={operationId} />
+            </motion.div>
+          )}
+          <div className="w-px shrink-0" />
+        </div>
+      </motion.section>
+    </MotionConfig>
   );
 };

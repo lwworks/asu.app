@@ -3,7 +3,7 @@ import { operationSquads$ } from "@/livestore/queries/operation/squads";
 import { events } from "@/livestore/schema";
 import type { Operation } from "@/livestore/schema/operation";
 import { useStore } from "@livestore/react";
-import { format, parse } from "date-fns";
+import { format, parse, startOfMinute } from "date-fns";
 import { SquareIcon } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "../ui/button";
@@ -52,9 +52,10 @@ const EndOperationForm = ({ operation }: { operation: Operation }) => {
   const { currentTime } = useCurrentTime();
   const squads = store.useQuery(operationSquads$(operation.id));
 
-  const [endTimeInput, setEndTimeInput] = useState(
-    format(currentTime, "dd.MM.yyyy HH:mm")
-  );
+  // Follows the current time until the user edits the field.
+  const [editedEndTime, setEditedEndTime] = useState<string | null>(null);
+  const endTimeInput =
+    editedEndTime ?? format(currentTime, "dd.MM.yyyy HH:mm");
   const [showConfirm, setShowConfirm] = useState(false);
 
   const activeSquads = squads.filter(
@@ -62,11 +63,15 @@ const EndOperationForm = ({ operation }: { operation: Operation }) => {
   );
   const isBlocked = activeSquads.length > 0;
 
-  const latestSquadEndTime = squads.reduce<Date | null>((latest, squad) => {
+  const lastSquadEndedAt = squads.reduce<Date | null>((latest, squad) => {
     if (!squad.endedAt) return latest;
     if (!latest || squad.endedAt > latest) return squad.endedAt;
     return latest;
   }, null);
+  // The input has minute precision, so compare against the minute of the
+  // last squad end (15:24:31 → 15:24).
+  const latestSquadEndTime =
+    lastSquadEndedAt && startOfMinute(lastSquadEndedAt);
 
   const parsedEndTime = parse(endTimeInput, "dd.MM.yyyy HH:mm", new Date());
   const isValidTime =
@@ -79,7 +84,11 @@ const EndOperationForm = ({ operation }: { operation: Operation }) => {
     store.commit(
       events.operationCompleted({
         id: operation.id,
-        completedAt: parsedEndTime,
+        // Same minute as the last squad end: don't end before it
+        completedAt:
+          lastSquadEndedAt && lastSquadEndedAt > parsedEndTime
+            ? lastSquadEndedAt
+            : parsedEndTime,
       })
     );
   };
@@ -114,7 +123,7 @@ const EndOperationForm = ({ operation }: { operation: Operation }) => {
               type="text"
               value={endTimeInput}
               onChange={(e) => {
-                setEndTimeInput(e.target.value);
+                setEditedEndTime(e.target.value);
                 setShowConfirm(false);
               }}
               disabled={isBlocked}

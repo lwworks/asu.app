@@ -29,6 +29,7 @@ import { Route as AppEinstellungenOrganisationRouteImport } from './routes/_app/
 import { Route as AppEinstellungenMitgliederRouteImport } from './routes/_app/einstellungen/mitglieder'
 import { Route as AppEinstellungenEinsaetzeRouteImport } from './routes/_app/einstellungen/einsaetze'
 import { Route as AppEinstellungenEinladenRouteImport } from './routes/_app/einstellungen/einladen'
+import { Route as AppEinstellungenDatenbankRouteImport } from './routes/_app/einstellungen/datenbank'
 import { Route as AppEinstellungenDarstellungRouteImport } from './routes/_app/einstellungen/darstellung'
 import { Route as AppEinsatzOperationSlugIndexRouteImport } from './routes/_app/einsatz/$operationSlug/index'
 import { Route as AppEinsatzOperationSlugUeberwachungRouteImport } from './routes/_app/einsatz/$operationSlug/ueberwachung'
@@ -126,6 +127,12 @@ const AppEinstellungenEinladenRoute =
     path: '/einladen',
     getParentRoute: () => AppEinstellungenRoute,
   } as any)
+const AppEinstellungenDatenbankRoute =
+  AppEinstellungenDatenbankRouteImport.update({
+    id: '/datenbank',
+    path: '/datenbank',
+    getParentRoute: () => AppEinstellungenRoute,
+  } as any)
 const AppEinstellungenDarstellungRoute =
   AppEinstellungenDarstellungRouteImport.update({
     id: '/darstellung',
@@ -163,6 +170,7 @@ export interface FileRoutesByFullPath {
   '/willkommen': typeof AuthedWillkommenRoute
   '/einladung/$code': typeof EinladungCodeRoute
   '/einstellungen/darstellung': typeof AppEinstellungenDarstellungRoute
+  '/einstellungen/datenbank': typeof AppEinstellungenDatenbankRoute
   '/einstellungen/einladen': typeof AppEinstellungenEinladenRoute
   '/einstellungen/einsaetze': typeof AppEinstellungenEinsaetzeRoute
   '/einstellungen/mitglieder': typeof AppEinstellungenMitgliederRoute
@@ -184,6 +192,7 @@ export interface FileRoutesByTo {
   '/willkommen': typeof AuthedWillkommenRoute
   '/einladung/$code': typeof EinladungCodeRoute
   '/einstellungen/darstellung': typeof AppEinstellungenDarstellungRoute
+  '/einstellungen/datenbank': typeof AppEinstellungenDatenbankRoute
   '/einstellungen/einladen': typeof AppEinstellungenEinladenRoute
   '/einstellungen/einsaetze': typeof AppEinstellungenEinsaetzeRoute
   '/einstellungen/mitglieder': typeof AppEinstellungenMitgliederRoute
@@ -209,6 +218,7 @@ export interface FileRoutesById {
   '/_authed/willkommen': typeof AuthedWillkommenRoute
   '/einladung/$code': typeof EinladungCodeRoute
   '/_app/einstellungen/darstellung': typeof AppEinstellungenDarstellungRoute
+  '/_app/einstellungen/datenbank': typeof AppEinstellungenDatenbankRoute
   '/_app/einstellungen/einladen': typeof AppEinstellungenEinladenRoute
   '/_app/einstellungen/einsaetze': typeof AppEinstellungenEinsaetzeRoute
   '/_app/einstellungen/mitglieder': typeof AppEinstellungenMitgliederRoute
@@ -233,6 +243,7 @@ export interface FileRouteTypes {
     | '/willkommen'
     | '/einladung/$code'
     | '/einstellungen/darstellung'
+    | '/einstellungen/datenbank'
     | '/einstellungen/einladen'
     | '/einstellungen/einsaetze'
     | '/einstellungen/mitglieder'
@@ -254,6 +265,7 @@ export interface FileRouteTypes {
     | '/willkommen'
     | '/einladung/$code'
     | '/einstellungen/darstellung'
+    | '/einstellungen/datenbank'
     | '/einstellungen/einladen'
     | '/einstellungen/einsaetze'
     | '/einstellungen/mitglieder'
@@ -278,6 +290,7 @@ export interface FileRouteTypes {
     | '/_authed/willkommen'
     | '/einladung/$code'
     | '/_app/einstellungen/darstellung'
+    | '/_app/einstellungen/datenbank'
     | '/_app/einstellungen/einladen'
     | '/_app/einstellungen/einsaetze'
     | '/_app/einstellungen/mitglieder'
@@ -424,6 +437,13 @@ declare module '@tanstack/react-router' {
       path: '/einladen'
       fullPath: '/einstellungen/einladen'
       preLoaderRoute: typeof AppEinstellungenEinladenRouteImport
+      parentRoute: typeof AppEinstellungenRoute
+    }
+    '/_app/einstellungen/datenbank': {
+      id: '/_app/einstellungen/datenbank'
+      path: '/datenbank'
+      fullPath: '/einstellungen/datenbank'
+      preLoaderRoute: typeof AppEinstellungenDatenbankRouteImport
       parentRoute: typeof AppEinstellungenRoute
     }
     '/_app/einstellungen/darstellung': {
@@ -574,6 +594,15 @@ declare module './routes/_app/einstellungen/darstellung' {
     FileRoutesByPath['/_app/einstellungen/darstellung']['fullPath']
   >
 }
+declare module './routes/_app/einstellungen/datenbank' {
+  const createFileRoute: CreateFileRoute<
+    '/_app/einstellungen/datenbank',
+    FileRoutesByPath['/_app/einstellungen/datenbank']['parentRoute'],
+    FileRoutesByPath['/_app/einstellungen/datenbank']['id'],
+    FileRoutesByPath['/_app/einstellungen/datenbank']['path'],
+    FileRoutesByPath['/_app/einstellungen/datenbank']['fullPath']
+  >
+}
 declare module './routes/_app/einstellungen/einladen' {
   const createFileRoute: CreateFileRoute<
     '/_app/einstellungen/einladen',
@@ -658,6 +687,7 @@ declare module './routes/_app/einsatz/$operationSlug/index' {
 
 interface AppEinstellungenRouteChildren {
   AppEinstellungenDarstellungRoute: typeof AppEinstellungenDarstellungRoute
+  AppEinstellungenDatenbankRoute: typeof AppEinstellungenDatenbankRoute
   AppEinstellungenEinladenRoute: typeof AppEinstellungenEinladenRoute
   AppEinstellungenEinsaetzeRoute: typeof AppEinstellungenEinsaetzeRoute
   AppEinstellungenMitgliederRoute: typeof AppEinstellungenMitgliederRoute
@@ -668,6 +698,7 @@ interface AppEinstellungenRouteChildren {
 
 const AppEinstellungenRouteChildren: AppEinstellungenRouteChildren = {
   AppEinstellungenDarstellungRoute: AppEinstellungenDarstellungRoute,
+  AppEinstellungenDatenbankRoute: AppEinstellungenDatenbankRoute,
   AppEinstellungenEinladenRoute: AppEinstellungenEinladenRoute,
   AppEinstellungenEinsaetzeRoute: AppEinstellungenEinsaetzeRoute,
   AppEinstellungenMitgliederRoute: AppEinstellungenMitgliederRoute,

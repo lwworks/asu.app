@@ -5,6 +5,7 @@ import "./index.css";
 
 // Import the generated route tree
 import { NotFoundPage } from "./components/pages/not-found";
+import { watchAppVersion } from "./lib/app-version";
 import { routeTree } from "./routeTree.gen";
 
 // The app's own Vercel domain is only the rewrite target behind
@@ -15,6 +16,8 @@ if (location.hostname === "app.xn--as-yka.app") {
     `https://www.xn--as-yka.app${location.pathname}${location.search}${location.hash}`
   );
 }
+
+watchAppVersion();
 
 // Create a new router instance
 const router = createRouter({

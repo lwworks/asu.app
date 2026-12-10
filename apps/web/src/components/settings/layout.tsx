@@ -18,6 +18,7 @@ import { cn } from "@/lib/cn";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import {
   BuildingIcon,
+  DatabaseIcon,
   SirenIcon,
   SlidersHorizontalIcon,
   UserIcon,
@@ -29,6 +30,7 @@ import type { ReactNode } from "react";
 type NavTarget =
   | "/einstellungen/darstellung"
   | "/einstellungen/profil"
+  | "/einstellungen/datenbank"
   | "/einstellungen/organisation"
   | "/einstellungen/mitglieder"
   | "/einstellungen/einsaetze";
@@ -65,6 +67,9 @@ export function SettingsLayout() {
             </NavItem>
             <NavItem to="/einstellungen/profil" icon={UserIcon}>
               Profil
+            </NavItem>
+            <NavItem to="/einstellungen/datenbank" icon={DatabaseIcon}>
+              Datenbank
             </NavItem>
           </NavGroup>
           {currentOrg && (

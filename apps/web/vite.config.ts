@@ -15,6 +15,8 @@ export default defineConfig({
     proxy: { "/docs": "http://localhost:4321" },
   },
   worker: { format: "es" },
+  // Lets open tabs detect a newer deploy (src/lib/app-version.ts)
+  define: { __APP_BUILD__: JSON.stringify(Date.now()) },
   plugins: [
     tanstackRouter({
       target: "react",

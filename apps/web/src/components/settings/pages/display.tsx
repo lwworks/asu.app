@@ -12,7 +12,7 @@ export function DisplaySettingsPage() {
     <>
       <SettingsPageHeader
         title="Darstellung"
-        description="Diese Einstellungen gelten nur auf diesem Gerät. Du erreichst sie auch während eines Einsatzes über das Regler-Symbol oben rechts."
+        description="Diese Einstellungen gelten nur auf diesem Gerät. Du erreichst sie auch während eines Einsatzes über dein Profilbild oben rechts."
       />
       <div className="space-y-6">
         <SettingsSection title="Einsatz">

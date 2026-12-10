@@ -63,11 +63,11 @@ export const SquadHeader = ({
             autoComplete="off"
           />
         ) : readOnly ? (
-          <CardTitle className="whitespace-nowrap truncate text-lg font-semibold text-foreground">
+          <CardTitle className="whitespace-nowrap truncate">
             {squad.name}
           </CardTitle>
         ) : (
-          <CardTitle className="min-w-0 text-lg font-semibold text-foreground">
+          <CardTitle className="min-w-0">
             <button
               type="button"
               onClick={() => setEditSquadName(true)}

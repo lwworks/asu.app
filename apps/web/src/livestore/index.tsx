@@ -7,6 +7,8 @@ import { LiveStoreProvider } from "@livestore/react";
 import { useEffect, useMemo, useState } from "react";
 import { unstable_batchedUpdates as batchUpdates } from "react-dom";
 import { StoreError } from "./error";
+import { FATAL_ERROR_CHANNEL } from "./fatal-errors";
+import { databaseResetRequested } from "./reset";
 import { Loading } from "./loading";
 
 let cleanup: Promise<void> | undefined;
@@ -54,11 +56,12 @@ type Props = {
 
 export const Livestore = ({ children, orgId, syncToken }: Props) => {
   const adapter = useMemo(() => {
-    const resetPersistence =
+    const resetFromUrl =
       import.meta.env.DEV &&
       new URLSearchParams(window.location.search).get("reset") !== null;
+    const resetPersistence = resetFromUrl || databaseResetRequested;
 
-    if (resetPersistence) {
+    if (resetFromUrl) {
       const searchParams = new URLSearchParams(window.location.search);
       searchParams.delete("reset");
       window.history.replaceState(
@@ -87,6 +90,16 @@ export const Livestore = ({ children, orgId, syncToken }: Props) => {
     };
   }, []);
 
+  const [fatalError, setFatalError] = useState<string | null>(null);
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const channel = new BroadcastChannel(FATAL_ERROR_CHANNEL);
+    channel.onmessage = (event: MessageEvent<unknown>) =>
+      setFatalError(String(event.data));
+    return () => channel.close();
+  }, []);
+
+  if (fatalError) return <StoreError error={fatalError} />;
   if (!ready) return <Loading stage="loading" />;
 
   return (

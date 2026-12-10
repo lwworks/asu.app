@@ -1,0 +1,53 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/einsaetze",
+      "destination": "https://app.xn--as-yka.app/einsaetze"
+    },
+    {
+      "source": "/einsatz/:path*",
+      "destination": "https://app.xn--as-yka.app/einsatz/:path*"
+    },
+    {
+      "source": "/personal",
+      "destination": "https://app.xn--as-yka.app/personal"
+    },
+    {
+      "source": "/einstellungen",
+      "destination": "https://app.xn--as-yka.app/einstellungen"
+    },
+    {
+      "source": "/einstellungen/:path*",
+      "destination": "https://app.xn--as-yka.app/einstellungen/:path*"
+    },
+    {
+      "source": "/anmelden",
+      "destination": "https://app.xn--as-yka.app/anmelden"
+    },
+    {
+      "source": "/registrieren",
+      "destination": "https://app.xn--as-yka.app/registrieren"
+    },
+    {
+      "source": "/einladung/:path*",
+      "destination": "https://app.xn--as-yka.app/einladung/:path*"
+    },
+    {
+      "source": "/einladungen",
+      "destination": "https://app.xn--as-yka.app/einladungen"
+    },
+    {
+      "source": "/willkommen",
+      "destination": "https://app.xn--as-yka.app/willkommen"
+    },
+    {
+      "source": "/neue-organisation",
+      "destination": "https://app.xn--as-yka.app/neue-organisation"
+    },
+    {
+      "source": "/assets/:path*",
+      "destination": "https://app.xn--as-yka.app/assets/:path*"
+    }
+  ]
+}

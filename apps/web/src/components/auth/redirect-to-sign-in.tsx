@@ -11,7 +11,7 @@ export function RedirectToSignIn() {
   // Captured once: while navigating, the router location already points to
   // `/anmelden` before this component unmounts.
   const [redirect] = useState(() =>
-    href === "/" ? undefined : safeRedirectPath(href)
+    href === "/" || href === "/einsaetze" ? undefined : safeRedirectPath(href)
   );
   return (
     <Navigate to="/anmelden" search={redirect ? { redirect } : {}} replace />

@@ -59,7 +59,7 @@ export function LeaveOrg({
     );
     if (remaining.length > 0) {
       await switchOrg(remaining[0].orgId);
-      navigate({ to: "/" });
+      navigate({ to: "/einsaetze" });
     } else {
       // Navigate first so the org gate doesn't redirect elsewhere meanwhile.
       await navigate({ to: "/willkommen" });

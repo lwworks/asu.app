@@ -1,16 +1,16 @@
 // @ts-check
 import mdx from "@astrojs/mdx";
+import react from "@astrojs/react";
+import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
-// The site is served under asü.app/docs: the app's Vercel project rewrites
-// /docs/* to this deployment, so every page and asset lives below /docs.
+// Website and docs for asü.app. This project owns the domain; its vercel.json
+// rewrites the app's paths (/einsaetze, /einstellungen, …) to the app project.
 export default defineConfig({
-  site: "https://www.xn--as-yka.app",
-  base: "/docs",
-  // Output below dist/docs so a static host serving dist/ matches the URLs.
-  outDir: "./dist/docs",
+  site: "https://xn--as-yka.app",
   trailingSlash: "ignore",
-  integrations: [mdx()],
+  // React only renders the homepage to static HTML; nothing ships to the client.
+  integrations: [mdx(), react(), sitemap()],
   vite: { plugins: [tailwindcss()] },
 });

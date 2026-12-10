@@ -39,7 +39,7 @@ export function useAcceptInvite() {
       } else {
         toast.success(`Willkommen bei „${orgName}“!`);
       }
-      await navigate({ to: "/" });
+      await navigate({ to: "/einsaetze" });
     },
     [switchOrg, refreshPendingInvites, navigate]
   );

@@ -62,5 +62,5 @@ export function validateAuthSearch(search: Record<string, unknown>): AuthSearch 
 export function getPostAuthTarget(search: AuthSearch): string {
   const code = normalizeInviteCode(search.einladung);
   if (code) return `/einladung/${encodeURIComponent(code)}?annehmen=1`;
-  return safeRedirectPath(search.redirect) ?? "/";
+  return safeRedirectPath(search.redirect) ?? "/einsaetze";
 }

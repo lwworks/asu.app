@@ -17,7 +17,7 @@ function NeueOrganisationPage() {
   const handleCreated = async (org: OrgSummary) => {
     await switchOrg(org.orgId);
     toast.success(`„${org.name}“ wurde erstellt.`);
-    await navigate({ to: "/" });
+    await navigate({ to: "/einsaetze" });
   };
 
   return (

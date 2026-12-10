@@ -196,7 +196,7 @@ function ValidView({
             Mit anderem Konto anmelden
           </Button>
           <Button variant="outline" className="w-full" asChild>
-            <Link to="/">Zurück zur App</Link>
+            <Link to="/einsaetze">Zurück zur App</Link>
           </Button>
         </div>
       </AuthLayout>
@@ -308,7 +308,7 @@ function DeclineButton({
       await declineInvite(code);
       void refreshPendingInvites();
       toast(`Einladung zu „${orgName}“ abgelehnt.`);
-      await navigate({ to: "/" });
+      await navigate({ to: "/einsaetze" });
     } catch (err) {
       setError(
         errorMessage(err, "Die Einladung konnte nicht abgelehnt werden.")
@@ -396,7 +396,7 @@ function InactiveView({
     setOpening(true);
     try {
       await switchOrg(invite.org.id);
-      await navigate({ to: "/" });
+      await navigate({ to: "/einsaetze" });
     } catch {
       setOpening(false);
       toast.error("Die Organisation konnte nicht geöffnet werden.");
@@ -429,7 +429,7 @@ function InactiveView({
         </Button>
       ) : user ? (
         <Button className="w-full" asChild>
-          <Link to="/">Zur App</Link>
+          <Link to="/einsaetze">Zur App</Link>
         </Button>
       ) : (
         <Button className="w-full" asChild>
@@ -451,7 +451,7 @@ function NotFoundView() {
       footer={
         user ? (
           <Link
-            to="/"
+            to="/einsaetze"
             className="font-medium text-foreground underline underline-offset-4"
           >
             Zur App

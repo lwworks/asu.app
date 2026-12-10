@@ -34,7 +34,7 @@ function WillkommenPage() {
   const hasInvites = pendingInvites.length > 0;
 
   if (!isLoading && orgs.length > 0 && !leaving) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/einsaetze" replace />;
   }
 
   const handleCreated = async (org: OrgSummary) => {
@@ -46,7 +46,7 @@ function WillkommenPage() {
       throw err;
     }
     toast.success(`„${org.name}“ ist startklar.`);
-    await navigate({ to: "/" });
+    await navigate({ to: "/einsaetze" });
   };
 
   const handleSignOut = async () => {

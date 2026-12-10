@@ -34,7 +34,7 @@ export const OrgSwitcher = () => {
       return;
     }
     if (pathname.startsWith("/einsatz/")) {
-      navigate({ to: "/" });
+      navigate({ to: "/einsaetze" });
     }
   };
 

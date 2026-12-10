@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 asu-app/
 ├── apps/
 │   ├── web/        # React frontend (@asu/web)
-│   ├── site/       # Public website/docs, Astro + MDX (@asu/site), served under /docs
+│   ├── site/       # Website (/) + docs (/docs), Astro + MDX (@asu/site); owns the asü.app domain
 │   ├── auth/       # BetterAuth + Hono server (@asu/auth)
 │   └── sync/       # CF Worker for LiveStore sync (@asu/sync)
 ├── packages/
@@ -25,14 +25,17 @@ pnpm --filter @asu/web build          # TypeScript check + Vite build
 pnpm --filter @asu/web lint           # ESLint check
 pnpm --filter @asu/auth dev           # Start auth server (tsx watch)
 pnpm --filter @asu/sync dev           # Start sync worker (wrangler dev)
-pnpm --filter @asu/site dev           # Docs on :4321/docs (web dev server proxies /docs there)
+pnpm --filter @asu/site dev           # Website + docs on :4321 (web dev server proxies /docs there)
 ```
 
-### Docs (apps/site)
+### Website & Docs (apps/site)
 
-- Pages are MDX in `apps/site/src/content/docs/` (frontmatter: `title`, `description`, `order`); `index.mdx` is the start page
-- Astro static build with `base: "/docs"`, output in `dist/docs`
-- In production the app's domain serves it under `/docs` via a rewrite in `apps/web/vercel.json` to the site's Vercel deployment
+- One domain: `asü.app/` is the website (static Astro), `/docs/…` the docs, the app paths go to the app
+- The site's Vercel project owns `asü.app`; `apps/site/vercel.json` rewrites the app's paths (`/einsaetze`, `/einsatz/*`, `/einstellungen/*`, `/anmelden`, `/assets/*`, …) to the app project on `app.asü.app`. **A new top-level app route must be added there**, or it 404s in production
+- The app's start page is `/einsaetze`; `/` in the app only redirects there (local dev / app domain). Visitors who open `app.asü.app` directly are sent to `asü.app` (`main.tsx`)
+- App responses carry `X-Robots-Tag: noindex` (`apps/web/vercel.json`); website and docs have canonicals, sitemap and `robots.txt`
+- Homepage: `apps/site/src/components/home/Homepage.tsx`, React rendered to static HTML (no client JS)
+- Docs pages are MDX in `apps/site/src/content/docs/` (frontmatter: `title`, `description`, `order`); `index.mdx` is the docs start page
 - Colors come from `packages/shared/theme.css`, shared with the app
 
 **Preview on another device / "Preview-Link":** run `.claude/skills/lan-preview/start.sh` (whole stack locally, HTTPS over LAN). Vercel previews can't reach the servers. Details and gotchas: `.claude/skills/lan-preview/SKILL.md`.

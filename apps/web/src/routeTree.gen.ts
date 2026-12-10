@@ -12,17 +12,17 @@ import type { CreateFileRoute, FileRoutesByPath } from '@tanstack/react-router'
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as RegistrierenRouteImport } from './routes/registrieren'
-import { Route as HomepageRouteImport } from './routes/homepage'
 import { Route as AnmeldenRouteImport } from './routes/anmelden'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as AppRouteImport } from './routes/_app'
-import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as EinladungCodeRouteImport } from './routes/einladung/$code'
 import { Route as AuthedWillkommenRouteImport } from './routes/_authed/willkommen'
 import { Route as AuthedNeueOrganisationRouteImport } from './routes/_authed/neue-organisation'
 import { Route as AuthedEinladungenRouteImport } from './routes/_authed/einladungen'
 import { Route as AppPersonalRouteImport } from './routes/_app/personal'
 import { Route as AppEinstellungenRouteImport } from './routes/_app/einstellungen'
+import { Route as AppEinsaetzeRouteImport } from './routes/_app/einsaetze'
 import { Route as AppEinstellungenIndexRouteImport } from './routes/_app/einstellungen/index'
 import { Route as AppEinstellungenProfilRouteImport } from './routes/_app/einstellungen/profil'
 import { Route as AppEinstellungenOrganisationRouteImport } from './routes/_app/einstellungen/organisation'
@@ -39,11 +39,6 @@ const RegistrierenRoute = RegistrierenRouteImport.update({
   path: '/registrieren',
   getParentRoute: () => rootRouteImport,
 } as any)
-const HomepageRoute = HomepageRouteImport.update({
-  id: '/homepage',
-  path: '/homepage',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AnmeldenRoute = AnmeldenRouteImport.update({
   id: '/anmelden',
   path: '/anmelden',
@@ -57,10 +52,10 @@ const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppIndexRoute = AppIndexRouteImport.update({
+const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AppRoute,
+  getParentRoute: () => rootRouteImport,
 } as any)
 const EinladungCodeRoute = EinladungCodeRouteImport.update({
   id: '/einladung/$code',
@@ -90,6 +85,11 @@ const AppPersonalRoute = AppPersonalRouteImport.update({
 const AppEinstellungenRoute = AppEinstellungenRouteImport.update({
   id: '/einstellungen',
   path: '/einstellungen',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEinsaetzeRoute = AppEinsaetzeRouteImport.update({
+  id: '/einsaetze',
+  path: '/einsaetze',
   getParentRoute: () => AppRoute,
 } as any)
 const AppEinstellungenIndexRoute = AppEinstellungenIndexRouteImport.update({
@@ -152,10 +152,10 @@ const AppEinsatzOperationSlugExportRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof AppIndexRoute
+  '/': typeof IndexRoute
   '/anmelden': typeof AnmeldenRoute
-  '/homepage': typeof HomepageRoute
   '/registrieren': typeof RegistrierenRoute
+  '/einsaetze': typeof AppEinsaetzeRoute
   '/einstellungen': typeof AppEinstellungenRouteWithChildren
   '/personal': typeof AppPersonalRoute
   '/einladungen': typeof AuthedEinladungenRoute
@@ -174,10 +174,10 @@ export interface FileRoutesByFullPath {
   '/einsatz/$operationSlug/': typeof AppEinsatzOperationSlugIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof AppIndexRoute
+  '/': typeof IndexRoute
   '/anmelden': typeof AnmeldenRoute
-  '/homepage': typeof HomepageRoute
   '/registrieren': typeof RegistrierenRoute
+  '/einsaetze': typeof AppEinsaetzeRoute
   '/personal': typeof AppPersonalRoute
   '/einladungen': typeof AuthedEinladungenRoute
   '/neue-organisation': typeof AuthedNeueOrganisationRoute
@@ -196,18 +196,18 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/_authed': typeof AuthedRouteWithChildren
   '/anmelden': typeof AnmeldenRoute
-  '/homepage': typeof HomepageRoute
   '/registrieren': typeof RegistrierenRoute
+  '/_app/einsaetze': typeof AppEinsaetzeRoute
   '/_app/einstellungen': typeof AppEinstellungenRouteWithChildren
   '/_app/personal': typeof AppPersonalRoute
   '/_authed/einladungen': typeof AuthedEinladungenRoute
   '/_authed/neue-organisation': typeof AuthedNeueOrganisationRoute
   '/_authed/willkommen': typeof AuthedWillkommenRoute
   '/einladung/$code': typeof EinladungCodeRoute
-  '/_app/': typeof AppIndexRoute
   '/_app/einstellungen/darstellung': typeof AppEinstellungenDarstellungRoute
   '/_app/einstellungen/einladen': typeof AppEinstellungenEinladenRoute
   '/_app/einstellungen/einsaetze': typeof AppEinstellungenEinsaetzeRoute
@@ -224,8 +224,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/anmelden'
-    | '/homepage'
     | '/registrieren'
+    | '/einsaetze'
     | '/einstellungen'
     | '/personal'
     | '/einladungen'
@@ -246,8 +246,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/anmelden'
-    | '/homepage'
     | '/registrieren'
+    | '/einsaetze'
     | '/personal'
     | '/einladungen'
     | '/neue-organisation'
@@ -265,18 +265,18 @@ export interface FileRouteTypes {
     | '/einsatz/$operationSlug'
   id:
     | '__root__'
+    | '/'
     | '/_app'
     | '/_authed'
     | '/anmelden'
-    | '/homepage'
     | '/registrieren'
+    | '/_app/einsaetze'
     | '/_app/einstellungen'
     | '/_app/personal'
     | '/_authed/einladungen'
     | '/_authed/neue-organisation'
     | '/_authed/willkommen'
     | '/einladung/$code'
-    | '/_app/'
     | '/_app/einstellungen/darstellung'
     | '/_app/einstellungen/einladen'
     | '/_app/einstellungen/einsaetze'
@@ -290,10 +290,10 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   AuthedRoute: typeof AuthedRouteWithChildren
   AnmeldenRoute: typeof AnmeldenRoute
-  HomepageRoute: typeof HomepageRoute
   RegistrierenRoute: typeof RegistrierenRoute
   EinladungCodeRoute: typeof EinladungCodeRoute
 }
@@ -305,13 +305,6 @@ declare module '@tanstack/react-router' {
       path: '/registrieren'
       fullPath: '/registrieren'
       preLoaderRoute: typeof RegistrierenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/homepage': {
-      id: '/homepage'
-      path: '/homepage'
-      fullPath: '/homepage'
-      preLoaderRoute: typeof HomepageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/anmelden': {
@@ -335,12 +328,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/': {
-      id: '/_app/'
+    '/': {
+      id: '/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof AppIndexRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/einladung/$code': {
       id: '/einladung/$code'
@@ -382,6 +375,13 @@ declare module '@tanstack/react-router' {
       path: '/einstellungen'
       fullPath: '/einstellungen'
       preLoaderRoute: typeof AppEinstellungenRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/einsaetze': {
+      id: '/_app/einsaetze'
+      path: '/einsaetze'
+      fullPath: '/einsaetze'
+      preLoaderRoute: typeof AppEinsaetzeRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/einstellungen/': {
@@ -457,6 +457,15 @@ declare module '@tanstack/react-router' {
   }
 }
 
+declare module './routes/index' {
+  const createFileRoute: CreateFileRoute<
+    '/',
+    FileRoutesByPath['/']['parentRoute'],
+    FileRoutesByPath['/']['id'],
+    FileRoutesByPath['/']['path'],
+    FileRoutesByPath['/']['fullPath']
+  >
+}
 declare module './routes/_app' {
   const createFileRoute: CreateFileRoute<
     '/_app',
@@ -484,15 +493,6 @@ declare module './routes/anmelden' {
     FileRoutesByPath['/anmelden']['fullPath']
   >
 }
-declare module './routes/homepage' {
-  const createFileRoute: CreateFileRoute<
-    '/homepage',
-    FileRoutesByPath['/homepage']['parentRoute'],
-    FileRoutesByPath['/homepage']['id'],
-    FileRoutesByPath['/homepage']['path'],
-    FileRoutesByPath['/homepage']['fullPath']
-  >
-}
 declare module './routes/registrieren' {
   const createFileRoute: CreateFileRoute<
     '/registrieren',
@@ -500,6 +500,15 @@ declare module './routes/registrieren' {
     FileRoutesByPath['/registrieren']['id'],
     FileRoutesByPath['/registrieren']['path'],
     FileRoutesByPath['/registrieren']['fullPath']
+  >
+}
+declare module './routes/_app/einsaetze' {
+  const createFileRoute: CreateFileRoute<
+    '/_app/einsaetze',
+    FileRoutesByPath['/_app/einsaetze']['parentRoute'],
+    FileRoutesByPath['/_app/einsaetze']['id'],
+    FileRoutesByPath['/_app/einsaetze']['path'],
+    FileRoutesByPath['/_app/einsaetze']['fullPath']
   >
 }
 declare module './routes/_app/einstellungen' {
@@ -554,15 +563,6 @@ declare module './routes/einladung/$code' {
     FileRoutesByPath['/einladung/$code']['id'],
     FileRoutesByPath['/einladung/$code']['path'],
     FileRoutesByPath['/einladung/$code']['fullPath']
-  >
-}
-declare module './routes/_app/index' {
-  const createFileRoute: CreateFileRoute<
-    '/_app/',
-    FileRoutesByPath['/_app/']['parentRoute'],
-    FileRoutesByPath['/_app/']['id'],
-    FileRoutesByPath['/_app/']['path'],
-    FileRoutesByPath['/_app/']['fullPath']
   >
 }
 declare module './routes/_app/einstellungen/darstellung' {
@@ -680,18 +680,18 @@ const AppEinstellungenRouteWithChildren =
   AppEinstellungenRoute._addFileChildren(AppEinstellungenRouteChildren)
 
 interface AppRouteChildren {
+  AppEinsaetzeRoute: typeof AppEinsaetzeRoute
   AppEinstellungenRoute: typeof AppEinstellungenRouteWithChildren
   AppPersonalRoute: typeof AppPersonalRoute
-  AppIndexRoute: typeof AppIndexRoute
   AppEinsatzOperationSlugExportRoute: typeof AppEinsatzOperationSlugExportRoute
   AppEinsatzOperationSlugTruppsRoute: typeof AppEinsatzOperationSlugTruppsRoute
   AppEinsatzOperationSlugIndexRoute: typeof AppEinsatzOperationSlugIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppEinsaetzeRoute: AppEinsaetzeRoute,
   AppEinstellungenRoute: AppEinstellungenRouteWithChildren,
   AppPersonalRoute: AppPersonalRoute,
-  AppIndexRoute: AppIndexRoute,
   AppEinsatzOperationSlugExportRoute: AppEinsatzOperationSlugExportRoute,
   AppEinsatzOperationSlugTruppsRoute: AppEinsatzOperationSlugTruppsRoute,
   AppEinsatzOperationSlugIndexRoute: AppEinsatzOperationSlugIndexRoute,
@@ -715,10 +715,10 @@ const AuthedRouteWithChildren =
   AuthedRoute._addFileChildren(AuthedRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   AuthedRoute: AuthedRouteWithChildren,
   AnmeldenRoute: AnmeldenRoute,
-  HomepageRoute: HomepageRoute,
   RegistrierenRoute: RegistrierenRoute,
   EinladungCodeRoute: EinladungCodeRoute,
 }

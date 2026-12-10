@@ -38,7 +38,7 @@ export const Header = ({
           <BreadcrumbList className="flex-nowrap">
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link to="/">
+                <Link to="/einsaetze">
                   <Logo className="h-4 text-white" />
                 </Link>
               </BreadcrumbLink>

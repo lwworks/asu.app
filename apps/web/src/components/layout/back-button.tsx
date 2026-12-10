@@ -7,7 +7,7 @@ import { ArrowLeftIcon } from "lucide-react";
  * page in this app, otherwise to `fallback` (default `/`).
  */
 export function BackButton({
-  fallback = "/",
+  fallback = "/einsaetze",
   label = "Zurück",
 }: {
   fallback?: string;

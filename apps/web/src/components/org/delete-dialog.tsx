@@ -69,7 +69,7 @@ export const OrgDeleteDialog = ({
     if (next) {
       try {
         await switchOrg(next.orgId);
-        navigate({ to: "/" });
+        navigate({ to: "/einsaetze" });
         return;
       } catch {
         // Fall through to the onboarding page.

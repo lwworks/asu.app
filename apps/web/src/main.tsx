@@ -7,6 +7,15 @@ import "./index.css";
 import { NotFoundPage } from "./components/pages/not-found";
 import { routeTree } from "./routeTree.gen";
 
+// The app's own Vercel domain is only the rewrite target behind asü.app.
+// Browsers that land there directly move over, so sessions and local data
+// live on one origin.
+if (location.hostname === "app.xn--as-yka.app") {
+  location.replace(
+    `https://xn--as-yka.app${location.pathname}${location.search}${location.hash}`
+  );
+}
+
 // Create a new router instance
 const router = createRouter({
   routeTree,

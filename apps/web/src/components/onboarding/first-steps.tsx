@@ -337,7 +337,7 @@ function StepItem({ step, index }: { step: Step; index: number }) {
           };
           if (focus()) return;
           // The field lives on the dashboard — go there first.
-          await navigate({ to: "/" });
+          await navigate({ to: "/einsaetze" });
           let tries = 0;
           const retry = () => {
             if (!focus() && tries++ < 30) requestAnimationFrame(retry);

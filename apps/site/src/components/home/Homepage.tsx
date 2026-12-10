@@ -1,7 +1,6 @@
-import { Logo } from "@/components/visuals/logo";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/cn";
-import { useAuth } from "@/context/auth";
+import { Button } from "./Button";
+import { cn } from "./cn";
+import { Logo } from "./Logo";
 import {
   ArrowRight,
   Check,
@@ -19,11 +18,11 @@ import {
   MonitorSmartphone,
 } from "lucide-react";
 
-export const Route = createFileRoute({
-  component: HomepagePage,
-});
-
-function HomepagePage() {
+/**
+ * Marketing start page, rendered to static HTML by Astro (no client JS).
+ * The app itself lives on the same domain under /einsaetze, /anmelden, …
+ */
+export default function Homepage() {
   return (
     <div className="min-h-screen bg-[oklch(0.141_0.005_285.823)] text-[oklch(0.985_0_0)]">
       <Navbar />
@@ -47,34 +46,32 @@ function HomepagePage() {
 // ---------------------------------------------------------------------------
 
 function Navbar() {
-  const { user, isLoading } = useAuth();
-
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[oklch(0.141_0.005_285.823)]/80 backdrop-blur-xl">
       <div className="mx-auto max-w-6xl px-6 flex h-16 items-center justify-between">
-        <Logo className="h-5 text-white" />
+        <a href="/" aria-label="ASÜ.APP">
+          <Logo className="h-5 text-white" />
+        </a>
         <nav className="flex items-center gap-2">
-          {!isLoading && user ? (
-            <Button size="sm" asChild>
-              <a href="/">
-                Zur Atemschutzüberwachung <ArrowRight />
-              </a>
-            </Button>
-          ) : (
-            <>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-white/60 hover:text-white hover:bg-white/10"
-                asChild
-              >
-                <a href="/anmelden">Anmelden</a>
-              </Button>
-              <Button size="sm" asChild>
-                <a href="/registrieren">Kostenlos starten</a>
-              </Button>
-            </>
-          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="hidden text-white/60 hover:text-white hover:bg-white/10 sm:inline-flex"
+            asChild
+          >
+            <a href="/docs/">Anleitung</a>
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-white/60 hover:text-white hover:bg-white/10"
+            asChild
+          >
+            <a href="/anmelden">Anmelden</a>
+          </Button>
+          <Button size="sm" asChild>
+            <a href="/registrieren">Kostenlos starten</a>
+          </Button>
         </nav>
       </div>
     </header>
@@ -86,8 +83,6 @@ function Navbar() {
 // ---------------------------------------------------------------------------
 
 function Hero() {
-  const { user, isLoading } = useAuth();
-
   return (
     <section className="relative overflow-hidden pt-24 pb-16 px-6">
       {/* Subtle grid background */}
@@ -110,14 +105,7 @@ function Hero() {
           intuitiv bedienbar.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-          {!isLoading && user ? (
-            <Button size="lg" asChild>
-              <a href="/">
-                Zur Atemschutzüberwachung <ArrowRight />
-              </a>
-            </Button>
-          ) : (
-            <>
+                      <>
               <Button size="lg" asChild>
                 <a href="/registrieren">
                   Kostenlos starten <ArrowRight />
@@ -132,7 +120,6 @@ function Hero() {
                 <a href="/anmelden">Zur Anmeldung</a>
               </Button>
             </>
-          )}
         </div>
       </div>
     </section>
@@ -907,8 +894,6 @@ function Faq() {
 // ---------------------------------------------------------------------------
 
 function Cta() {
-  const { user, isLoading } = useAuth();
-
   return (
     <section className="py-24 px-6">
       <div className="mx-auto max-w-4xl text-center space-y-8">
@@ -920,14 +905,7 @@ function Cta() {
           Kreditkarte nötig, keine Verpflichtungen.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-          {!isLoading && user ? (
-            <Button size="lg" asChild>
-              <a href="/">
-                Zur Atemschutzüberwachung <ArrowRight />
-              </a>
-            </Button>
-          ) : (
-            <>
+                      <>
               <Button size="lg" asChild>
                 <a href="/registrieren">
                   Kostenlos starten <ArrowRight />
@@ -942,7 +920,6 @@ function Cta() {
                 <a href="mailto:hallo@asu.app">Fragen? Schreibt uns</a>
               </Button>
             </>
-          )}
         </div>
       </div>
     </section>

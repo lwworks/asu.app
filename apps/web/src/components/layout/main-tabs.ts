@@ -11,7 +11,7 @@ export type HeaderTab = {
 export const DOCS_URL = import.meta.env.VITE_DOCS_URL ?? "/docs/";
 
 export const MAIN_TABS: HeaderTab[] = [
-  { label: "Einsätze", href: "/" },
+  { label: "Einsätze", href: "/einsaetze" },
   { label: "Personal", href: "/personal" },
   { label: "Einstellungen", href: "/einstellungen", exact: false },
   { label: "Anleitung", href: DOCS_URL, external: true },

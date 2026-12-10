@@ -13,7 +13,7 @@ export const BasicHeader = () => {
   return (
     <header className="border-b px-8">
       <div className="flex items-center justify-between h-16">
-        <Link to="/">
+        <Link to="/einsaetze">
           <Logo className="h-4 text-white" />
         </Link>
         <div className="flex items-center">

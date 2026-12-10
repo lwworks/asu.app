@@ -1,5 +1,10 @@
 import { useRequest } from "@/components/settings/shared";
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { UserAvatar } from "@/components/user/avatar";
 import { useAuth } from "@/context/auth";
 import { useCurrentTime } from "@/context/current-time";
@@ -54,39 +59,32 @@ export const RecordKeeper = ({ operation }: { operation: Operation }) => {
   };
 
   return (
-    <div>
-      <div className="text-sm uppercase tracking-wider text-muted-foreground mb-2">
-        Überwachende/r
-      </div>
-      <div className="flex items-center gap-3 rounded-md border bg-white/4 px-3 py-2 min-h-14">
-        {name ? (
-          <>
-            <UserAvatar name={name} image={image} size="lg" />
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-medium text-foreground">
-                {name}
-              </div>
-              <div className="text-xs text-muted-foreground">
-                {isSelf
-                  ? "Du überwachst diesen Einsatz."
-                  : operation.recordKeeperId
-                    ? "Nutzer deiner Organisation"
-                    : "Manuell eingetragen"}
-              </div>
-            </div>
-          </>
-        ) : (
-          <div className="flex-1 text-sm text-muted-foreground">
-            Niemand eingetragen.
+    <div className="flex min-w-0 flex-1 items-center gap-2.5">
+      {name ? (
+        <>
+          <UserAvatar name={name} image={image} size="md" />
+          <div className="min-w-0 flex-1 truncate text-base font-medium text-foreground">
+            {name}
           </div>
-        )}
-        {user && !isSelf && (
-          <Button variant="outline" size="sm" onClick={takeOver}>
-            <UserCheckIcon />
-            Überwachung übernehmen
-          </Button>
-        )}
-      </div>
+        </>
+      ) : (
+        <div className="flex-1 font-mono">–</div>
+      )}
+      {user && !isSelf && (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              onClick={takeOver}
+              aria-label="Überwachung übernehmen"
+            >
+              <UserCheckIcon />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Überwachung übernehmen</TooltipContent>
+        </Tooltip>
+      )}
     </div>
   );
 };

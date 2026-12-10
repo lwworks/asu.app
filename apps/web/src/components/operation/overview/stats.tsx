@@ -1,4 +1,10 @@
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { useCurrentTime } from "@/context/current-time";
 import { duration } from "@/lib/duration";
 import { operationSquads$ } from "@/livestore/queries/operation/squads";
@@ -6,13 +12,16 @@ import type { Operation } from "@/livestore/schema/operation";
 import { useStore } from "@livestore/react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRightIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { RecordKeeper } from "./record-keeper";
 
 export const OperationStats = ({ operation }: { operation: Operation }) => {
   const { currentTime } = useCurrentTime();
   const { store } = useStore();
   const squads = store.useQuery(operationSquads$(operation.id));
 
-  const activeSquads = squads.filter(squad => squad.startedAt);
+  const deployedSquads = squads.filter((squad) => squad.startedAt);
+  const standbySquads = squads.filter((squad) => squad.status === "standby");
 
   return (
     <Card>
@@ -21,30 +30,48 @@ export const OperationStats = ({ operation }: { operation: Operation }) => {
           to="/einsatz/$operationSlug/trupps"
           params={{ operationSlug: operation.slug }}
         >
-          <CardTitle>Trupps</CardTitle>
+          <CardTitle>Überwachung</CardTitle>
           <CardAction>
             <ArrowRightIcon className="size-4 text-muted-foreground" />
           </CardAction>
         </Link>
       </CardHeader>
-      <CardContent className="p-0 grid grid-cols-4">
-      <div className="p-6 border-r">
-        <div className="text-3xl font-mono">
-          {duration(operation.createdAt, operation.completedAt ?? currentTime)}
-        </div>
-        <div className="text-sm uppercase tracking-wider text-muted-foreground">
-          Einsatzdauer
-        </div>
-      </div>
-      <div className="p-6 border-r">
-        <div className="text-3xl font-mono">
-          {activeSquads.length}
-        </div>
-        <div className="text-sm uppercase tracking-wider text-muted-foreground">
-          Trupp{activeSquads.length !== 1 ? "s" : ""} eingesetzt
-        </div>
-      </div>
+      <CardContent className="p-3 grid grid-cols-2 xl:grid-cols-4 gap-3">
+        <StatTile label="Einsatzdauer">
+          <span className="font-mono">
+            {duration(
+              operation.createdAt,
+              operation.completedAt ?? currentTime
+            )}
+          </span>
+        </StatTile>
+        <StatTile
+          label={`Trupp${deployedSquads.length !== 1 ? "s" : ""} eingesetzt`}
+        >
+          <span className="font-mono">{deployedSquads.length}</span>
+        </StatTile>
+        <StatTile label="In Bereitstellung">
+          <span className="font-mono">{standbySquads.length}</span>
+        </StatTile>
+        <StatTile label="Überwachende/r">
+          <RecordKeeper operation={operation} />
+        </StatTile>
       </CardContent>
     </Card>
-  )
-}
+  );
+};
+
+const StatTile = ({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) => (
+  <div className="min-w-0 rounded-lg border bg-card-frame px-5 py-4">
+    <div className="flex h-9 items-center text-3xl">{children}</div>
+    <div className="mt-1 truncate text-sm uppercase tracking-wider text-muted-foreground">
+      {label}
+    </div>
+  </div>
+);

@@ -41,10 +41,13 @@ export const evaluateAlerts = ({
   operationId,
   squads,
   now,
+  safetyTeamAlertDelayMinutes = 0,
 }: {
   operationId: string;
   squads: SquadSnapshot[];
   now: Date;
+  /** Grace period after the first squad of the operation started. */
+  safetyTeamAlertDelayMinutes?: number;
 }): Alert[] => {
   const alerts: Alert[] = [];
 
@@ -57,7 +60,17 @@ export const evaluateAlerts = ({
       members.some((member) => member.removedAt === null)
   );
 
-  if (active.length > 0 && availableSafetyTeams.length === 0) {
+  const firstStart = Math.min(
+    ...squads.map(({ squad }) => squad.startedAt?.getTime() ?? Infinity)
+  );
+  const safetyTeamRequired =
+    now.getTime() - firstStart >= safetyTeamAlertDelayMinutes * 60_000;
+
+  if (
+    active.length > 0 &&
+    availableSafetyTeams.length === 0 &&
+    safetyTeamRequired
+  ) {
     alerts.push({
       key: `safety-team-missing:${operationId}`,
       type: "safety-team-missing",

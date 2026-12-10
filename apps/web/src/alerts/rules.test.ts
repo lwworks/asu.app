@@ -75,6 +75,22 @@ describe("safety team rule", () => {
     ).toEqual(["safety-team-missing"]);
   });
 
+  it("waits for the configured delay after the first squad started", () => {
+    const squads = [
+      squad("1", { status: "ended", startedAt: t0 }),
+      squad("2", { status: "active", startedAt: at(3) }),
+    ];
+    const typesWithDelay = (now: Date) =>
+      evaluateAlerts({
+        operationId: "op",
+        squads,
+        now,
+        safetyTeamAlertDelayMinutes: 5,
+      }).map((a) => a.type);
+    expect(typesWithDelay(at(4))).toEqual([]);
+    expect(typesWithDelay(at(5))).toEqual(["safety-team-missing"]);
+  });
+
   it("ignores paused squads (mask off)", () => {
     expect(types([squad("1", { status: "paused", startedAt: t0 })])).toEqual(
       []

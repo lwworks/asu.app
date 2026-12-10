@@ -9,3 +9,13 @@ export const defaultRadioGroup$ = queryDb(
     map: (rows) => rows[0] ?? "",
   }
 );
+
+export const safetyTeamAlertDelayMinutes$ = queryDb(
+  tables.orgSettings
+    .select("safetyTeamAlertDelayMinutes")
+    .where({ id: ORG_SETTINGS_ID }),
+  {
+    label: "safetyTeamAlertDelayMinutes",
+    map: (rows) => rows[0] ?? 0,
+  }
+);

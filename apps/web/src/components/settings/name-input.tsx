@@ -11,8 +11,10 @@ export function SaveableNameInput({
   value: initial,
   onSave,
   minLength = 1,
+  inputMode,
 }: {
   id?: string;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   value: string;
   onSave: (value: string) => Promise<void>;
   minLength?: number;
@@ -45,6 +47,7 @@ export function SaveableNameInput({
       <div className="flex gap-2">
         <Input
           id={id}
+          inputMode={inputMode}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {

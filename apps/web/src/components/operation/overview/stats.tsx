@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCurrentTime } from "@/context/current-time";
 import { duration } from "@/lib/duration";
 import { operationSquads$ } from "@/livestore/queries/operation/squads";
@@ -20,10 +20,11 @@ export const OperationStats = ({ operation }: { operation: Operation }) => {
         <Link
           to="/einsatz/$operationSlug/trupps"
           params={{ operationSlug: operation.slug }}
-          className="flex items-center justify-between"
         >
           <CardTitle>Trupps</CardTitle>
-          <ArrowRightIcon className="size-4 text-muted-foreground" />
+          <CardAction>
+            <ArrowRightIcon className="size-4 text-muted-foreground" />
+          </CardAction>
         </Link>
       </CardHeader>
       <CardContent className="p-0 grid grid-cols-4">

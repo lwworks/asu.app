@@ -10,6 +10,9 @@ import { defineConfig } from "vite";
 export default defineConfig({
   server: {
     port: process.env.PORT ? Number(process.env.PORT) : 60_001,
+    // Docs (apps/site, `pnpm --filter @asu/site dev`) under the same origin,
+    // like the /docs rewrite in production.
+    proxy: { "/docs": "http://localhost:4321" },
   },
   worker: { format: "es" },
   plugins: [

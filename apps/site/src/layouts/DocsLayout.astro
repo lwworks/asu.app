@@ -1,0 +1,99 @@
+---
+import type { MarkdownHeading } from "astro";
+import { getCollection } from "astro:content";
+import Logo from "../components/Logo.astro";
+import { docHref } from "../lib";
+import "../styles/global.css";
+
+type Props = {
+  title: string;
+  description?: string;
+  currentId: string;
+  headings: MarkdownHeading[];
+};
+
+const { title, description, currentId, headings } = Astro.props;
+const docs = (await getCollection("docs")).sort(
+  (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
+);
+const toc = headings.filter((h) => h.depth === 2);
+---
+
+<!doctype html>
+<html lang="de" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/favicon.svg`} />
+    <title>{title} · Anleitung · ASÜ.APP</title>
+    {description && <meta name="description" content={description} />}
+  </head>
+  <body class="min-h-dvh">
+    <header class="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
+      <div class="flex h-16 items-center justify-between gap-4 px-4 sm:px-8">
+        <div class="flex min-w-0 items-center gap-2.5 text-sm text-muted-foreground">
+          <a href="/" aria-label="ASÜ.APP" class="shrink-0 text-foreground">
+            <Logo class="h-4" />
+          </a>
+          <span aria-hidden="true">/</span>
+          <a href={docHref("index")} class="truncate hover:text-foreground">Anleitung</a>
+        </div>
+        <a
+          href="/"
+          class="inline-flex h-9 shrink-0 items-center rounded-md bg-primary bg-linear-to-b from-white/10 to-black/5 px-4 text-sm font-medium text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(0_0_0/0.25)] hover:from-white/15"
+        >
+          Zur App
+        </a>
+      </div>
+    </header>
+
+    <div class="md:flex">
+      <nav
+        aria-label="Anleitung"
+        class="border-b px-4 py-6 sm:px-8 md:sticky md:top-16 md:h-[calc(100dvh-4rem)] md:w-76 md:shrink-0 md:overflow-y-auto md:border-r md:border-b-0 md:py-8"
+      >
+        <ul class="flex flex-wrap gap-1 md:flex-col">
+          {
+            docs.map((doc) => (
+              <li>
+                <a
+                  href={docHref(doc.id)}
+                  aria-current={doc.id === currentId ? "page" : undefined}
+                  class="block rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-white/4 hover:text-foreground aria-[current=page]:bg-white/6 aria-[current=page]:text-foreground"
+                >
+                  {doc.data.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <main class="min-w-0 flex-1 px-4 py-8 sm:px-8 md:py-10 xl:flex xl:gap-12">
+        <article class="prose min-w-0 max-w-3xl flex-1 dark:prose-invert">
+          <h1>{title}</h1>
+          {description && <p class="lead">{description}</p>}
+          <slot />
+        </article>
+        {
+          toc.length > 1 && (
+            <aside class="hidden w-56 shrink-0 xl:block">
+              <div class="sticky top-26 space-y-2 text-sm">
+                <p class="font-medium text-foreground">Auf dieser Seite</p>
+                <ul class="space-y-1.5">
+                  {toc.map((h) => (
+                    <li>
+                      <a href={`#${h.slug}`} class="text-muted-foreground hover:text-foreground">
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </aside>
+          )
+        }
+      </main>
+    </div>
+  </body>
+</html>

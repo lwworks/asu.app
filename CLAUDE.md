@@ -8,10 +8,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 asu-app/
 ├── apps/
 │   ├── web/        # React frontend (@asu/web)
+│   ├── site/       # Public website/docs, Astro + MDX (@asu/site), served under /docs
 │   ├── auth/       # BetterAuth + Hono server (@asu/auth)
 │   └── sync/       # CF Worker for LiveStore sync (@asu/sync)
 ├── packages/
-│   └── shared/     # Shared types (@asu/shared)
+│   └── shared/     # Shared types + design tokens (theme.css) (@asu/shared)
 └── livestore-manual/  # Reference docs
 ```
 
@@ -24,7 +25,15 @@ pnpm --filter @asu/web build          # TypeScript check + Vite build
 pnpm --filter @asu/web lint           # ESLint check
 pnpm --filter @asu/auth dev           # Start auth server (tsx watch)
 pnpm --filter @asu/sync dev           # Start sync worker (wrangler dev)
+pnpm --filter @asu/site dev           # Docs on :4321/docs (web dev server proxies /docs there)
 ```
+
+### Docs (apps/site)
+
+- Pages are MDX in `apps/site/src/content/docs/` (frontmatter: `title`, `description`, `order`); `index.mdx` is the start page
+- Astro static build with `base: "/docs"`, output in `dist/docs`
+- In production the app's domain serves it under `/docs` via a rewrite in `apps/web/vercel.json` to the site's Vercel deployment
+- Colors come from `packages/shared/theme.css`, shared with the app
 
 **Preview on another device / "Preview-Link":** run `.claude/skills/lan-preview/start.sh` (whole stack locally, HTTPS over LAN). Vercel previews can't reach the servers. Details and gotchas: `.claude/skills/lan-preview/SKILL.md`.
 

@@ -9,7 +9,7 @@ import { Logo } from "@/components/visuals/logo";
 import { useCurrentTime } from "@/context/current-time";
 import { Link } from "@tanstack/react-router";
 import { format } from "date-fns";
-import { ClockIcon } from "lucide-react";
+import { ArrowUpRightIcon, ClockIcon } from "lucide-react";
 import { Fragment } from "react/jsx-runtime";
 import type { HeaderTab } from "./main-tabs";
 import { OrgSwitcher } from "./org-switcher";
@@ -81,13 +81,25 @@ export const Header = ({
       <ul className="flex -mb-px text-sm gap-4">
         {tabs?.map((tab) => (
           <li key={tab.href}>
-            <Link
-              to={tab.href}
-              className="flex items-end border-b border-transparent hover:text-foreground transition-all pb-3 h-8 data-[status=active]:border-primary data-[status=active]:text-foreground"
-              activeOptions={{ exact: tab.exact ?? true }}
-            >
-              {tab.label}
-            </Link>
+            {tab.external ? (
+              <a
+                href={tab.href}
+                target="_blank"
+                rel="noopener"
+                className="flex items-end gap-1 border-b border-transparent hover:text-foreground transition-all pb-3 h-8"
+              >
+                {tab.label}
+                <ArrowUpRightIcon className="size-3.5 mb-0.5" aria-hidden="true" />
+              </a>
+            ) : (
+              <Link
+                to={tab.href}
+                className="flex items-end border-b border-transparent hover:text-foreground transition-all pb-3 h-8 data-[status=active]:border-primary data-[status=active]:text-foreground"
+                activeOptions={{ exact: tab.exact ?? true }}
+              >
+                {tab.label}
+              </Link>
+            )}
           </li>
         ))}
       </ul>

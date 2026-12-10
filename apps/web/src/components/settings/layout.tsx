@@ -19,6 +19,7 @@ import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import {
   BuildingIcon,
   SirenIcon,
+  SlidersHorizontalIcon,
   UserIcon,
   UsersIcon,
   type LucideIcon,
@@ -26,6 +27,7 @@ import {
 import type { ReactNode } from "react";
 
 type NavTarget =
+  | "/einstellungen/darstellung"
   | "/einstellungen/profil"
   | "/einstellungen/organisation"
   | "/einstellungen/mitglieder"
@@ -55,6 +57,12 @@ export function SettingsLayout() {
               )
             }
           >
+            <NavItem
+              to="/einstellungen/darstellung"
+              icon={SlidersHorizontalIcon}
+            >
+              Darstellung
+            </NavItem>
             <NavItem to="/einstellungen/profil" icon={UserIcon}>
               Profil
             </NavItem>

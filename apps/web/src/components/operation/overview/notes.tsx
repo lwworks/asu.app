@@ -1,5 +1,10 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useCurrentTime } from "@/context/current-time";
 import { getDownloadUrl, noteAttachmentKey, uploadFile } from "@/lib/s3";
@@ -75,6 +80,9 @@ export const OperationNotes = ({ operationId }: { operationId: string }) => {
 
   return (
     <Card className="flex-1 min-h-0">
+      <CardHeader className="flex-none">
+        <CardTitle>Notizen</CardTitle>
+      </CardHeader>
       <CardContent className="p-0 flex flex-col flex-1 min-h-0 overflow-hidden">
       <div className="px-6 pt-6 flex text-xs uppercase text-muted-foreground/50 font-medium tracking-wider border-b pb-3 flex-none">
         <div className="w-17 shrink-0">Zeit</div>

@@ -142,7 +142,7 @@ export function FirstStepsChecklist({ className }: { className?: string }) {
     },
     {
       id: "members",
-      title: "Mitglieder einladen",
+      title: "Nutzer einladen",
       description: "Hol weitere Führungskräfte in deine Organisation.",
       done: stored.membersDone || membersStatus === "done",
       pending: !stored.membersDone && membersStatus === "loading",

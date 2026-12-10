@@ -70,7 +70,7 @@ export const RecordKeeper = ({ operation }: { operation: Operation }) => {
                 {isSelf
                   ? "Du überwachst diesen Einsatz."
                   : operation.recordKeeperId
-                    ? "Mitglied deiner Organisation"
+                    ? "Nutzer deiner Organisation"
                     : "Manuell eingetragen"}
               </div>
             </div>

@@ -34,8 +34,8 @@ export function LeaveOrg({
   const blockedReason = !isSoleAdmin
     ? null
     : isOnlyMember
-      ? "Du bist das einzige Mitglied. Wenn du die Organisation nicht mehr brauchst, kannst du sie oben löschen."
-      : "Du bist der einzige Admin. Ernenne zuerst ein anderes Mitglied zum Admin, um die Organisation verlassen zu können.";
+      ? "Du bist der einzige Nutzer. Wenn du die Organisation nicht mehr brauchst, kannst du sie oben löschen."
+      : "Du bist der einzige Admin. Ernenne zuerst einen anderen Nutzer zum Admin, um die Organisation verlassen zu können.";
 
   const leave = async () => {
     if (!selfId) return;
@@ -46,7 +46,7 @@ export function LeaveOrg({
     } catch (err) {
       setError(
         isApiError(err) && err.code === "last_admin"
-          ? "Du bist der letzte Admin. Ernenne zuerst ein anderes Mitglied zum Admin, bevor du die Organisation verlässt."
+          ? "Du bist der letzte Admin. Ernenne zuerst einen anderen Nutzer zum Admin, bevor du die Organisation verlässt."
           : errorMessage(err, "Du konntest die Organisation nicht verlassen.")
       );
       setLeaving(false);

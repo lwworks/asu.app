@@ -59,19 +59,17 @@ export function MembersCard({
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle>Mitglieder</CardTitle>
-        <CardDescription>
-          {isAdmin
-            ? "Lege fest, wer Zugriff auf diese Organisation hat."
-            : "Alle Personen mit Zugriff auf diese Organisation. Mitglieder verwalten können nur Admins."}
-        </CardDescription>
+        <CardTitle>Nutzer</CardTitle>
+        {!isAdmin && (
+          <CardDescription>Nur Admins können Nutzer verwalten.</CardDescription>
+        )}
         {isAdmin && (
           <CardAction>
             <Button asChild>
               <Link to="/einstellungen/einladen">
                 <UserPlusIcon />
                 <span className="sm:hidden">Einladen</span>
-                <span className="hidden sm:inline">Mitglieder einladen</span>
+                <span className="hidden sm:inline">Nutzer einladen</span>
               </Link>
             </Button>
           </CardAction>
@@ -112,7 +110,7 @@ export function MembersCard({
 
 function MembersSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Mitglieder werden geladen" className="divide-y">
+    <div aria-busy="true" aria-label="Nutzer werden geladen" className="divide-y">
       {[0, 1, 2].map((i) => (
         <div key={i} className="flex items-center gap-4 py-3">
           <Skeleton className="size-10 rounded-full" />
@@ -162,7 +160,7 @@ function MembersList({
       <ul
         ref={listRef}
         tabIndex={-1}
-        aria-label={`${members.length} ${members.length === 1 ? "Mitglied" : "Mitglieder"}`}
+        aria-label={`${members.length} ${"Nutzer"}`}
         className="divide-y outline-none"
       >
         {members.map((member) => (
@@ -246,7 +244,7 @@ function MemberRow({
       toast.success(`${member.name} wurde aus der Organisation entfernt.`);
       onRemoved();
     } catch (err) {
-      toast.error(errorMessage(err, "Das Mitglied konnte nicht entfernt werden."));
+      toast.error(errorMessage(err, "Der Nutzer konnte nicht entfernt werden."));
       setBusy(false);
     }
   };
@@ -348,7 +346,7 @@ function MemberRow({
 
       {canEdit && isLastAdmin && isSelf && memberCount > 1 && (
         <p className="mt-2 text-xs text-muted-foreground">
-          Du bist der einzige Admin. Ernenne ein anderes Mitglied zum Admin,
+          Du bist der einzige Admin. Ernenne einen anderen Nutzer zum Admin,
           bevor du deine Rolle änderst.
         </p>
       )}
@@ -379,8 +377,8 @@ function MemberRow({
       {confirm === "demote" && (
         <InlineConfirm
           className="mt-3"
-          message="Du gibst deine Admin-Rechte ab und kannst danach weder Mitglieder noch die Organisation verwalten."
-          confirmLabel="Zum Mitglied machen"
+          message="Du gibst deine Admin-Rechte ab und kannst danach weder Nutzer noch die Organisation verwalten."
+          confirmLabel="Zum Nutzer machen"
           loadingText="Wird geändert…"
           loading={busy}
           onConfirm={() => changeRole("member")}

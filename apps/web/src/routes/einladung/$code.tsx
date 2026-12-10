@@ -204,7 +204,7 @@ function ValidView({
   }
 
   const description = isMember ? (
-    "Du bist bereits Mitglied dieser Organisation."
+    "Du bist bereits Nutzer dieser Organisation."
   ) : (
     <>
       <strong className="font-semibold text-foreground">{inviter}</strong> hat
@@ -414,7 +414,7 @@ function InactiveView({
             {invite.org.name}
           </strong>{" "}
           {copy.text}
-          {isMember && " Du bist bereits Mitglied dieser Organisation."}
+          {isMember && " Du bist bereits Nutzer dieser Organisation."}
         </>
       }
     >

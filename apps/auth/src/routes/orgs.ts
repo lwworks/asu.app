@@ -213,7 +213,7 @@ app.patch("/:orgId/members/:userId", async (c) => {
 
   const target = await loadMember(db, orgId, userId);
   if (!target) {
-    return apiError(c, 404, "not_found", "Mitglied nicht gefunden.");
+    return apiError(c, 404, "not_found", "Nutzer nicht gefunden.");
   }
   if (target.role === role) {
     return c.json(target);
@@ -236,7 +236,7 @@ app.patch("/:orgId/members/:userId", async (c) => {
       c,
       409,
       "last_admin",
-      "Die Organisation braucht mindestens einen Admin. Ernenne zuerst ein anderes Mitglied zum Admin."
+      "Die Organisation braucht mindestens einen Admin. Ernenne zuerst einen anderen Nutzer zum Admin."
     );
   }
 
@@ -273,7 +273,7 @@ app.delete("/:orgId/members/:userId", async (c) => {
           )
       )[0];
   if (!target) {
-    return apiError(c, 404, "not_found", "Mitglied nicht gefunden.");
+    return apiError(c, 404, "not_found", "Nutzer nicht gefunden.");
   }
 
   const result = await db
@@ -291,7 +291,7 @@ app.delete("/:orgId/members/:userId", async (c) => {
       409,
       "last_admin",
       isSelf
-        ? "Du bist der letzte Admin. Ernenne zuerst ein anderes Mitglied zum Admin, bevor du die Organisation verlässt."
+        ? "Du bist der letzte Admin. Ernenne zuerst einen anderen Nutzer zum Admin, bevor du die Organisation verlässt."
         : "Die Organisation braucht mindestens einen Admin."
     );
   }

@@ -3,7 +3,7 @@ import { format } from "date-fns";
 
 export const ROLE_LABELS: Record<Role, string> = {
   admin: "Admin",
-  member: "Mitglied",
+  member: "Nutzer",
 };
 
 /** "lukas@example.de" → "l•••@example.de" (same format as the server). */

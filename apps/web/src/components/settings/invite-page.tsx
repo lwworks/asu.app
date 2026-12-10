@@ -48,7 +48,7 @@ import { ROLE_DESCRIPTIONS, ROLE_LABELS } from "./shared";
 const MAX_EMAILS = 20;
 
 const SKIP_REASONS: Record<InviteSkipReason, string> = {
-  already_member: "ist bereits Mitglied",
+  already_member: "ist bereits Nutzer",
   invalid: "ungültige Adresse",
   send_failed: "E-Mail konnte nicht gesendet werden",
 };
@@ -70,7 +70,7 @@ export function InvitePage() {
       >
         <Link to="/einstellungen/mitglieder">
           <ArrowLeftIcon aria-hidden="true" />
-          Mitglieder
+          Nutzer
         </Link>
       </Button>
       {currentOrg &&
@@ -87,18 +87,18 @@ function NotAllowedCard() {
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle>Mitglieder einladen</CardTitle>
+        <CardTitle>Nutzer einladen</CardTitle>
       </CardHeader>
       <CardContent className="flex items-start gap-3 text-sm">
         <LockIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         <p className="text-muted-foreground">
-          Nur Admins können neue Mitglieder einladen. Wende dich an einen Admin
-          deiner Organisation – du findest sie unter „Mitglieder“.
+          Nur Admins können neue Nutzer einladen. Wende dich an einen Admin
+          deiner Organisation – du findest sie unter „Nutzer“.
         </p>
       </CardContent>
       <CardFooter>
         <Button asChild variant="outline">
-          <Link to="/einstellungen/mitglieder">Zurück zu den Mitgliedern</Link>
+          <Link to="/einstellungen/mitglieder">Zurück zu den Nutzern</Link>
         </Button>
       </CardFooter>
     </Card>
@@ -168,7 +168,7 @@ function InviteCard({ orgId, orgName }: { orgId: string; orgName: string }) {
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle>Mitglieder einladen</CardTitle>
+        <CardTitle>Nutzer einladen</CardTitle>
         <CardDescription>
           Lade Personen per E-Mail zu <strong className="font-medium text-foreground">{orgName}</strong> ein.
         </CardDescription>
@@ -345,7 +345,7 @@ function InviteResult({
             </h2>
             <p className="text-sm text-muted-foreground">
               {sent > 0
-                ? `${sent === 1 ? "Die Person bekommt" : "Die Personen bekommen"} jetzt eine E-Mail und ${sent === 1 ? "kann" : "können"} als ${ROLE_LABELS[role]} beitreten. Bis dahin findest du ${sent === 1 ? "die Einladung" : "die Einladungen"} unter „Mitglieder“ bei den offenen Einladungen.`
+                ? `${sent === 1 ? "Die Person bekommt" : "Die Personen bekommen"} jetzt eine E-Mail und ${sent === 1 ? "kann" : "können"} als ${ROLE_LABELS[role]} beitreten. Bis dahin findest du ${sent === 1 ? "die Einladung" : "die Einladungen"} unter „Nutzer“ bei den offenen Einladungen.`
                 : "Für keine der Adressen konnte eine Einladung verschickt werden."}
             </p>
           </div>
@@ -421,7 +421,7 @@ function InviteResult({
           Weitere einladen
         </Button>
         <Button asChild className="w-full sm:w-auto">
-          <Link to="/einstellungen/mitglieder">Zurück zu den Mitgliedern</Link>
+          <Link to="/einstellungen/mitglieder">Zurück zu den Nutzern</Link>
         </Button>
       </CardFooter>
     </Card>

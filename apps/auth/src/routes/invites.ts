@@ -394,7 +394,7 @@ orgInvitesRoutes.post("/:inviteId/resend", async (c) => {
       c,
       409,
       "already_member",
-      "Diese Person ist bereits Mitglied der Organisation."
+      "Diese Person ist bereits Nutzer der Organisation."
     );
   }
 
@@ -549,7 +549,7 @@ async function loadRedeemableInvite(
       c,
       409,
       "already_member",
-      `Du bist bereits Mitglied von „${row.org.name}“.`,
+      `Du bist bereits Nutzer von „${row.org.name}“.`,
       { orgId: inv.orgId }
     );
   }

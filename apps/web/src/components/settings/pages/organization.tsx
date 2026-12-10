@@ -36,7 +36,7 @@ export function OrganizationSettingsPage() {
         title="Organisation"
         description={
           isAdmin
-            ? "Diese Angaben sehen alle Mitglieder deiner Organisation."
+            ? "Diese Angaben sehen alle Nutzer deiner Organisation."
             : "Änderungen an der Organisation sind nur für Admins möglich."
         }
       />

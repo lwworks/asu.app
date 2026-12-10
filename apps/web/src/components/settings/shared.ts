@@ -3,13 +3,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export const ROLE_LABELS: Record<Role, string> = {
   admin: "Admin",
-  member: "Mitglied",
+  member: "Nutzer",
 };
 
 export const ROLE_DESCRIPTIONS: Record<Role, string> = {
   member: "Kann Einsätze führen und das Personal verwalten.",
   admin:
-    "Kann zusätzlich Mitglieder einladen und verwalten sowie die Organisation bearbeiten und löschen.",
+    "Kann zusätzlich Nutzer einladen und verwalten sowie die Organisation bearbeiten und löschen.",
 };
 
 const dateFormat = new Intl.DateTimeFormat("de-DE", {

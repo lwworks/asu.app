@@ -9,7 +9,7 @@ export function MembersSettingsPage() {
   return (
     <>
       <SettingsPageHeader
-        title="Mitglieder"
+        title="Nutzer"
         description={
           <>
             Alle Personen mit Zugriff auf{" "}

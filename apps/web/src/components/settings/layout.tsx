@@ -19,7 +19,6 @@ import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import {
   BuildingIcon,
   SirenIcon,
-  SlidersHorizontalIcon,
   UserIcon,
   UsersIcon,
   type LucideIcon,
@@ -28,7 +27,6 @@ import type { ReactNode } from "react";
 
 type NavTarget =
   | "/einstellungen/profil"
-  | "/einstellungen/darstellung"
   | "/einstellungen/organisation"
   | "/einstellungen/mitglieder"
   | "/einstellungen/einsaetze";
@@ -60,12 +58,6 @@ export function SettingsLayout() {
             <NavItem to="/einstellungen/profil" icon={UserIcon}>
               Profil
             </NavItem>
-            <NavItem
-              to="/einstellungen/darstellung"
-              icon={SlidersHorizontalIcon}
-            >
-              Darstellung
-            </NavItem>
           </NavGroup>
           {currentOrg && (
             <NavGroup
@@ -86,7 +78,7 @@ export function SettingsLayout() {
                 icon={UsersIcon}
                 alsoActiveOn="/einstellungen/einladen"
               >
-                Mitglieder
+                Nutzer
               </NavItem>
               <NavItem to="/einstellungen/einsaetze" icon={SirenIcon}>
                 Einsätze

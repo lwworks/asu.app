@@ -24,7 +24,7 @@ function NeueOrganisationPage() {
     <AuthLayout
       aside={<BackButton />}
       title="Neue Organisation"
-      description="Erstelle eine weitere Organisation. Du bist dort Admin und kannst danach Mitglieder einladen."
+      description="Erstelle eine weitere Organisation. Du bist dort Admin und kannst danach Nutzer einladen."
     >
       <CreateOrgForm onCreated={handleCreated} />
     </AuthLayout>

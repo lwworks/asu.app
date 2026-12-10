@@ -37,7 +37,7 @@ export async function requireOrgAccess(
       c,
       403,
       "not_member",
-      "Du bist kein Mitglied dieser Organisation."
+      "Du bist kein Nutzer dieser Organisation."
     );
   }
   if (level === "admin" && row.role !== "admin") {

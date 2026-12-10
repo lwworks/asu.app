@@ -24,7 +24,7 @@ export function ProfileSettingsPage() {
     <>
       <SettingsPageHeader
         title="Profil"
-        description="So sehen dich die anderen Mitglieder deiner Organisationen – zum Beispiel, wenn du einen Einsatz überwachst."
+        description="So sehen dich die anderen Nutzer deiner Organisationen – zum Beispiel, wenn du einen Einsatz überwachst."
       />
       <div className="space-y-6">
         <SettingsSection title="Persönliche Angaben">

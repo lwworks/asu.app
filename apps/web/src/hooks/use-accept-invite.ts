@@ -35,7 +35,7 @@ export function useAcceptInvite() {
       await switchOrg(orgId);
       void refreshPendingInvites();
       if (alreadyMember) {
-        toast.info(`Du bist bereits Mitglied von „${orgName}“.`);
+        toast.info(`Du bist bereits Nutzer von „${orgName}“.`);
       } else {
         toast.success(`Willkommen bei „${orgName}“!`);
       }

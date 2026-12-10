@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://xn--as-yka.app/sitemap-index.xml
+Sitemap: https://www.xn--as-yka.app/sitemap-index.xml

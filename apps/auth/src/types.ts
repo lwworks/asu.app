@@ -12,7 +12,7 @@ export type Bindings = {
   RESEND_API_KEY?: string;
   /** Sender, e.g. `ASÜ.APP <noreply@xn--as-yka.app>`. Domain must be verified in Resend. */
   EMAIL_FROM?: string;
-  /** Public web app URL used for links in emails, e.g. https://xn--as-yka.app */
+  /** Public web app URL used for links in emails, e.g. https://www.xn--as-yka.app */
   APP_URL?: string;
 };
 

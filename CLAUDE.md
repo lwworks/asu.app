@@ -30,9 +30,9 @@ pnpm --filter @asu/site dev           # Website + docs on :4321 (web dev server 
 
 ### Website & Docs (apps/site)
 
-- One domain: `asü.app/` is the website (static Astro), `/docs/…` the docs, the app paths go to the app
-- The site's Vercel project owns `asü.app`; `apps/site/vercel.json` rewrites the app's paths (`/einsaetze`, `/einsatz/*`, `/einstellungen/*`, `/anmelden`, `/assets/*`, …) to the app project on `app.asü.app`. **A new top-level app route must be added there**, or it 404s in production
-- The app's start page is `/einsaetze`; `/` in the app only redirects there (local dev / app domain). Visitors who open `app.asü.app` directly are sent to `asü.app` (`main.tsx`)
+- One domain, canonical host `www.asü.app` (apex redirects there): `/` is the website (static Astro), `/docs/…` the docs, the app paths go to the app
+- The site's Vercel project owns `www.asü.app`; `apps/site/vercel.json` rewrites the app's paths (`/einsaetze`, `/einsatz/*`, `/einstellungen/*`, `/anmelden`, `/assets/*`, …) to the app project on `app.asü.app`. **A new top-level app route must be added there**, or it 404s in production
+- The app's start page is `/einsaetze`; `/` in the app only redirects there (local dev / app domain). Visitors who open `app.asü.app` directly are sent to `www.asü.app` (`main.tsx`)
 - App responses carry `X-Robots-Tag: noindex` (`apps/web/vercel.json`); website and docs have canonicals, sitemap and `robots.txt`
 - Homepage: `apps/site/src/components/home/Homepage.tsx`, React rendered to static HTML (no client JS)
 - Docs pages are MDX in `apps/site/src/content/docs/` (frontmatter: `title`, `description`, `order`); `index.mdx` is the docs start page

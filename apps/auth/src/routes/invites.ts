@@ -67,7 +67,7 @@ function appBaseUrl(env: Bindings): string {
   return (
     env.APP_URL ||
     env.CORS_ORIGINS?.split(",")[0]?.trim() ||
-    "https://xn--as-yka.app"
+    "https://www.xn--as-yka.app"
   );
 }
 

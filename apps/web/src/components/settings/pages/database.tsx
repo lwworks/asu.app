@@ -25,7 +25,7 @@ export function DatabaseSettingsPage() {
         destructive
       >
         {confirm ? (
-          <Button variant="destructive" onClick={requestDatabaseReset}>
+          <Button variant="destructive" onClick={() => void requestDatabaseReset()}>
             <RotateCcwIcon />
             Zurücksetzen bestätigen
           </Button>

@@ -13,7 +13,7 @@ export const StoreError = ({ error }: { error: string }) => {
         <pre className="text-xs text-muted-foreground whitespace-pre-wrap break-all">
           {error}
         </pre>
-        <Button onClick={requestDatabaseReset}>Datenbank zurücksetzen</Button>
+        <Button onClick={() => void requestDatabaseReset()}>Datenbank zurücksetzen</Button>
       </div>
     </div>
   );

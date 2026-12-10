@@ -8,7 +8,11 @@ import { useEffect, useMemo, useState } from "react";
 import { unstable_batchedUpdates as batchUpdates } from "react-dom";
 import { StoreError } from "./error";
 import { FATAL_ERROR_CHANNEL } from "./fatal-errors";
-import { databaseResetRequested } from "./reset";
+import {
+  databaseResetRequested,
+  listenForResetInOtherTabs,
+  registerStoreStop,
+} from "./reset";
 import { Loading } from "./loading";
 
 let cleanup: Promise<void> | undefined;
@@ -99,6 +103,20 @@ export const Livestore = ({ children, orgId, syncToken }: Props) => {
     return () => channel.close();
   }, []);
 
+  // Unmounting the provider shuts the store down and frees its OPFS files
+  // for a database reset (see reset.ts).
+  const [stopped, setStopped] = useState(false);
+  useEffect(
+    () =>
+      registerStoreStop(async () => {
+        setStopped(true);
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }),
+    []
+  );
+  useEffect(() => listenForResetInOtherTabs(() => setStopped(true)), []);
+
+  if (stopped) return <Loading stage="loading" />;
   if (fatalError) return <StoreError error={fatalError} />;
   if (!ready) return <Loading stage="loading" />;
 

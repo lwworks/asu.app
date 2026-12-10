@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 import { events } from "@/livestore/schema";
 import type { Operation } from "@/livestore/schema/operation";
 import { useStore } from "@livestore/react";
-import { RadioIcon } from "lucide-react";
+import { RadioTowerIcon } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 /**
@@ -51,7 +51,7 @@ export const OperationRadioGroup = ({
 
   const display = (
     <>
-      <RadioIcon className="size-4 text-primary" />
+      <RadioTowerIcon className="size-4 text-primary" />
       <span
         className={cn(
           "max-w-40 truncate",

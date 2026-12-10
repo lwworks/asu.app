@@ -1,4 +1,9 @@
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
 import { useOrg } from "@/context/org";
 import {
   defaultRadioGroup$,
@@ -72,6 +77,10 @@ export function OperationSettingsPage() {
                 {safetyTeamAlertDelay}
               </div>
             )}
+            <FieldDescription>
+              Wartezeit ab Start des ersten Trupps, bevor ein fehlender
+              Sicherheitstrupp Alarm auslöst.
+            </FieldDescription>
           </Field>
         </FieldGroup>
       </SettingsSection>

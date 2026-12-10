@@ -50,6 +50,7 @@ export const SquadHeader = ({
             name="name"
             id="name"
             placeholder="Trupp-Name"
+            autoFocus
             defaultValue={squad.name ?? ""}
             onBlur={() => setEditSquadName(false)}
             onKeyDown={(event) => {
@@ -60,8 +61,20 @@ export const SquadHeader = ({
             className="font-semibold leading-none text-lg! bg-transparent dark:bg-transparent border-none p-0 w-52 focus:ring-0 focus-visible:ring-0"
             autoComplete="off"
           />
+        ) : readOnly ? (
+          <CardTitle className="whitespace-nowrap truncate text-lg font-semibold text-foreground">
+            {squad.name}
+          </CardTitle>
         ) : (
-          <CardTitle className="whitespace-nowrap truncate text-lg font-semibold text-foreground">{squad.name}</CardTitle>
+          <CardTitle className="min-w-0 text-lg font-semibold text-foreground">
+            <button
+              type="button"
+              onClick={() => setEditSquadName(true)}
+              className="block max-w-full whitespace-nowrap truncate text-left cursor-text"
+            >
+              {squad.name}
+            </button>
+          </CardTitle>
         )}
         <div className="flex items-center gap-1.5 shrink-0">
         <StatusLabel status={squad.status} />

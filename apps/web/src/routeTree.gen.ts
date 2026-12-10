@@ -31,7 +31,7 @@ import { Route as AppEinstellungenEinsaetzeRouteImport } from './routes/_app/ein
 import { Route as AppEinstellungenEinladenRouteImport } from './routes/_app/einstellungen/einladen'
 import { Route as AppEinstellungenDarstellungRouteImport } from './routes/_app/einstellungen/darstellung'
 import { Route as AppEinsatzOperationSlugIndexRouteImport } from './routes/_app/einsatz/$operationSlug/index'
-import { Route as AppEinsatzOperationSlugTruppsRouteImport } from './routes/_app/einsatz/$operationSlug/trupps'
+import { Route as AppEinsatzOperationSlugUeberwachungRouteImport } from './routes/_app/einsatz/$operationSlug/ueberwachung'
 import { Route as AppEinsatzOperationSlugExportRouteImport } from './routes/_app/einsatz/$operationSlug/export'
 
 const RegistrierenRoute = RegistrierenRouteImport.update({
@@ -138,10 +138,10 @@ const AppEinsatzOperationSlugIndexRoute =
     path: '/einsatz/$operationSlug/',
     getParentRoute: () => AppRoute,
   } as any)
-const AppEinsatzOperationSlugTruppsRoute =
-  AppEinsatzOperationSlugTruppsRouteImport.update({
-    id: '/einsatz/$operationSlug/trupps',
-    path: '/einsatz/$operationSlug/trupps',
+const AppEinsatzOperationSlugUeberwachungRoute =
+  AppEinsatzOperationSlugUeberwachungRouteImport.update({
+    id: '/einsatz/$operationSlug/ueberwachung',
+    path: '/einsatz/$operationSlug/ueberwachung',
     getParentRoute: () => AppRoute,
   } as any)
 const AppEinsatzOperationSlugExportRoute =
@@ -170,7 +170,7 @@ export interface FileRoutesByFullPath {
   '/einstellungen/profil': typeof AppEinstellungenProfilRoute
   '/einstellungen/': typeof AppEinstellungenIndexRoute
   '/einsatz/$operationSlug/export': typeof AppEinsatzOperationSlugExportRoute
-  '/einsatz/$operationSlug/trupps': typeof AppEinsatzOperationSlugTruppsRoute
+  '/einsatz/$operationSlug/ueberwachung': typeof AppEinsatzOperationSlugUeberwachungRoute
   '/einsatz/$operationSlug/': typeof AppEinsatzOperationSlugIndexRoute
 }
 export interface FileRoutesByTo {
@@ -191,7 +191,7 @@ export interface FileRoutesByTo {
   '/einstellungen/profil': typeof AppEinstellungenProfilRoute
   '/einstellungen': typeof AppEinstellungenIndexRoute
   '/einsatz/$operationSlug/export': typeof AppEinsatzOperationSlugExportRoute
-  '/einsatz/$operationSlug/trupps': typeof AppEinsatzOperationSlugTruppsRoute
+  '/einsatz/$operationSlug/ueberwachung': typeof AppEinsatzOperationSlugUeberwachungRoute
   '/einsatz/$operationSlug': typeof AppEinsatzOperationSlugIndexRoute
 }
 export interface FileRoutesById {
@@ -216,7 +216,7 @@ export interface FileRoutesById {
   '/_app/einstellungen/profil': typeof AppEinstellungenProfilRoute
   '/_app/einstellungen/': typeof AppEinstellungenIndexRoute
   '/_app/einsatz/$operationSlug/export': typeof AppEinsatzOperationSlugExportRoute
-  '/_app/einsatz/$operationSlug/trupps': typeof AppEinsatzOperationSlugTruppsRoute
+  '/_app/einsatz/$operationSlug/ueberwachung': typeof AppEinsatzOperationSlugUeberwachungRoute
   '/_app/einsatz/$operationSlug/': typeof AppEinsatzOperationSlugIndexRoute
 }
 export interface FileRouteTypes {
@@ -240,7 +240,7 @@ export interface FileRouteTypes {
     | '/einstellungen/profil'
     | '/einstellungen/'
     | '/einsatz/$operationSlug/export'
-    | '/einsatz/$operationSlug/trupps'
+    | '/einsatz/$operationSlug/ueberwachung'
     | '/einsatz/$operationSlug/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -261,7 +261,7 @@ export interface FileRouteTypes {
     | '/einstellungen/profil'
     | '/einstellungen'
     | '/einsatz/$operationSlug/export'
-    | '/einsatz/$operationSlug/trupps'
+    | '/einsatz/$operationSlug/ueberwachung'
     | '/einsatz/$operationSlug'
   id:
     | '__root__'
@@ -285,7 +285,7 @@ export interface FileRouteTypes {
     | '/_app/einstellungen/profil'
     | '/_app/einstellungen/'
     | '/_app/einsatz/$operationSlug/export'
-    | '/_app/einsatz/$operationSlug/trupps'
+    | '/_app/einsatz/$operationSlug/ueberwachung'
     | '/_app/einsatz/$operationSlug/'
   fileRoutesById: FileRoutesById
 }
@@ -440,11 +440,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEinsatzOperationSlugIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/einsatz/$operationSlug/trupps': {
-      id: '/_app/einsatz/$operationSlug/trupps'
-      path: '/einsatz/$operationSlug/trupps'
-      fullPath: '/einsatz/$operationSlug/trupps'
-      preLoaderRoute: typeof AppEinsatzOperationSlugTruppsRouteImport
+    '/_app/einsatz/$operationSlug/ueberwachung': {
+      id: '/_app/einsatz/$operationSlug/ueberwachung'
+      path: '/einsatz/$operationSlug/ueberwachung'
+      fullPath: '/einsatz/$operationSlug/ueberwachung'
+      preLoaderRoute: typeof AppEinsatzOperationSlugUeberwachungRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/einsatz/$operationSlug/export': {
@@ -637,13 +637,13 @@ declare module './routes/_app/einsatz/$operationSlug/export' {
     FileRoutesByPath['/_app/einsatz/$operationSlug/export']['fullPath']
   >
 }
-declare module './routes/_app/einsatz/$operationSlug/trupps' {
+declare module './routes/_app/einsatz/$operationSlug/ueberwachung' {
   const createFileRoute: CreateFileRoute<
-    '/_app/einsatz/$operationSlug/trupps',
-    FileRoutesByPath['/_app/einsatz/$operationSlug/trupps']['parentRoute'],
-    FileRoutesByPath['/_app/einsatz/$operationSlug/trupps']['id'],
-    FileRoutesByPath['/_app/einsatz/$operationSlug/trupps']['path'],
-    FileRoutesByPath['/_app/einsatz/$operationSlug/trupps']['fullPath']
+    '/_app/einsatz/$operationSlug/ueberwachung',
+    FileRoutesByPath['/_app/einsatz/$operationSlug/ueberwachung']['parentRoute'],
+    FileRoutesByPath['/_app/einsatz/$operationSlug/ueberwachung']['id'],
+    FileRoutesByPath['/_app/einsatz/$operationSlug/ueberwachung']['path'],
+    FileRoutesByPath['/_app/einsatz/$operationSlug/ueberwachung']['fullPath']
   >
 }
 declare module './routes/_app/einsatz/$operationSlug/index' {
@@ -684,7 +684,7 @@ interface AppRouteChildren {
   AppEinstellungenRoute: typeof AppEinstellungenRouteWithChildren
   AppPersonalRoute: typeof AppPersonalRoute
   AppEinsatzOperationSlugExportRoute: typeof AppEinsatzOperationSlugExportRoute
-  AppEinsatzOperationSlugTruppsRoute: typeof AppEinsatzOperationSlugTruppsRoute
+  AppEinsatzOperationSlugUeberwachungRoute: typeof AppEinsatzOperationSlugUeberwachungRoute
   AppEinsatzOperationSlugIndexRoute: typeof AppEinsatzOperationSlugIndexRoute
 }
 
@@ -693,7 +693,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppEinstellungenRoute: AppEinstellungenRouteWithChildren,
   AppPersonalRoute: AppPersonalRoute,
   AppEinsatzOperationSlugExportRoute: AppEinsatzOperationSlugExportRoute,
-  AppEinsatzOperationSlugTruppsRoute: AppEinsatzOperationSlugTruppsRoute,
+  AppEinsatzOperationSlugUeberwachungRoute:
+    AppEinsatzOperationSlugUeberwachungRoute,
   AppEinsatzOperationSlugIndexRoute: AppEinsatzOperationSlugIndexRoute,
 }
 

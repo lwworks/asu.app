@@ -100,7 +100,7 @@ export const NewOperation = ({ className }: { className?: string }) => {
       );
     }
     navigate({
-      to: "/einsatz/$operationSlug/trupps",
+      to: "/einsatz/$operationSlug/ueberwachung",
       params: { operationSlug: slug },
     });
   };

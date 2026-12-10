@@ -27,7 +27,7 @@ export const OperationStats = ({ operation }: { operation: Operation }) => {
     <Card>
       <CardHeader asChild>
         <Link
-          to="/einsatz/$operationSlug/trupps"
+          to="/einsatz/$operationSlug/ueberwachung"
           params={{ operationSlug: operation.slug }}
         >
           <CardTitle>Überwachung</CardTitle>
@@ -70,7 +70,7 @@ const StatTile = ({
 }) => (
   <div className="min-w-0 rounded-lg border px-4 py-4">
     <div className="flex h-9 items-center text-3xl">{children}</div>
-    <div className="mt-1 truncate text-sm uppercase tracking-wider text-muted-foreground">
+    <div className="mt-1.5 truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
       {label}
     </div>
   </div>

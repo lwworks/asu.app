@@ -251,7 +251,7 @@ const AlertCard = ({
   const goTo = async () => {
     const squadId = alert.squadId;
     await navigate({
-      to: "/einsatz/$operationSlug/trupps",
+      to: "/einsatz/$operationSlug/ueberwachung",
       params: { operationSlug: operation.slug },
     });
     if (squadId) requestAnimationFrame(() => focusSquadPressureInput(squadId));

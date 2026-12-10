@@ -24,8 +24,8 @@ function Squads() {
           { label: operation.description, href: "/einsatz/$operationSlug" },
         ]}
         tabs={[
-          { label: "Übersicht", href: "/einsatz/$operationSlug" },
-          { label: "Trupps", href: "/einsatz/$operationSlug/trupps" },
+          { label: "Einsatz", href: "/einsatz/$operationSlug" },
+          { label: "Überwachung", href: "/einsatz/$operationSlug/ueberwachung" },
           { label: "Export", href: "/einsatz/$operationSlug/export" },
         ]}
         center={<OperationAlerts operation={operation} />}

@@ -170,9 +170,9 @@ function ProductPreview() {
               </div>
             </div>
             <div className="flex gap-4 text-xs -mb-px pb-2.5">
-              <span className="text-white/40">Übersicht</span>
+              <span className="text-white/40">Einsatz</span>
               <span className="text-white border-b border-[#F1FF00] pb-2.5">
-                Trupps
+                Überwachung
               </span>
               <span className="text-white/40">Export</span>
             </div>

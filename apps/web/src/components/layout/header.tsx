@@ -69,9 +69,9 @@ export const Header = ({
         <div className="flex justify-center">{center}</div>
         <div className="flex items-center justify-end">
           {children}
-          <div className="w-44 flex items-center gap-2">
+          <div className="mr-4 flex items-center gap-2">
             <ClockIcon className="size-4 text-highlight" />
-            <div className="text-sm text-foreground">{format(currentTime, "dd.MM.yyyy HH:mm:ss")}</div>
+            <div className="whitespace-nowrap text-sm text-foreground tabular-nums">{format(currentTime, "dd.MM.yyyy HH:mm:ss")}</div>
           </div>
           <UserMenu />
         </div>

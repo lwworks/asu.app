@@ -37,7 +37,6 @@ import {
   CircleSlashIcon,
   LockIcon,
   MailCheckIcon,
-  MailIcon,
   SendIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -171,6 +170,8 @@ function InviteCard({ orgId, orgName }: { orgId: string; orgName: string }) {
         <CardTitle>Nutzer einladen</CardTitle>
         <CardDescription>
           Lade Personen per E-Mail zu <strong className="font-medium text-foreground">{orgName}</strong> ein.
+          Jede Person bekommt einen persönlichen Link, der 7 Tage gültig ist und
+          nur mit ihrer E-Mail-Adresse funktioniert.
         </CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit} noValidate>
@@ -263,15 +264,6 @@ function InviteCard({ orgId, orgName }: { orgId: string; orgName: string }) {
                 ändern.
               </FieldDescription>
             </Field>
-
-            <div className="flex items-start gap-3 rounded-md border bg-foreground/4 p-3 text-sm text-muted-foreground">
-              <MailIcon className="mt-0.5 size-4 shrink-0 text-highlight" />
-              <p>
-                Jede Person bekommt eine E-Mail mit einem persönlichen Link. Der
-                Link ist <span className="text-foreground">7 Tage gültig</span>{" "}
-                und funktioniert nur mit der eingeladenen E-Mail-Adresse.
-              </p>
-            </div>
 
             {error && (
               <div

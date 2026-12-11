@@ -59,7 +59,7 @@ export const SquadHeader = ({
                 handleSumbitSquadName(event.currentTarget.value);
               }
             }}
-            className="font-semibold leading-none text-lg! bg-transparent dark:bg-transparent border-none p-0 w-52 focus:ring-0 focus-visible:ring-0"
+            className="font-semibold leading-none text-lg! bg-transparent dark:bg-transparent border-none shadow-none p-0 w-52 focus:ring-0 focus-visible:ring-0"
             autoComplete="off"
           />
         ) : readOnly ? (
@@ -84,7 +84,7 @@ export const SquadHeader = ({
             <TooltipTrigger asChild>
               <div
                 aria-label="Sicherheitstrupp"
-                className="size-5 shrink-0 rounded-full flex items-center justify-center bg-primary text-primary-foreground"
+                className="size-5 shrink-0 rounded-full flex items-center justify-center bg-primary inset-ring inset-ring-primary-border text-primary-foreground"
               >
                 <ShieldIcon className="size-3" strokeWidth={2.5} />
               </div>

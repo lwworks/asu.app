@@ -1,6 +1,5 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   errorMessage,
   listInvites,
@@ -9,7 +8,6 @@ import {
   type OpenInvite,
 } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { MailIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { LoadError } from "./load-error";
@@ -24,15 +22,21 @@ export function OpenInvites({ orgId }: { orgId: string }) {
   const invites = useRequest(`invites:${orgId}`, () => listInvites(orgId));
   const count = invites.status === "success" ? invites.data.length : null;
 
+  // Only worth a section when there is something to manage.
+  if (invites.status === "loading" || count === 0) return null;
+
   return (
-    <>
+    <section
+      aria-labelledby="open-invites-title"
+      className="-mx-6 mt-2 border-t px-6 pt-5"
+    >
       <div className="flex items-baseline justify-between gap-4">
         <h3
           id="open-invites-title"
           className="text-base font-semibold text-foreground"
         >
           Offene Einladungen
-          {count !== null && count > 0 && (
+          {count !== null && (
             <span className="ml-2 text-sm font-normal text-muted-foreground">
               {count}
             </span>
@@ -44,28 +48,12 @@ export function OpenInvites({ orgId }: { orgId: string }) {
         7 Tage gültig.
       </p>
 
-      {invites.status === "loading" && (
-        <div
-          aria-busy="true"
-          aria-label="Einladungen werden geladen"
-          className="py-3 space-y-2"
-        >
-          <Skeleton className="h-4 w-52" />
-          <Skeleton className="h-3 w-36" />
-        </div>
-      )}
       {invites.status === "error" && (
         <LoadError
           className="my-3"
           message={invites.error.message}
           onRetry={invites.reload}
         />
-      )}
-      {invites.status === "success" && invites.data.length === 0 && (
-        <div className="my-3 flex items-center gap-3 rounded-md border border-dashed px-4 py-5 text-sm text-muted-foreground">
-          <MailIcon className="size-4 shrink-0" />
-          <span>Noch keine offenen Einladungen</span>
-        </div>
       )}
       {invites.status === "success" && invites.data.length > 0 && (
         <ul className="mt-1 divide-y">
@@ -89,7 +77,7 @@ export function OpenInvites({ orgId }: { orgId: string }) {
           ))}
         </ul>
       )}
-    </>
+    </section>
   );
 }
 

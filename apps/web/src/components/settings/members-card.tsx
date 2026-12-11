@@ -95,14 +95,7 @@ export function MembersCard({
             onChange={members.setData}
           />
         )}
-        {isAdmin && (
-          <section
-            aria-labelledby="open-invites-title"
-            className="-mx-6 mt-2 border-t px-6 pt-5"
-          >
-            <OpenInvites orgId={orgId} />
-          </section>
-        )}
+        {isAdmin && <OpenInvites orgId={orgId} />}
       </CardContent>
     </Card>
   );

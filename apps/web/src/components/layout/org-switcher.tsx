@@ -84,7 +84,7 @@ export const OrgSwitcher = () => {
             <Link to="/einladungen">
               <MailIcon className="size-4" />
               Einladungen
-              <span className="ml-auto rounded-full bg-primary px-1.5 py-0.5 text-xs leading-none font-semibold text-primary-foreground tabular-nums">
+              <span className="ml-auto rounded-full bg-primary inset-ring inset-ring-primary-border px-1.5 py-0.5 text-xs leading-none font-semibold text-primary-foreground tabular-nums">
                 {pendingCount}
               </span>
             </Link>

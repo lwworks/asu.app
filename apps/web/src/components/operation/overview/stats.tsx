@@ -36,7 +36,7 @@ export const OperationStats = ({ operation }: { operation: Operation }) => {
           </CardAction>
         </Link>
       </CardHeader>
-      <CardContent className="p-2 grid grid-cols-2 xl:grid-cols-4 gap-2">
+      <CardContent className="bg-card-frame p-2 grid grid-cols-2 xl:grid-cols-4 gap-2">
         <StatTile label="Einsatzdauer">
           <span className="font-mono">
             {duration(
@@ -68,9 +68,9 @@ const StatTile = ({
   label: string;
   children: ReactNode;
 }) => (
-  <div className="min-w-0 rounded-lg border px-4 py-4">
+  <div className="min-w-0 rounded-lg border bg-card shadow-sm px-4 py-4">
     <div className="flex h-9 items-center text-3xl">{children}</div>
-    <div className="mt-1.5 truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
+    <div className="mt-1.5 truncate text-xs uppercase tracking-wider text-muted-foreground/70">
       {label}
     </div>
   </div>

@@ -162,7 +162,7 @@ export const ImportForces = () => {
                 id="file"
                 name="file"
                 required
-                className="p-0 border-none bg-transparent! text-muted-foreground h-8 cursor-pointer file:bg-secondary file:hover:bg-secondary/80 file:text-secondary-foreground file:px-3 file:rounded-md file:font-medium file:inline-flex file:items-center file:mr-3 file:h-8"
+                className="p-0 border-none shadow-none bg-transparent! text-muted-foreground h-8 cursor-pointer file:bg-secondary file:hover:bg-secondary/80 file:text-secondary-foreground file:px-3 file:rounded-md file:font-medium file:inline-flex file:items-center file:mr-3 file:h-8"
               />
             </Field>
           </FieldGroup>

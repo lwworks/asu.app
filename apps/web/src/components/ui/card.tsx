@@ -14,7 +14,7 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card"
       className={cn(
-        "group/card bg-card-frame text-card-foreground flex flex-col rounded-xl border shadow-sm transition-colors has-[>a[data-slot=card-header]:hover]:bg-border has-[>a[data-slot=card-header]:focus-visible]:bg-border",
+        "group/card bg-card-frame text-card-foreground flex flex-col rounded-xl border transition-colors has-[>a[data-slot=card-header]:hover]:bg-border has-[>a[data-slot=card-header]:focus-visible]:bg-border",
         className
       )}
       {...props}

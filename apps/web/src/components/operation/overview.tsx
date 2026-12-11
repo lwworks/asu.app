@@ -33,7 +33,7 @@ export const OperationsOverview = ({ className }: { className?: string }) => {
           value={filter}
           onValueChange={(value) => setFilter(value as Filter)}
         >
-          <TabsList className="p-0 mt-3 gap-4 h-fit bg-transparent">
+          <TabsList className="p-0 mt-0.5 gap-4 h-fit bg-transparent">
             <TabsTrigger
               value="running"
               className="group relative p-0 pb-3 h-fit rounded-none border-none data-[state=active]:bg-transparent dark:data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-foreground cursor-pointer font-normal"

@@ -19,6 +19,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-highlight: var(--highlight);
+  --color-primary-border: var(--primary-border);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -57,6 +58,8 @@
   --primary-foreground: #000000;
   /* Primary as text, icon or thin line: the signal yellow is unreadable on white. */
   --highlight: var(--foreground);
+  /* Edge for yellow fills so they stand out from white. */
+  --primary-border: rgb(0 0 0 / 5%);
   --secondary: oklch(0.22 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.965 0 0);
@@ -93,6 +96,7 @@
   --primary: #F1FF00;
   --primary-foreground: #000000;
   --highlight: #F1FF00;
+  --primary-border: transparent;
   --secondary: #FFFFFF;
   --secondary-foreground: #000000;
   --muted: oklch(0.274 0.006 286.033);

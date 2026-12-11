@@ -17,13 +17,11 @@ export const BasicHeader = () => {
           <Logo className="h-4 text-foreground" />
         </Link>
         <div className="flex items-center">
-          <div className="w-44 flex items-center gap-2">
+          <div className="mr-4 flex items-center gap-2">
             <ClockIcon className="size-4 text-highlight" />
-            <div className="text-sm text-foreground">
-              {format(currentTime, "dd.MM.yyyy HH:mm:ss")}
-            </div>
+            <div className="whitespace-nowrap text-sm text-foreground tabular-nums">{format(currentTime, "dd.MM.yyyy HH:mm:ss")}</div>
           </div>
-          <Button variant="outline" size="icon" onClick={signOut} className="ml-2">
+          <Button variant="outline" size="icon" onClick={signOut}>
             <LogOutIcon className="size-4" />
           </Button>
         </div>

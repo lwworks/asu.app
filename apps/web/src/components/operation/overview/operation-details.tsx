@@ -344,33 +344,23 @@ const EndOperationForm = ({
           disabled={isBlocked}
           placeholder={DATE_TIME}
         />
-        <div className="relative">
+        {/* The confirm button replaces the button; the form grows to the left. */}
+        {showConfirm ? (
+          <Button type="submit" variant="destructive" disabled={!isValidTime}>
+            <SquareIcon className="size-3.5" />
+            <span>Beenden bestätigen</span>
+          </Button>
+        ) : (
           <Button
             type="button"
             variant="outline"
-            className="w-full"
             onClick={handleFirstClick}
             disabled={isBlocked || !isValidTime}
           >
             <SquareIcon className="size-3.5" />
             <span>Einsatz beenden</span>
           </Button>
-          {showConfirm && (
-            <div className="absolute inset-0 bg-card rounded-md overflow-hidden">
-              <div className="bg-foreground/4">
-                <Button
-                  type="submit"
-                  variant="destructive"
-                  className="w-full"
-                  disabled={!isValidTime}
-                >
-                  <SquareIcon className="size-3.5" />
-                  <span>Beenden bestätigen</span>
-                </Button>
-              </div>
-            </div>
-          )}
-        </div>
+        )}
       </form>
       {isBlocked && (
         <p className="text-sm text-muted-foreground mt-2">

@@ -155,9 +155,8 @@ export function ModeSetting() {
 export function ThemeSetting() {
   const [settings, update] = useUiSettings();
   return (
-    <Setting label="Farbmodus" hint={SOON}>
+    <Setting label="Farbmodus">
       <ToggleGroup
-        disabled
         value={settings.theme}
         onValueChange={(v: Theme) => v && update({ theme: v })}
         type="single"

@@ -44,7 +44,7 @@ export const SquadCard = ({
           aria-hidden
           className={cn(
             "pointer-events-none absolute inset-0 z-10 rounded-[inherit] ring-2 ring-inset",
-            alert.severity === "critical" ? "ring-destructive" : "ring-primary",
+            alert.severity === "critical" ? "ring-destructive" : "ring-highlight",
             !alert.muted && "animate-[pulse_1.2s_ease-in-out_infinite]"
           )}
         />

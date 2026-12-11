@@ -264,8 +264,8 @@ function InviteCard({ orgId, orgName }: { orgId: string; orgName: string }) {
               </FieldDescription>
             </Field>
 
-            <div className="flex items-start gap-3 rounded-md border bg-white/4 p-3 text-sm text-muted-foreground">
-              <MailIcon className="mt-0.5 size-4 shrink-0 text-primary" />
+            <div className="flex items-start gap-3 rounded-md border bg-foreground/4 p-3 text-sm text-muted-foreground">
+              <MailIcon className="mt-0.5 size-4 shrink-0 text-highlight" />
               <p>
                 Jede Person bekommt eine E-Mail mit einem persönlichen Link. Der
                 Link ist <span className="text-foreground">7 Tage gültig</span>{" "}
@@ -329,7 +329,7 @@ function InviteResult({
       <CardHeader>
         <div className="flex items-start gap-3">
           {sent > 0 ? (
-            <CircleCheckIcon className="mt-0.5 size-6 shrink-0 text-primary" />
+            <CircleCheckIcon className="mt-0.5 size-6 shrink-0 text-highlight" />
           ) : (
             <CircleSlashIcon className="mt-0.5 size-6 shrink-0 text-destructive" />
           )}
@@ -366,7 +366,7 @@ function InviteResult({
                   key={invite.id}
                   className="flex items-center gap-2 px-3 py-2 text-sm"
                 >
-                  <MailCheckIcon className="size-4 shrink-0 text-primary" />
+                  <MailCheckIcon className="size-4 shrink-0 text-highlight" />
                   <span className="truncate text-foreground">
                     {invite.email}
                   </span>

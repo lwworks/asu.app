@@ -222,7 +222,7 @@ export const OperationEventLog = ({
                           console.error("Failed to get download URL:", err);
                         }
                       }}
-                      className="inline-flex items-center gap-1 ml-1 text-primary hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 ml-1 text-highlight hover:underline cursor-pointer"
                     >
                       <PaperclipIcon className="size-3" />
                       <span>1 Datei</span>

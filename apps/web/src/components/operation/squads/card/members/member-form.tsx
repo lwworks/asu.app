@@ -163,7 +163,7 @@ export const MemberForm = ({
   return (
     <form
       onSubmit={handleSubmit}
-      className={cn("p-6 pt-1 pb-5 bg-white/4 border-b flex-none", className)}
+      className={cn("p-6 pt-1 pb-5 bg-foreground/4 border-b flex-none", className)}
     >
       <FieldGroup className="gap-2">
         <div className="flex items-center justify-between">

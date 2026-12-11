@@ -28,7 +28,7 @@ export const UiSettingsDrawer = ({
   return (
     <Drawer direction="right" open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="p-0">
-        <DrawerHeader className="px-6 py-4 bg-white/4 border-b flex flex-row items-center justify-between">
+        <DrawerHeader className="px-6 py-4 bg-foreground/4 border-b flex flex-row items-center justify-between">
           <DrawerTitle className="text-lg">Darstellung</DrawerTitle>
           <DrawerClose asChild>
             <Button variant="ghost" size="icon" aria-label="Schließen">
@@ -47,7 +47,7 @@ export const UiSettingsDrawer = ({
           <ThemeSetting />
           <FontSizeSetting />
         </div>
-        <DrawerFooter className="p-6 bg-white/4 border-t">
+        <DrawerFooter className="p-6 bg-foreground/4 border-t">
           <DrawerClose asChild>
             <Button variant="outline" className="w-full" asChild>
               <Link to="/einstellungen/darstellung">

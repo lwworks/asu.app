@@ -56,7 +56,7 @@ export const PauseOperationButton = ({
       </Button>
       {showForm && (
         <div className="absolute inset-0 bg-card rounded-md z-10">
-          <div className="bg-white/4 flex gap-2 rounded-md h-full">
+          <div className="bg-foreground/4 flex gap-2 rounded-md h-full">
             <Button variant="outline" size="icon" className="shrink-0" onClick={() => setShowForm(false)}>
               <XIcon className="size-3.5" />
             </Button>

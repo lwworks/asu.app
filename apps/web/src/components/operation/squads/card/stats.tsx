@@ -57,7 +57,7 @@ export const SquadStats = ({
           <div
             className={cn(
               "text-3xl font-mono",
-              squad.startedAt && "text-white"
+              squad.startedAt && "text-foreground"
             )}
           >
             {squad.startedAt
@@ -72,7 +72,7 @@ export const SquadStats = ({
           <div className="flex items-center justify-between">
             <div
               className={cn(
-                "text-3xl font-mono text-primary",
+                "text-3xl font-mono text-highlight",
                 pressure <= criticalPressure && "text-destructive"
               )}
             >
@@ -110,7 +110,7 @@ export const SquadStats = ({
           "relative w-full h-2.5 border-y",
           pressure <= criticalPressure
             ? "bg-stripes-destructive"
-            : "bg-zinc-800"
+            : "bg-foreground/10 dark:bg-zinc-800"
         )}
       >
         <div
@@ -121,19 +121,19 @@ export const SquadStats = ({
           style={{ width: `${Math.min(100, (pressure / barMax) * 100)}%` }}
         />
         {pressure >= 50 && (
-          <div className="absolute inset-y-0 left-1/6 w-px -translate-x-px bg-zinc-800" />
+          <div className="absolute inset-y-0 left-1/6 w-px -translate-x-px bg-foreground/25 dark:bg-zinc-800" />
         )}
         {pressure >= 100 && (
-          <div className="absolute inset-y-0 left-1/3 w-px -translate-x-px bg-zinc-800" />
+          <div className="absolute inset-y-0 left-1/3 w-px -translate-x-px bg-foreground/25 dark:bg-zinc-800" />
         )}
         {pressure >= 150 && (
-          <div className="absolute inset-y-0 left-1/2 w-px -translate-x-px bg-zinc-800" />
+          <div className="absolute inset-y-0 left-1/2 w-px -translate-x-px bg-foreground/25 dark:bg-zinc-800" />
         )}
         {pressure >= 200 && (
-          <div className="absolute inset-y-0 left-2/3 w-px -translate-x-px bg-zinc-800" />
+          <div className="absolute inset-y-0 left-2/3 w-px -translate-x-px bg-foreground/25 dark:bg-zinc-800" />
         )}
         {pressure >= 250 && (
-          <div className="absolute inset-y-0 left-5/6 w-px -translate-x-px bg-zinc-800" />
+          <div className="absolute inset-y-0 left-5/6 w-px -translate-x-px bg-foreground/25 dark:bg-zinc-800" />
         )}
       </div>
       <div className="flex text-xs uppercase text-muted-foreground/50 font-medium tracking-wider text-center px-8 pt-1">

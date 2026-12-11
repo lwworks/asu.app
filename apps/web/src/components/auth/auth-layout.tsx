@@ -69,7 +69,7 @@ function StepIndicator({ current, total }: { current: number; total: number }) {
             key={i}
             className={cn(
               "h-1 flex-1 rounded-full",
-              i < current ? "bg-primary" : "bg-muted"
+              i < current ? "bg-highlight" : "bg-muted"
             )}
           />
         ))}

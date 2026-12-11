@@ -21,7 +21,7 @@ export const OperationCard = ({ operation }: { operation: Operation }) => {
   const endedSquads = squads.filter((squad) => squad.status === "ended").length;
 
   return (
-    <li key={operation.id} className="relative p-6 border-b hover:bg-white/4">
+    <li key={operation.id} className="relative p-6 border-b hover:bg-foreground/4">
       <Link
         to={`/einsatz/$operationSlug${operation.completedAt ? "" : "/ueberwachung"}`}
         params={{ operationSlug: operation.slug }}
@@ -41,12 +41,12 @@ export const OperationCard = ({ operation }: { operation: Operation }) => {
           </span>
           {squads.length > 0 && <span>: </span>}
           {activeSquads > 0 && (
-            <span className="text-primary">{activeSquads} aktiv</span>
+            <span className="text-highlight">{activeSquads} aktiv</span>
           )}
           {pausedSquads > 0 && (
             <>
               {activeSquads > 0 && <span>, </span>}
-              <span className="text-primary">{pausedSquads} pausiert</span>
+              <span className="text-highlight">{pausedSquads} pausiert</span>
             </>
           )}
           {standbySquads > 0 && (

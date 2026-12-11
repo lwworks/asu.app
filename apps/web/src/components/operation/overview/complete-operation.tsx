@@ -69,7 +69,7 @@ export const CompleteOperation = ({ operation }: { operation: Operation }) => {
         </div>
         {showConfirmButton && (
           <div className="absolute inset-0 bg-card rounded-md overflow-hidden">
-            <div className="bg-white/4">
+            <div className="bg-foreground/4">
               <Button
                 variant="destructive"
                 className="w-full"

@@ -210,7 +210,7 @@ export const ForcesTable = () => {
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow
                 key={headerGroup.id}
-                className="bg-white/4 hover:bg-white/4"
+                className="bg-foreground/4 hover:bg-foreground/4"
               >
                 {headerGroup.headers.map((header) => {
                   return (

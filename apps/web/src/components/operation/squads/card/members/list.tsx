@@ -7,7 +7,7 @@ const MemberIdentity = ({ member }: { member: SquadMember }) => (
     <div className="text-sm">
       <span>{member.name}</span>
       {member.isLeader ? (
-        <span className="ml-1 h-4 inline-flex items-center bg-zinc-700 font-medium rounded-full px-2 text-xs">
+        <span className="ml-1 h-4 inline-flex items-center bg-border font-medium rounded-full px-2 text-xs">
           TF
         </span>
       ) : null}

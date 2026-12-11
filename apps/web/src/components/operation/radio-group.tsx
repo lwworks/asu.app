@@ -51,7 +51,7 @@ export const OperationRadioGroup = ({
 
   const display = (
     <>
-      <RadioTowerIcon className="size-4 text-primary" />
+      <RadioTowerIcon className="size-4 text-highlight" />
       <span
         className={cn(
           "max-w-40 truncate",

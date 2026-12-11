@@ -56,7 +56,7 @@ export const ResumeOperationButton = ({
       </Button>
       {showConfirmButton && (
         <div className="absolute inset-0 bg-card rounded-md overflow-hidden">
-          <div className="bg-white/4">
+          <div className="bg-foreground/4">
             <Button
               className="w-full"
               variant="secondary"

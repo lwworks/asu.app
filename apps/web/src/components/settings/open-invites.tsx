@@ -147,7 +147,7 @@ function InviteRow({
           </Badge>
         </div>
         <div className="text-sm text-muted-foreground">
-          <span className={cn(expiresSoon && "text-amber-400")}>
+          <span className={cn(expiresSoon && "text-amber-600 dark:text-amber-400")}>
             <time dateTime={invite.expiresAt}>
               {formatExpiry(invite.expiresAt)}
             </time>

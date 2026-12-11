@@ -176,7 +176,7 @@ export const ImportForces = () => {
               </p>
             )}
             {success && (
-              <p className="text-primary text-xs font-normal flex items-center gap-1">
+              <p className="text-highlight text-xs font-normal flex items-center gap-1">
                 <CheckCircle2Icon className="size-4 shrink-0" />
                 <span className="line-clamp-1">{success}</span>
               </p>

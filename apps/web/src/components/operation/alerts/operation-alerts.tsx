@@ -277,7 +277,7 @@ const AlertCard = ({
       className={cn(
         "relative h-full rounded-lg border bg-card shadow-xl flex items-center gap-2 pl-3 pr-1.5 cursor-default select-none",
         !interactive && "pointer-events-none",
-        active && (critical ? "border-destructive/70" : "border-primary")
+        active && (critical ? "border-destructive/70" : "border-highlight")
       )}
     >
       {active && critical && (
@@ -293,13 +293,13 @@ const AlertCard = ({
             ? "text-muted-foreground"
             : critical
               ? "text-destructive"
-              : "text-primary"
+              : "text-highlight"
         )}
       />
       <p
         className={cn(
           "flex-1 min-w-0 text-[13px] leading-tight line-clamp-2",
-          active ? "text-white" : "text-muted-foreground"
+          active ? "text-foreground" : "text-muted-foreground"
         )}
       >
         {alert.text}

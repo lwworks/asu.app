@@ -14,6 +14,7 @@ import {
   registerStoreStop,
 } from "./reset";
 import { Loading } from "./loading";
+import { ThemeSync } from "@/components/layout/theme-sync";
 
 let cleanup: Promise<void> | undefined;
 
@@ -131,6 +132,7 @@ export const Livestore = ({ children, orgId, syncToken }: Props) => {
       storeId={orgId}
       syncPayload={syncPayload}
     >
+      <ThemeSync />
       {children}
     </LiveStoreProvider>
   );

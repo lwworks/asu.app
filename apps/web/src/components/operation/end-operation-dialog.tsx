@@ -143,7 +143,7 @@ const EndOperationForm = ({ operation }: { operation: Operation }) => {
             </Button>
             {showConfirm && (
               <div className="absolute inset-0 bg-card rounded-md overflow-hidden">
-                <div className="bg-white/4">
+                <div className="bg-foreground/4">
                   <Button
                     type="submit"
                     variant="destructive"

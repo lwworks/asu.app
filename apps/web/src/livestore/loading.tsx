@@ -7,7 +7,7 @@ export const Loading = ({
 }) => {
   return (
     <div className="w-screen h-screen flex flex-col items-center justify-center pb-16 gap-8">
-      <IconLoading className="h-12 text-[#F2FF00]" />
+      <IconLoading className="h-12 text-highlight" />
       <p className="text-foreground">
         {stage === "loading" && "Laden..."}
         {stage === "migrating" && "Migrieren..."}

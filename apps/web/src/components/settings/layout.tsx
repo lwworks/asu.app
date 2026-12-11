@@ -149,8 +149,8 @@ function NavItem({
         to={to}
         data-status={forceActive ? "active" : undefined}
         className={cn(
-          "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors hover:bg-white/4 hover:text-foreground",
-          "data-[status=active]:bg-white/6 data-[status=active]:text-foreground"
+          "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors hover:bg-foreground/4 hover:text-foreground",
+          "data-[status=active]:bg-foreground/6 data-[status=active]:text-foreground"
         )}
       >
         <Icon className="size-4 opacity-60" aria-hidden="true" />

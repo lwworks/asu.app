@@ -38,7 +38,7 @@ export const Header = ({
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
                 <Link to="/einsaetze">
-                  <Logo className="h-4 text-white" />
+                  <Logo className="h-4 text-foreground" />
                 </Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
@@ -70,7 +70,7 @@ export const Header = ({
         <div className="flex items-center justify-end">
           {children}
           <div className="w-44 flex items-center gap-2">
-            <ClockIcon className="size-4 text-primary" />
+            <ClockIcon className="size-4 text-highlight" />
             <div className="text-sm text-foreground">{format(currentTime, "dd.MM.yyyy HH:mm:ss")}</div>
           </div>
           <UserMenu />
@@ -92,7 +92,7 @@ export const Header = ({
             ) : (
               <Link
                 to={tab.href}
-                className="flex items-end border-b border-transparent hover:text-foreground transition-all pb-3 h-8 data-[status=active]:border-primary data-[status=active]:text-foreground"
+                className="flex items-end border-b border-transparent hover:text-foreground transition-all pb-3 h-8 data-[status=active]:border-highlight data-[status=active]:text-foreground"
                 activeOptions={{ exact: tab.exact ?? true }}
               >
                 {tab.label}

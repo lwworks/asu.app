@@ -102,7 +102,9 @@ File-based routing in `apps/web/src/routes/`:
 
 - Shadcn/ui components in `apps/web/src/components/ui/` (New York style)
 - Radix UI primitives for accessibility
-- Tailwind CSS with custom OKLch color scheme (primary: #F1FF00)
+- Tailwind CSS with custom OKLch color scheme (primary: #F1FF00), tokens in `packages/shared/theme.css`
+- Light and dark mode (`dark` class on `<html>`, set from the ui settings by `ThemeSync`, cached in localStorage for the inline script in `index.html`). Use tokens, not fixed colors (`bg-foreground/4`, not `bg-white/4`)
+- Yellow as text, icon or thin line: `text-highlight` / `border-highlight` (yellow in dark, foreground/black in light). `primary` is only for fills with `text-primary-foreground`
 - Lucide React for icons
 
 ### UI Copy: Keep It Minimal

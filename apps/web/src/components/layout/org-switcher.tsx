@@ -57,7 +57,7 @@ export const OrgSwitcher = () => {
           {pendingCount > 0 && (
             <span
               aria-hidden="true"
-              className="absolute -top-1 -right-1 size-2 rounded-full bg-primary ring-2 ring-background"
+              className="absolute -top-1 -right-1 size-2 rounded-full bg-highlight ring-2 ring-background"
             />
           )}
         </span>

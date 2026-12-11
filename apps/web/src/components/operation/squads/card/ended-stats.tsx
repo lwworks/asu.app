@@ -44,7 +44,7 @@ export const EndedStats = ({
   return (
     <div className="grid grid-cols-2 divide-x border-y mt-5">
       <div className="p-6">
-        <div className="text-3xl font-mono text-white">
+        <div className="text-3xl font-mono text-foreground">
           {activeDuration ?? "—"}
         </div>
         <div className="text-sm uppercase tracking-wider text-muted-foreground">
@@ -52,7 +52,7 @@ export const EndedStats = ({
         </div>
       </div>
       <div className="p-6">
-        <div className="text-3xl font-mono text-white">
+        <div className="text-3xl font-mono text-foreground">
           {pressureUsed !== null ? pressureUsed : "—"}
         </div>
         <div className="text-sm uppercase tracking-wider text-muted-foreground">

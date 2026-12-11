@@ -57,7 +57,7 @@ export function InviteNotice({ code }: { code: string }) {
       className={cn(
         "flex gap-3 rounded-lg border p-3 text-sm",
         tone === "info"
-          ? "border-primary/60 bg-primary/5 text-foreground"
+          ? "border-highlight/60 bg-primary/5 text-foreground"
           : "border-destructive/40 bg-destructive/5 text-foreground"
       )}
     >

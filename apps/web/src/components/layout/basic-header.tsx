@@ -14,11 +14,11 @@ export const BasicHeader = () => {
     <header className="border-b px-8">
       <div className="flex items-center justify-between h-16">
         <Link to="/einsaetze">
-          <Logo className="h-4 text-white" />
+          <Logo className="h-4 text-foreground" />
         </Link>
         <div className="flex items-center">
           <div className="w-44 flex items-center gap-2">
-            <ClockIcon className="size-4 text-primary" />
+            <ClockIcon className="size-4 text-highlight" />
             <div className="text-sm text-foreground">
               {format(currentTime, "dd.MM.yyyy HH:mm:ss")}
             </div>

@@ -113,7 +113,7 @@ export const ForceForm = ({
         </Button>
       </DialogTrigger>
       <DialogContent className="p-0 gap-0 sm:max-w-xl">
-        <DialogHeader className="border-b bg-white/4 p-6">
+        <DialogHeader className="border-b bg-foreground/4 p-6">
           <DialogTitle>
             Personal {forceId ? "bearbeiten" : "hinzufügen"}
           </DialogTitle>
@@ -160,7 +160,7 @@ export const ForceForm = ({
               </Field>
             </FieldGroup>
           </div>
-          <DialogFooter className="border-t bg-white/4 p-6">
+          <DialogFooter className="border-t bg-foreground/4 p-6">
             <Button type="submit">
               {forceId ? "Speichern" : "Hinzufügen"}
             </Button>

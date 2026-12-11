@@ -244,7 +244,7 @@ function ProgressRing({ value }: { value: number }) {
         fill="none"
         strokeWidth="3"
         strokeLinecap="round"
-        className="stroke-primary transition-[stroke-dashoffset] duration-500"
+        className="stroke-highlight transition-[stroke-dashoffset] duration-500"
         strokeDasharray={c}
         strokeDashoffset={c * (1 - value / 100)}
       />
@@ -270,7 +270,7 @@ type Step = {
 function StepItem({ step, index }: { step: Step; index: number }) {
   const navigate = useNavigate();
   const icon = step.done ? (
-    <CircleCheckIcon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+    <CircleCheckIcon className="size-5 shrink-0 text-highlight" aria-hidden="true" />
   ) : step.pending ? (
     <LoaderCircleIcon
       className="size-5 shrink-0 animate-spin text-muted-foreground"

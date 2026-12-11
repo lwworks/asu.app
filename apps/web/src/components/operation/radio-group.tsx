@@ -12,9 +12,9 @@ export const OperationRadioGroup = ({
 }) => {
   if (!operation.radioGroup) return null;
   return (
-    <div className="mr-4 flex items-center gap-2 text-sm" title="Rufgruppe">
+    <div className="flex items-center gap-2 text-sm" title="Rufgruppe">
       <RadioTowerIcon className="size-4 text-highlight" />
-      <span className="max-w-40 truncate font-semibold text-foreground">
+      <span className="max-w-40 truncate text-foreground">
         {operation.radioGroup}
       </span>
     </div>

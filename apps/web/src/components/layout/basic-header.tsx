@@ -16,10 +16,10 @@ export const BasicHeader = () => {
         <Link to="/einsaetze">
           <Logo className="h-4 text-foreground" />
         </Link>
-        <div className="flex items-center">
-          <div className="mr-4 flex items-center gap-2">
+        <div className="flex items-center gap-5">
+          <div className="flex items-center gap-2">
             <ClockIcon className="size-4 text-highlight" />
-            <div className="whitespace-nowrap text-sm text-foreground tabular-nums">{format(currentTime, "dd.MM.yyyy HH:mm:ss")}</div>
+            <div className="whitespace-nowrap text-sm text-foreground">{format(currentTime, "dd.MM.yyyy HH:mm:ss")}</div>
           </div>
           <Button variant="outline" size="icon" onClick={signOut}>
             <LogOutIcon className="size-4" />

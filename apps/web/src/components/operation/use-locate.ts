@@ -7,14 +7,37 @@ export type LocationValue = { text: string; lat?: number; lng?: number };
 const formatCoordinates = (lat: number, lng: number) =>
   `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
 
-const getPosition = () =>
+const requestPosition = (options: PositionOptions) =>
   new Promise<GeolocationPosition>((resolve, reject) =>
-    navigator.geolocation.getCurrentPosition(resolve, reject, {
-      enableHighAccuracy: true,
-      timeout: 15000,
-      maximumAge: 60000,
-    })
+    navigator.geolocation.getCurrentPosition(resolve, reject, options)
   );
+
+/**
+ * Precise position first. Devices without GPS (e.g. a Mac locating via
+ * Wi-Fi) often fail that with "position unavailable" or a timeout, so retry
+ * once with low accuracy, also accepting a position up to 10 minutes old.
+ */
+const getPosition = async () => {
+  try {
+    return await requestPosition({
+      enableHighAccuracy: true,
+      timeout: 10000,
+      maximumAge: 60000,
+    });
+  } catch (err) {
+    if (
+      err instanceof GeolocationPositionError &&
+      err.code === err.PERMISSION_DENIED
+    ) {
+      throw err;
+    }
+    return requestPosition({
+      enableHighAccuracy: false,
+      timeout: 15000,
+      maximumAge: 10 * 60000,
+    });
+  }
+};
 
 /**
  * Device position turned into an address (coordinates as fallback).

@@ -6,6 +6,7 @@ import orgsRoutes from "./routes/orgs.ts";
 import invitesRoutes, { orgInvitesRoutes } from "./routes/invites.ts";
 import syncTokenRoutes from "./routes/sync-token.ts";
 import filesRoutes from "./routes/files.ts";
+import geocodeRoutes from "./routes/geocode.ts";
 
 const app = new Hono<AppEnv>();
 
@@ -90,6 +91,7 @@ app.route("/api/orgs", orgsRoutes);
 app.route("/api/invites", invitesRoutes);
 app.route("/api/sync-token", syncTokenRoutes);
 app.route("/api/files", filesRoutes);
+app.route("/api/geocode", geocodeRoutes);
 
 app.get("/api/health", (c) => c.json({ status: "ok" }));
 

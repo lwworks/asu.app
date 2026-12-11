@@ -1,3 +1,4 @@
+import { operationName, operationStart } from "@/lib/operation";
 import type { Operation } from "@/livestore/schema/operation";
 import {
   Document,
@@ -129,11 +130,14 @@ export const EventLogDocument = ({
         </View>
         <View style={{ alignItems: "flex-end" }}>
           <Text style={styles.title}>
-            Einsatz-Log: {operation.description}
+            Einsatz-Log: {operationName(operation)}
           </Text>
           <Text style={styles.date}>
-            {format(operation.createdAt, "dd.MM.yyyy")}
+            {format(operationStart(operation), "dd.MM.yyyy")}
           </Text>
+          {operation.location && (
+            <Text style={styles.date}>{operation.location}</Text>
+          )}
         </View>
       </View>
 

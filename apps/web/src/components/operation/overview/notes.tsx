@@ -79,7 +79,7 @@ export const OperationNotes = ({ operationId }: { operationId: string }) => {
   }, [userNotes.length]);
 
   return (
-    <Card className="flex-1 min-h-0">
+    <Card className="flex-1 min-h-80">
       <CardHeader className="flex-none">
         <CardTitle>Notizen</CardTitle>
       </CardHeader>

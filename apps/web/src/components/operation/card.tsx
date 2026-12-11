@@ -1,3 +1,5 @@
+import { cn } from "@/lib/cn";
+import { operationName, operationStart } from "@/lib/operation";
 import { operationSquads$ } from "@/livestore/queries/operation/squads";
 import type { Operation } from "@/livestore/schema/operation";
 import { useStore } from "@livestore/react";
@@ -28,9 +30,16 @@ export const OperationCard = ({ operation }: { operation: Operation }) => {
         className="flex items-baseline gap-2"
       >
         <span className="absolute inset-0" />
-        <h3 className="text-base font-medium">{operation.description}</h3>
+        <h3
+          className={cn(
+            "text-base font-medium",
+            !operation.description.trim() && "text-muted-foreground"
+          )}
+        >
+          {operationName(operation)}
+        </h3>
         <div className="text-sm text-muted-foreground">
-          {format(operation.createdAt, "dd.MM.yyyy")}
+          {format(operationStart(operation), "dd.MM.yyyy")}
         </div>
       </Link>
       <div className="flex items-center gap-1 mt-2">

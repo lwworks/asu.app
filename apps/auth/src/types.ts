@@ -14,6 +14,8 @@ export type Bindings = {
   EMAIL_FROM?: string;
   /** Public web app URL used for links in emails, e.g. https://www.xn--as-yka.app */
   APP_URL?: string;
+  /** Google Geocoding API key for reverse geocoding (Einsatzort from GPS). */
+  GOOGLE_MAPS_API_KEY?: string;
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

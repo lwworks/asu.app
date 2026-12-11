@@ -1,3 +1,4 @@
+import { operationName } from "@/lib/operation";
 import { OperationRadioGroup } from "@/components/operation/radio-group";
 import { OperationAlerts } from "@/components/operation/alerts/operation-alerts";
 import { Header } from "@/components/layout/header";
@@ -21,7 +22,7 @@ function Squads() {
       <Header
         breadcrumbs={[
           { label: "Einsätze", href: "/einsaetze" },
-          { label: operation.description, href: "/einsatz/$operationSlug" },
+          { label: operationName(operation), href: "/einsatz/$operationSlug" },
         ]}
         tabs={[
           { label: "Einsatz", href: "/einsatz/$operationSlug" },

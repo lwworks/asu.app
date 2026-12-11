@@ -171,6 +171,15 @@ async function request<T>(
 
 const enc = encodeURIComponent;
 
+// ─── Geocoding ────────────────────────────────────────────────────────────
+
+/** Address for coordinates; `null` if there is none. */
+export const reverseGeocode = (lat: number, lng: number) =>
+  request<{ address: string | null }>(
+    "GET",
+    `/api/geocode/reverse?lat=${lat}&lng=${lng}`
+  );
+
 // ─── Orgs ─────────────────────────────────────────────────────────────────
 
 export const listOrgs = () => request<OrgSummary[]>("GET", "/api/orgs");

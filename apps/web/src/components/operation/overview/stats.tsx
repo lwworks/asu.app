@@ -1,3 +1,4 @@
+import { operationStart } from "@/lib/operation";
 import {
   Card,
   CardAction,
@@ -40,7 +41,7 @@ export const OperationStats = ({ operation }: { operation: Operation }) => {
         <StatTile label="Einsatzdauer">
           <span className="font-mono">
             {duration(
-              operation.createdAt,
+              operationStart(operation),
               operation.completedAt ?? currentTime
             )}
           </span>

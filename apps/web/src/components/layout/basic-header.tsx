@@ -19,7 +19,15 @@ export const BasicHeader = () => {
         <div className="flex items-center gap-5">
           <div className="flex items-center gap-2">
             <ClockIcon className="size-4 text-highlight" />
-            <div className="whitespace-nowrap text-sm text-foreground">{format(currentTime, "dd.MM.yyyy HH:mm:ss")}</div>
+            {/* Fixed width: room for the widest time, so ticking seconds don't shift the header. */}
+            <div className="grid whitespace-nowrap text-sm text-foreground">
+              <span aria-hidden className="invisible col-start-1 row-start-1">
+                00.00.0000 00:00:00
+              </span>
+              <span className="col-start-1 row-start-1">
+                {format(currentTime, "dd.MM.yyyy HH:mm:ss")}
+              </span>
+            </div>
           </div>
           <Button variant="outline" size="icon" onClick={signOut}>
             <LogOutIcon className="size-4" />

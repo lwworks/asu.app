@@ -11,7 +11,7 @@
   At least one Admin always remains.
 - **Sicherheitstrupp:** Squad held ready to rescue deployed squads. Code: `safetyTeam`.
 - **Trupp status:** In Bereitstellung (`standby`, ready, not deployed), Im Einsatz (`active`, deployed),
-  Pausiert (`paused`, mask off, no air consumed), Beendet (`ended`). Archived only from Bereitstellung.
+  Pausiert (`paused`, mask off), Beendet (`ended`). Transitions: `spec.md`.
 - **Einsatzverlauf:** The complete, chronological record of an operation, shown in the app and exported as
   PDF (`einsatz-log-<slug>.pdf`). Also called Protokoll. Code: event log.
 - **Einsatzende / beendet:** The operation is over (`OperationCompleted`, `completedAt`). Still editable.

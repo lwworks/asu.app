@@ -45,6 +45,14 @@ await context.route("**/*", (route) => {
   else blockedExternal.push(route.request().url());
   return route.abort("blockedbyclient");
 });
+// WebSockets bypass context.route; apply the same rule to them.
+await context.routeWebSocket(/.*/, (ws) => {
+  const host = new globalThis.URL(ws.url()).hostname;
+  if (LOCAL.has(host)) return ws.connectToServer();
+  if (PRODUCTION.some((re) => re.test(host))) violations.push(ws.url());
+  else blockedExternal.push(ws.url());
+  ws.close();
+});
 const page = await context.newPage();
 page.on("console", (m) => m.type() === "error" && consoleErrors.push(m.text()));
 

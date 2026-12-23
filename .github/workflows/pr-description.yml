@@ -14,5 +14,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: git diff --name-only "origin/${{ github.base_ref }}...HEAD" > "$RUNNER_TEMP/changed.txt"
+      - run: git diff --name-only --no-renames "origin/${{ github.base_ref }}...HEAD" > "$RUNNER_TEMP/changed.txt"
       - run: node tools/pr-check/check-pr-description.mjs "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/changed.txt"

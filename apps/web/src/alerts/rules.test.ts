@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_MONITORING_RULES,
+  type MonitoringRules,
+} from "@/lib/monitoring-rules";
+import {
   applyAcknowledgements,
   evaluateAlerts,
   type SquadSnapshot,
@@ -28,8 +32,23 @@ const squad = (
   ...extra,
 });
 
-const types = (squads: SquadSnapshot[], now = at(1)) =>
-  evaluateAlerts({ operationId: "op", squads, now }).map((a) => a.type);
+const evaluate = (
+  squads: SquadSnapshot[],
+  now: Date,
+  rules: Partial<MonitoringRules> = {}
+) =>
+  evaluateAlerts({
+    operationId: "op",
+    squads,
+    now,
+    rules: { ...DEFAULT_MONITORING_RULES, ...rules },
+  });
+
+const types = (
+  squads: SquadSnapshot[],
+  now = at(1),
+  rules: Partial<MonitoringRules> = {}
+) => evaluate(squads, now, rules).map((a) => a.type);
 
 describe("safety team rule", () => {
   it("is quiet without active squads", () => {
@@ -80,15 +99,9 @@ describe("safety team rule", () => {
       squad("1", { status: "ended", startedAt: t0 }),
       squad("2", { status: "active", startedAt: at(3) }),
     ];
-    const typesWithDelay = (now: Date) =>
-      evaluateAlerts({
-        operationId: "op",
-        squads,
-        now,
-        safetyTeamAlertDelayMinutes: 5,
-      }).map((a) => a.type);
-    expect(typesWithDelay(at(4))).toEqual([]);
-    expect(typesWithDelay(at(5))).toEqual(["safety-team-missing"]);
+    const rules = { safetyTeamDelayMinutes: 5 };
+    expect(types(squads, at(4), rules)).toEqual([]);
+    expect(types(squads, at(5), rules)).toEqual(["safety-team-missing"]);
   });
 
   it("ignores paused squads (mask off)", () => {
@@ -110,14 +123,24 @@ describe("pressure rules", () => {
     expect(types([active, safety], at(12))).toEqual(["pressure-check-overdue"]);
   });
 
+  it("uses the organization's Druckabfrage interval", () => {
+    const active = squad("1", { status: "active", startedAt: t0 }, {
+      readings: [{ pressure: 280, timestamp: at(2) }],
+    });
+    const rules = { checkIntervalMinutes: 5 };
+    expect(types([active, safety], at(6), rules)).toEqual([]);
+    expect(types([active, safety], at(7), rules)).toEqual([
+      "pressure-check-overdue",
+    ]);
+  });
+
   it("uses a new key per reading", () => {
     const base = squad("1", { status: "active", startedAt: t0 });
-    const first = evaluateAlerts({ operationId: "op", squads: [base], now: at(10) });
-    const later = evaluateAlerts({
-      operationId: "op",
-      squads: [{ ...base, readings: [{ pressure: 250, timestamp: at(10) }] }],
-      now: at(20),
-    });
+    const first = evaluate([base], at(10));
+    const later = evaluate(
+      [{ ...base, readings: [{ pressure: 250, timestamp: at(10) }] }],
+      at(20)
+    );
     const key = (alerts: typeof first) =>
       alerts.find((a) => a.type === "pressure-check-overdue")?.key;
     expect(key(first)).toBeDefined();
@@ -131,22 +154,36 @@ describe("pressure rules", () => {
     });
     expect(types([active, safety], at(8))).toContain("pressure-critical");
   });
+
+  it("uses the organization's Rückzugsdruck", () => {
+    // Started with 120 bar, 10 bar/min: 100 bar after 2 minutes
+    const active = squad("1", { status: "active", startedAt: t0 }, {
+      members: [{ startPressure: 120, removedAt: null }],
+    });
+    expect(types([active, safety], at(2))).not.toContain("pressure-critical");
+    expect(types([active, safety], at(2), { retreatPressure: 100 })).toContain(
+      "pressure-critical"
+    );
+  });
 });
 
 describe("applyAcknowledgements", () => {
-  const [alert] = evaluateAlerts({
-    operationId: "op",
-    squads: [squad("1", { status: "active", startedAt: t0 })],
-    now: at(1),
-  });
+  const [alert] = evaluate(
+    [squad("1", { status: "active", startedAt: t0 })],
+    at(1)
+  );
+  const acks = [{ alertKey: alert.key, acknowledgedAt: at(1) }];
+  const muted = (now: Date, muteMinutes: number) =>
+    applyAcknowledgements([alert], acks, now, muteMinutes)[0].muted;
 
-  it("mutes for two minutes, then sounds again", () => {
-    const acks = [{ alertKey: alert.key, acknowledgedAt: at(1) }];
-    expect(applyAcknowledgements([alert], acks, at(2))[0].muted).toBe(true);
-    expect(applyAcknowledgements([alert], acks, at(3.5))[0].muted).toBe(false);
+  it("mutes for the mute duration, then sounds again", () => {
+    expect(muted(at(2), 2)).toBe(true);
+    expect(muted(at(3.5), 2)).toBe(false);
+    expect(muted(at(3.5), 5)).toBe(true);
+    expect(muted(at(6.5), 5)).toBe(false);
   });
 
   it("is unmuted without acknowledgement", () => {
-    expect(applyAcknowledgements([alert], [], at(2))[0].muted).toBe(false);
+    expect(applyAcknowledgements([alert], [], at(2), 2)[0].muted).toBe(false);
   });
 });

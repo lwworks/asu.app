@@ -19,6 +19,7 @@ import { useCurrentTime } from "@/context/current-time";
 import { cn } from "@/lib/utils";
 import { forces$ } from "@/livestore/queries/force/forces";
 import { organizations$ } from "@/livestore/queries/organization/organizations";
+import { monitoringRules$ } from "@/livestore/queries/org-settings";
 import { events } from "@/livestore/schema";
 import type { SquadMember } from "@/livestore/schema/operation/squad-member";
 import { useStore } from "@livestore/react";
@@ -48,11 +49,13 @@ export const MemberForm = ({
 }) => {
   const { store } = useStore();
   const { currentTime } = useCurrentTime();
+  const { defaultStartPressure, minStartPressure } =
+    store.useQuery(monitoringRules$);
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState<string>("");
   const [organization, setOrganization] = useState("");
   const [organizationError, setOrganizationError] = useState<string>("");
-  const [startPressure, setStartPressure] = useState(300);
+  const [startPressure, setStartPressure] = useState(defaultStartPressure);
   const [equipmentId, setEquipmentId] = useState("");
   const [isLeader, setIsLeader] = useState(false);
   const showCloseButton = members.length > 1;
@@ -155,7 +158,7 @@ export const MemberForm = ({
     (event.target as HTMLFormElement).reset();
     setName("");
     setOrganization("");
-    setStartPressure(300);
+    setStartPressure(defaultStartPressure);
     setEquipmentId("");
     setIsLeader(false);
   };
@@ -254,13 +257,13 @@ export const MemberForm = ({
                 placeholder="Startdruck"
                 className={cn(
                   "text-center font-mono text-base",
-                  startPressure < 270 && "text-destructive text-left"
+                  startPressure < minStartPressure && "text-destructive text-left"
                 )}
                 required
                 value={startPressure}
                 onChange={(e) => setStartPressure(Number(e.target.value))}
               />
-              {startPressure < 270 && (
+              {startPressure < minStartPressure && (
                 <Tooltip>
                   <TooltipTrigger className="absolute inset-y-0 w-9 right-9 flex items-center justify-center">
                     <AlertTriangleIcon className="size-4 text-destructive" />

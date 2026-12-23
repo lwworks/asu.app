@@ -6,7 +6,7 @@
   It is the trigger for the Rückzug.
 - **Rückzug:** The squad leaves the hazard area. Indicated by the Restdruckwarneinrichtung.
 - **Rückzugsdruck:** The pressure at which the app predicts the Rückzug. The default (ASU-R02) is the middle
-  of the Restdruckwarneinrichtung's range. Code: `criticalPressure`, alert `pressure-critical`.
+  of the Restdruckwarneinrichtung's range. Code: `retreatPressure`, alert `pressure-critical`.
 - **Admin / Nutzer:** The two roles of a user in an organization. UI shows "Nutzer" for the role `member`.
   At least one Admin always remains.
 - **Sicherheitstrupp:** Squad held ready to rescue deployed squads. Code: `safetyTeam`.

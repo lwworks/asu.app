@@ -58,6 +58,7 @@ $V drive <journey> [device=mobile] [path=/route]
 | `otp` | sign-in with an e-mailed code; the code appears only in the local auth log | [anmeldung](features/anmeldung.md) |
 | `monitoring` | operation, squad with free-text member, start, Sicherheitstrupp alert, pressure reading, Einsatzverlauf, PDF | [einsatz-ueberwachung](features/einsatz-ueberwachung.md), [einsatzverlauf](features/einsatzverlauf.md) |
 | `alerts` | squad started 12 min ago: Druckabfrage alert and plausible Restdruck | [alarme](features/alarme.md) |
+| `rules` | Rückzugsdruck 310 bar in Einstellungen → Einsätze → Überwachung: Rückzug alert at start; field cleared: back to 60 bar, alert gone | [alarme](features/alarme.md) |
 | `blocked` | the production guard aborts a request to the production app | — |
 
 Desktop is 1440×900; `device=mobile` emulates a Pixel 7 (Chromium). Each journey uses a fresh browser context and signs in through the UI. Exit code 0 means PASS.

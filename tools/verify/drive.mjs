@@ -22,7 +22,7 @@ const path = rest.find((a) => a.startsWith("path="))?.slice(5) ?? "/einsaetze";
 const PRODUCTION = [/(^|\.)xn--as-yka\.app$/, /(^|\.)asü\.app$/, /(^|\.)resend\.com$/];
 const LOCAL = new Set(["localhost", "127.0.0.1"]);
 
-const journeys = { warmup, page: pageJourney, login, otp, monitoring, alerts, blocked };
+const journeys = { warmup, page: pageJourney, login, otp, monitoring, alerts, rules, blocked };
 if (!journeys[journey]) {
   console.error(`usage: verify drive <${Object.keys(journeys).join("|")}> [device=mobile] [path=/route]`);
   process.exit(2);
@@ -200,8 +200,46 @@ async function alerts() {
   await shot("alerts");
 }
 
-async function operationWithSquad(name) {
+// Organization rules (ASU-R01) reach the alerts: with a Rückzugsdruck above the Startdruck, a freshly
+// started squad must retreat at once (ASU-R04). Clearing the field restores the ASU-R02 default
+// (60 bar) and the alert disappears.
+async function rules() {
   await signIn();
+  await page.goto(`${URL}/einstellungen/einsaetze`);
+  const retreat = page.getByLabel("Rückzugsdruck (bar)");
+  // A value JavaScript cannot hold exactly is refused at input.
+  await retreat.fill("9007199254740993");
+  await retreat.press("Enter");
+  await page.getByRole("alert").filter({ hasText: "Zahl zu groß." }).waitFor({ timeout: 5_000 });
+  await retreat.fill("310");
+  await retreat.press("Enter");
+  await page.waitForTimeout(500);
+  await shot("retreat-310");
+
+  await page.goto(`${URL}/einsaetze`);
+  await operationWithSquad("Übung Regeln", { signedIn: true });
+  await page.getByRole("button", { name: "Einsatz starten" }).click();
+  await page.getByText("Im Einsatz").first().waitFor({ timeout: 10_000 });
+  await expectAlert(/muss den Rückzug antreten/);
+  await shot("retreat-alert");
+  const opUrl = page.url();
+
+  await page.goto(`${URL}/einstellungen/einsaetze`);
+  await page.getByLabel("Rückzugsdruck (bar)").fill("");
+  await page.getByLabel("Rückzugsdruck (bar)").press("Enter");
+  await page.waitForFunction(() => document.getElementById("monitoring-rule-retreatPressure")?.value === "60", null, { timeout: 10_000 });
+  await shot("retreat-default");
+
+  await page.goto(opUrl);
+  await page.getByText("Im Einsatz").first().waitFor({ timeout: 10_000 });
+  await expectAlert(/Kein Sicherheitstrupp/);
+  if (await page.getByRole("alert").filter({ hasText: /Rückzug/ }).count()) throw new Error("Rückzug alert still shown at the default Rückzugsdruck");
+  await shot("retreat-alert-gone");
+}
+
+async function operationWithSquad(name, { signedIn = false } = {}) {
+  if (!signedIn) await signIn();
+  else await page.getByRole("textbox", { name: "Bezeichnung" }).waitFor({ timeout: 15_000 });
   await page.getByRole("textbox", { name: "Bezeichnung" }).fill(name);
   await page.getByRole("textbox", { name: "Einsatzort" }).fill("Feuerwehrhaus");
   await page.getByRole("button", { name: "Einsatz starten" }).click();

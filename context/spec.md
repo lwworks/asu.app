@@ -20,7 +20,16 @@ Rules that must hold are in `requirements.md`; this file says how the app satisf
 - Start needs at least one member. An optional start time `HH:mm[:ss]` in the future is read as yesterday.
 - Pausing needs a pressure reading above 0. No air is consumed while paused.
 - Ending needs a confirmation within 2 seconds; afterwards each member's Enddruck (0 to Startdruck) is entered.
-- The squad's Startdruck is the lowest member Startdruck (default 300 bar, ±10 steps in the form).
+- The squad's Startdruck is the lowest member Startdruck (default from the monitoring rules, ±10 steps in the
+  form). A member Startdruck below the Mindestdruck is flagged.
+
+## Monitoring rules
+
+Code: `apps/web/src/lib/monitoring-rules.ts`. Admins set the ASU-R01 rules under Einstellungen → Einsätze →
+Überwachung; non-admins see them read-only. They are stored per organization by the synced event
+`v1.MonitoringRulesSet` (absent field unchanged, `null` back to the ASU-R02 default). Saving an empty field
+resets the rule to its default. Input takes whole numbers only (> 0 for consumption, interval, tone
+repetition and Standard-Startdruck); a stored value too large to hold exactly counts as no setting. The older `v1.SafetyTeamAlertDelaySet` still sets the Sicherheitstrupp delay.
 
 ## Pressure prediction
 
@@ -31,7 +40,7 @@ Code: `apps/web/src/lib/pressure.ts`, invariants tested in `pressure.test.ts`.
 - The latest reading is the anchor; a higher reading than before starts a new segment.
 - Consumption: measured from two readings at least 2 active minutes apart, clamped to 3–40 bar/min; otherwise
   the assumed consumption.
-- The displayed pressure is rounded down; readings in the future count as now.
+- The displayed pressure is rounded down to the rounding step; readings in the future count as now.
 
 ## Alerts
 

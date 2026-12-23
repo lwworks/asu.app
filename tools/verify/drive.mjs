@@ -22,7 +22,7 @@ const path = rest.find((a) => a.startsWith("path="))?.slice(5) ?? "/einsaetze";
 const PRODUCTION = [/(^|\.)xn--as-yka\.app$/, /(^|\.)asü\.app$/, /(^|\.)resend\.com$/];
 const LOCAL = new Set(["localhost", "127.0.0.1"]);
 
-const journeys = { page: pageJourney, login, otp, monitoring, alerts, blocked };
+const journeys = { warmup, page: pageJourney, login, otp, monitoring, alerts, blocked };
 if (!journeys[journey]) {
   console.error(`usage: verify drive <${Object.keys(journeys).join("|")}> [device=mobile] [path=/route]`);
   process.exit(2);
@@ -88,6 +88,20 @@ async function signIn() {
   // Close it like a user would; it stays closed for this browser context.
   const hide = page.getByRole("button", { name: "Erste Schritte ausblenden" });
   if (await hide.isVisible().catch(() => false)) await hide.click();
+}
+
+// Used by `verify launch` before it reports ready: the first page load makes Vite optimize the
+// LiveStore dependencies and reload, so sign in until the app is usable.
+async function warmup() {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await signIn();
+      return;
+    } catch (e) {
+      if (attempt === 4) throw e;
+      console.log(`warmup: attempt ${attempt} not usable yet, retrying`);
+    }
+  }
 }
 
 // Signed in as the demo admin, open one route and screenshot it (before/after evidence for small

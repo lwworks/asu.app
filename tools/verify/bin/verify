@@ -127,6 +127,13 @@ STATE
     -d "{\"name\":\"$DEMO_ORG\"}" "$origin/api/orgs" >/dev/null || die "seed: org creation failed"
   rm -f "$jar"
 
+  # Ready means usable: drive one sign-in so Vite's first-load dependency optimization (and the
+  # reload it triggers) happens now, not in the middle of a journey.
+  if ! cmd_drive warmup >"$dir/warmup.log" 2>&1; then
+    echo "launch: app not usable, see $dir/warmup.log. Running cleanup." >&2; cmd_cleanup; exit 1
+  fi
+  rm -f "$dir"/warmup-*
+
   echo "launch: ready"
   echo "  URL:   $origin"
   echo "  Login: $DEMO_EMAIL / $DEMO_PASSWORD (admin of \"$DEMO_ORG\")"

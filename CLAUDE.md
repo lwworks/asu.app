@@ -1,6 +1,8 @@
+@AGENTS.md
+
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Codebase conventions. Workflow, rules and Linear: `AGENTS.md`. What the product must do: `context/` (start at `context/intuition.md`).
 
 ## Monorepo Structure
 
@@ -88,7 +90,7 @@ The app uses Livestore for event-driven state management with client-side SQLite
 
 - `apps/sync/` — Cloudflare Worker with Durable Objects
 - `storeId = orgId` → one Durable Object per org
-- JWT validation on WebSocket connect (verifies org membership)
+- JWT validation on WebSocket connect: signature, expiry and `storeId = orgId`. Membership is checked only when the auth worker issues the token (1 h lifetime)
 
 ### Routing: TanStack Router
 
@@ -121,11 +123,7 @@ The app is used under pressure during live operations. Every line of text compet
 
 ## Domain Model
 
-- **Operations** (Einsätze): Main event containers with description, timestamps
-- **Squads** (Trupps): Teams with status flow: created → active/standby → ended → archived
-- **Squad Members**: Personnel assigned to squads
-- **Squad Logs**: Activity logs with timestamps
-- **Forces**: Personnel database with training/medical check dates
+Domain terms, squad statuses and business rules live in `context/` (`ontology.md`, `requirements.md`, `spec.md`). Don't restate them here.
 
 ## Localization
 

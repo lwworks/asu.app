@@ -93,7 +93,7 @@ export const MemberForm = ({
       return;
     }
     if (memberToEdit) {
-      let editedFields = [];
+      const editedFields: string[] = [];
       if (name !== memberToEdit.name) editedFields.push(`Name: ${name}`);
       if (organization !== memberToEdit.organization)
         editedFields.push(`Organisation: ${organization}`);

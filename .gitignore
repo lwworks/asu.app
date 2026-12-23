@@ -31,3 +31,8 @@ dist-ssr
 .env.production.local
 # Wrangler local state
 .wrangler/
+
+# Verification evidence and run state
+artifacts/
+# Agent worktrees
+.claude/worktrees/

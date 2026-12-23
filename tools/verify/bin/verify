@@ -1,0 +1,193 @@
+#!/usr/bin/env bash
+# Verification harness for ASÜ.APP. Manual: .claude/skills/verify-asu/SKILL.md
+#   verify setup                      install Playwright (outside the repo), idempotent
+#   verify launch [port]              auth + sync + web, fully local, fresh data, demo account
+#   verify doctor                     read-only health check of the current run
+#   verify drive <journey> [device=mobile] [path=/route]
+#   verify cleanup                    stop what launch started, keep evidence
+set -euo pipefail
+
+REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
+ART="$REPO/artifacts/verify"
+CURRENT="$ART/.current"
+CACHE="${VERIFY_CACHE:-$HOME/.cache/verify-asu}"
+PLAYWRIGHT_VERSION="1.65.1"
+DEMO_EMAIL="demo@asu.local"
+DEMO_PASSWORD="demo-passwort-123"
+DEMO_ORG="FF Musterstadt"
+
+die() { echo "verify: $*" >&2; exit 1; }
+port_free() { ! (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+
+cmd_setup() {
+  mkdir -p "$CACHE"
+  if [ ! -d "$CACHE/node_modules/playwright" ]; then
+    (cd "$CACHE" && [ -f package.json ] || echo '{"private":true}' > package.json
+     cd "$CACHE" && npm install --silent --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION")
+  fi
+  (cd "$CACHE" && npx --no-install playwright install chromium >/dev/null)
+  echo "setup: playwright $PLAYWRIGHT_VERSION in $CACHE"
+}
+
+pick_port() {
+  local p="${1:-3200}"
+  while :; do
+    if port_free "$p" && port_free $((p + 1)) && port_free $((p + 2)) && port_free $((p + 3)) && port_free $((p + 4)); then
+      echo "$p"; return
+    fi
+    [ -n "${1:-}" ] && die "port block $p..$((p + 4)) is in use. Pick another; never kill what you did not start."
+    p=$((p + 10))
+  done
+}
+
+cmd_launch() {
+  [ -f "$CURRENT" ] && die "a run is active in this checkout ($CURRENT). Run 'verify cleanup' first."
+  [ -d "$REPO/node_modules" ] || die "dependencies missing. Run scripts/worktree-setup.sh."
+  local web; web="$(pick_port "${1:-}")"
+  local auth=$((web + 1)) sync=$((web + 2)) insp_auth=$((web + 3)) insp_sync=$((web + 4))
+  local run; run="$(date +%Y%m%d-%H%M%S)-$web"
+  local dir="$ART/$run" state="$ART/$run/state"
+  local origin="http://localhost:$web"
+  mkdir -p "$dir" "$state"
+
+  # Never let wrangler pick up apps/*/.env(.local) or .dev.vars: they may hold production
+  # URLs and a real Resend key. All configuration comes from --var below.
+  export CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false
+  for f in "$REPO/apps/auth/.dev.vars" "$REPO/apps/sync/.dev.vars"; do
+    [ -f "$f" ] && die "$f exists; wrangler would load it. Move it away before verifying."
+  done
+
+  local ba jwt
+  ba="$(openssl rand -hex 32)"; jwt="$(openssl rand -hex 32)"
+
+  (cd "$REPO/apps/auth" && pnpm exec wrangler d1 migrations apply asu-auth --local --persist-to "$state" >"$dir/migrate.log" 2>&1) \
+    || die "D1 migration failed, see $dir/migrate.log"
+
+  mkdir -p "$REPO/apps/web/node_modules/.verify"
+  local vite_cfg="$REPO/apps/web/node_modules/.verify/$run.config.mts"
+  cat > "$vite_cfg" <<VITE
+import { mergeConfig } from "vite";
+import base from "../../vite.config.ts";
+
+export default mergeConfig(base, {
+  server: {
+    port: $web,
+    strictPort: true,
+    proxy: {
+      "/api": { target: "http://127.0.0.1:$auth" },
+      "/_sync": { target: "http://127.0.0.1:$sync", ws: true, rewrite: (p: string) => p.replace(/^\/_sync/, "") },
+    },
+  },
+});
+VITE
+
+  # wrangler dev rewrites the Origin header to the route host in wrangler.toml, so that origin
+  # must be trusted locally (see .claude/skills/lan-preview/SKILL.md).
+  (cd "$REPO/apps/auth" && exec setsid pnpm exec wrangler dev --ip 127.0.0.1 --port "$auth" --inspector-port "$insp_auth" \
+    --persist-to "$state" \
+    --var "BETTER_AUTH_SECRET:$ba" --var "BETTER_AUTH_URL:$origin" --var "JWT_SECRET:$jwt" \
+    --var "CORS_ORIGINS:$origin,http://auth.xn--as-yka.app,https://auth.xn--as-yka.app" --var "APP_URL:$origin" \
+    --var "RESEND_API_KEY:" --var "GOOGLE_MAPS_API_KEY:" >"$dir/auth.log" 2>&1) &
+  local pid_auth=$!
+  (cd "$REPO/apps/sync" && exec setsid pnpm exec wrangler dev --ip 127.0.0.1 --port "$sync" --inspector-port "$insp_sync" \
+    --persist-to "$state" --var "AUTH_JWT_SECRET:$jwt" >"$dir/sync.log" 2>&1) &
+  local pid_sync=$!
+  (cd "$REPO/apps/web" && VITE_AUTH_URL="$origin" VITE_SYNC_URL="ws://localhost:$web/_sync" \
+    exec setsid pnpm exec vite --config "$vite_cfg" >"$dir/web.log" 2>&1) &
+  local pid_web=$!
+
+  cat > "$CURRENT" <<STATE
+RUN=$run
+DIR=$dir
+URL=$origin
+WEB_PORT=$web
+AUTH_PORT=$auth
+SYNC_PORT=$sync
+PIDS="$pid_auth $pid_sync $pid_web"
+VITE_CFG=$vite_cfg
+DEMO_EMAIL=$DEMO_EMAIL
+DEMO_PASSWORD=$DEMO_PASSWORD
+STATE
+
+  echo "launch: waiting for $origin (logs in $dir)"
+  local ok=""
+  for _ in $(seq 1 90); do
+    if curl -sf "$origin/api/health" | grep -q ok && curl -sf "$origin/_sync/time" | grep -q now && curl -sf "$origin/" | grep -q '<div id="root"'; then
+      ok=1; break
+    fi
+    sleep 1
+  done
+  [ -n "$ok" ] || { echo "launch: not ready after 90 s; see logs. Running cleanup." >&2; cmd_cleanup; exit 1; }
+
+  local jar="$dir/cookies.txt"
+  curl -sf -c "$jar" -H "Origin: $origin" -H "Content-Type: application/json" \
+    -d "{\"email\":\"$DEMO_EMAIL\",\"password\":\"$DEMO_PASSWORD\",\"name\":\"Demo Admin\"}" \
+    "$origin/api/auth/sign-up/email" >/dev/null || die "seed: sign-up failed"
+  curl -sf -b "$jar" -H "Origin: $origin" -H "Content-Type: application/json" \
+    -d "{\"name\":\"$DEMO_ORG\"}" "$origin/api/orgs" >/dev/null || die "seed: org creation failed"
+  rm -f "$jar"
+
+  echo "launch: ready"
+  echo "  URL:   $origin"
+  echo "  Login: $DEMO_EMAIL / $DEMO_PASSWORD (admin of \"$DEMO_ORG\")"
+  echo "  Run:   $dir"
+}
+
+load_current() { [ -f "$CURRENT" ] || die "no active run. Use 'verify launch'."; # shellcheck disable=SC1090
+  . "$CURRENT"; }
+
+cmd_doctor() {
+  local base="${VERIFY_BASE_URL:-}"
+  if [ -z "$base" ]; then load_current; base="$URL"; fi
+  local fail=0
+  if [ -z "${VERIFY_BASE_URL:-}" ]; then
+    for p in $PIDS; do pgrep -s "$p" >/dev/null || { echo "FAIL session $p has no running process"; fail=1; }; done
+    for port in $WEB_PORT $AUTH_PORT $SYNC_PORT; do
+      local owner; owner="$(ss -ltnpH "sport = :$port" 2>/dev/null | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)"
+      if [ -z "$owner" ]; then echo "FAIL nothing listens on $port"; fail=1; continue; fi
+      local sid; sid="$(ps -o sid= -p "$owner" | tr -d ' ')"
+      case " $PIDS " in *" $sid "*) echo "ok   port $port owned by this run (pid $owner)";; *) echo "FAIL port $port owned by pid $owner, not this run"; fail=1;; esac
+    done
+  fi
+  case "$base" in http://localhost:*|http://127.0.0.1:*) ;; *) echo "FAIL $base is not local; ASÜ.APP is verified locally only"; exit 1;; esac
+  curl -sf "$base/api/health" | grep -q ok && echo "ok   auth via $base/api" || { echo "FAIL auth health"; fail=1; }
+  curl -sf "$base/_sync/time" | grep -q now && echo "ok   sync via $base/_sync" || { echo "FAIL sync time"; fail=1; }
+  curl -sf -o /dev/null -H "Origin: $base" -H "Content-Type: application/json" \
+    -d "{\"email\":\"$DEMO_EMAIL\",\"password\":\"$DEMO_PASSWORD\"}" "$base/api/auth/sign-in/email" \
+    && echo "ok   demo login" || { echo "FAIL demo login"; fail=1; }
+  [ "$fail" = 0 ] && echo "doctor: OK" || { echo "doctor: FAIL"; exit 1; }
+}
+
+cmd_drive() {
+  load_current
+  [ -d "$CACHE/node_modules/playwright" ] || die "playwright missing. Run 'verify setup'."
+  NODE_PATH="$CACHE/node_modules" VERIFY_URL="$URL" VERIFY_DIR="$DIR" VERIFY_AUTH_LOG="$DIR/auth.log" \
+    DEMO_EMAIL="$DEMO_EMAIL" DEMO_PASSWORD="$DEMO_PASSWORD" \
+    node "$REPO/tools/verify/drive.mjs" "$@"
+}
+
+cmd_cleanup() {
+  [ -f "$CURRENT" ] || { echo "cleanup: nothing to do"; return 0; }
+  # shellcheck disable=SC1090
+  . "$CURRENT"
+  # Each server runs in its own session (setsid), and its children start their own process
+  # groups, so stop by session id: exactly what launch started, nothing else.
+  for p in $PIDS; do pkill -TERM -s "$p" 2>/dev/null || true; done
+  for _ in $(seq 1 20); do
+    local alive=""; for p in $PIDS; do pgrep -s "$p" >/dev/null && alive=1; done
+    [ -z "$alive" ] && break; sleep 0.5
+  done
+  for p in $PIDS; do pkill -KILL -s "$p" 2>/dev/null || true; done
+  rm -rf "$DIR/state" "$VITE_CFG"
+  rm -f "$CURRENT"
+  echo "cleanup: stopped run $RUN; evidence kept in $DIR"
+}
+
+case "${1:-}" in
+  setup) shift; cmd_setup "$@";;
+  launch) shift; cmd_launch "$@";;
+  doctor) shift; cmd_doctor "$@";;
+  drive) shift; cmd_drive "$@";;
+  cleanup) shift; cmd_cleanup "$@";;
+  *) sed -n '2,7p' "$0"; exit 1;;
+esac

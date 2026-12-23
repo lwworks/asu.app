@@ -21,7 +21,6 @@ Where to read next:
 - `vision.md`: why the app exists and what success means.
 - `requirements.md`: protected rules (ASU-*). Change only with explicit approval.
 - `ontology.md`: German domain terms and their names in code.
-- `spec.md`: fixed product behavior agents may adjust.
+- `spec.md`: how the app behaves today; agents keep it in sync with the code.
 - `.delta/`: known gaps between these documents and the code.
 - `.decisions/`: why non-obvious choices were made.
-- `open-questions.md`: what is still undecided.

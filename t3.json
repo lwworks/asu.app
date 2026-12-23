@@ -1,0 +1,30 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "iconPath": "apps/web/public/favicon.svg",
+  "defaultThreadEnvMode": "worktree",
+  "scripts": [
+    {
+      "name": "Setup",
+      "command": "scripts/worktree-setup.sh",
+      "icon": "configure",
+      "runOnWorktreeCreate": true,
+      "async": false
+    },
+    {
+      "name": "Check",
+      "command": "pnpm check",
+      "icon": "test"
+    },
+    {
+      "name": "Verify",
+      "command": "tools/verify/bin/verify launch && tools/verify/bin/verify doctor",
+      "icon": "play"
+    },
+    {
+      "name": "Cleanup",
+      "command": "tools/verify/bin/verify cleanup",
+      "icon": "configure",
+      "runOnSettle": true
+    }
+  ]
+}

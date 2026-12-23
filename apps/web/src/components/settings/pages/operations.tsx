@@ -39,6 +39,7 @@ const POSITIVE_RULES = new Set<MonitoringRuleKey>([
   "consumptionRate",
   "checkIntervalMinutes",
   "toneRepeatSeconds",
+  "defaultStartPressure",
 ]);
 
 /** Empty input means back to the default (`null`). */
@@ -46,6 +47,7 @@ const parseRuleInput = (value: string, positive: boolean): number | null => {
   if (value === "") return null;
   if (!/^\d+$/.test(value)) throw new Error("Bitte eine ganze Zahl eingeben.");
   const number = Number(value);
+  if (!Number.isSafeInteger(number)) throw new Error("Zahl zu groß.");
   if (positive && number === 0) {
     throw new Error("Bitte eine Zahl größer als 0 eingeben.");
   }

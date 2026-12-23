@@ -45,6 +45,17 @@ export const MONITORING_RULE_KEYS = Object.keys(
 /** Stored organization setting per rule; `null` means no setting. */
 export type StoredMonitoringRules = Record<MonitoringRuleKey, number | null>;
 
+/**
+ * What a materializer stores for a rule value. A value SQLite or JavaScript
+ * cannot hold exactly falls back to the default (`null`), so no synced event
+ * can make the rules unreadable on replay.
+ */
+export const sanitizeRule = (value: number | null): number | null => {
+  if (value === null) return null;
+  const rounded = Math.max(0, Math.round(value));
+  return Number.isSafeInteger(rounded) ? rounded : null;
+};
+
 const isRoundingStep = (value: number | null): value is RoundingStep =>
   ROUNDING_STEPS.some((step) => step === value);
 

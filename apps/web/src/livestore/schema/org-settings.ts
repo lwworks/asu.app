@@ -1,5 +1,6 @@
 import {
   MONITORING_RULE_KEYS,
+  sanitizeRule,
   type StoredMonitoringRules,
 } from "@/lib/monitoring-rules";
 import { Events, Schema, State } from "@livestore/livestore";
@@ -58,11 +59,6 @@ export const orgSettingsEvents = {
     }),
   }),
 };
-
-const sanitizeRule = (value: number | null) =>
-  value !== null && Number.isFinite(value)
-    ? Math.max(0, Math.round(value))
-    : null;
 
 export const orgSettingsMaterializers = State.SQLite.materializers(
   orgSettingsEvents,

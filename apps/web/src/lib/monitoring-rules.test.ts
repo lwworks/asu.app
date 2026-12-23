@@ -3,6 +3,7 @@ import {
   DEFAULT_MONITORING_RULES,
   MONITORING_RULE_KEYS,
   resolveMonitoringRules,
+  sanitizeRule,
   type StoredMonitoringRules,
 } from "./monitoring-rules";
 
@@ -36,5 +37,20 @@ describe("resolveMonitoringRules", () => {
     expect(
       resolveMonitoringRules({ ...noSettings, roundingStep: 7 }).roundingStep
     ).toBe(DEFAULT_MONITORING_RULES.roundingStep);
+  });
+});
+
+describe("sanitizeRule", () => {
+  it("stores whole, non-negative numbers", () => {
+    expect(sanitizeRule(80.4)).toBe(80);
+    expect(sanitizeRule(-3)).toBe(0);
+    expect(sanitizeRule(null)).toBeNull();
+  });
+
+  it("falls back to the default for values that cannot be stored exactly", () => {
+    expect(sanitizeRule(Number.MAX_SAFE_INTEGER + 2)).toBeNull();
+    expect(sanitizeRule(1e23)).toBeNull();
+    expect(sanitizeRule(Number.NaN)).toBeNull();
+    expect(sanitizeRule(Number.POSITIVE_INFINITY)).toBeNull();
   });
 });

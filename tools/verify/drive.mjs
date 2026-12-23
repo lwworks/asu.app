@@ -207,6 +207,10 @@ async function rules() {
   await signIn();
   await page.goto(`${URL}/einstellungen/einsaetze`);
   const retreat = page.getByLabel("Rückzugsdruck (bar)");
+  // A value JavaScript cannot hold exactly is refused at input.
+  await retreat.fill("9007199254740993");
+  await retreat.press("Enter");
+  await page.getByRole("alert").filter({ hasText: "Zahl zu groß." }).waitFor({ timeout: 5_000 });
   await retreat.fill("310");
   await retreat.press("Enter");
   await page.waitForTimeout(500);

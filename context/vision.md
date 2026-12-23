@@ -23,6 +23,14 @@ monitoring person, who stays responsible.
 
 In both roles the person monitoring decides; the app reminds, calculates and records.
 
+## Non-goals
+
+- **No command-and-control software.** No alerting, vehicle dispatch or situation map. ASÜ.APP monitors
+  breathing-apparatus squads and records the operation.
+- **No decisions in place of the person.** The app does not stop anyone on the basis of its rules, e.g. a
+  wearer without a valid G26.3 or Belastungsübung.
+- **No personnel management beyond breathing-apparatus data.** No duty rosters, no course management.
+
 ## Success criteria
 
 - A monitoring person can run the complete monitoring of an operation in the app without paper.

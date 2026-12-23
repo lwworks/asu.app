@@ -1,6 +1,6 @@
 # Requirements
 
-Protected. Agents change these only with explicit approval in the Linear issue.
+Protected. Agents change these only with Lukas's explicit approval (label `intent-freigabe` on the PR).
 
 ## Monitoring rules
 

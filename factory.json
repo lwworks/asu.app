@@ -29,9 +29,9 @@
   "secrets": "none needed for check or verification. .env.local files in the main checkout point to production and are never copied into worktrees or loaded by tools/verify.",
   "forbidden": [
     "push to main or merge any PR (only Lukas merges; merging main deploys the web app and site via Vercel)",
-    "deploy to production: wrangler deploy, pnpm --filter @asu/auth deploy, pnpm --filter @asu/sync deploy, vercel --prod",
+    "deploy to production: wrangler deploy, pnpm --filter @asu/auth deploy, pnpm --filter @asu/sync deploy, or any vercel command",
     "change context/vision.md or context/requirements.md without approval",
-    "anything against remote Cloudflare resources: db:migrate:prod, wrangler d1 ... --remote, wrangler r2 ... --remote, wrangler secret put",
+    "any wrangler command except `wrangler dev` and `--local` D1 commands via tools/verify: no deploy, --remote, tail (production logs contain sign-in codes), secret, versions, rollback, delete, d1 time-travel, r2 bucket",
     "start the web app with apps/web/.env.local (e.g. pnpm --filter @asu/web dev in the main checkout): it talks to production",
     "send real emails (Resend) or read production accounts, organizations or operation data"
   ],

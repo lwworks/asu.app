@@ -4,7 +4,16 @@ import { readFileSync } from "node:fs";
 
 export const PROTECTED = ["context/vision.md", "context/requirements.md"];
 export const APPROVAL_LABEL = "intent-freigabe";
-const SECTIONS = ["Belege", "Unabhängiges Review", "Rückfragen", "Intent"];
+const SECTIONS = ["Was und warum", "Belege", "Unabhängiges Review", "Rückfragen", "Intent", "Für Lukas"];
+
+// Lines copied unchanged from the template (e.g. "- [ ] `pnpm check` grün") are not content.
+const TEMPLATE_LINES = new Set(
+  readFileSync(new URL("../../.github/pull_request_template.md", import.meta.url), "utf8")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean),
+);
 
 const stripComments = (text) => text.replace(/<!--[\s\S]*?-->/g, "");
 
@@ -20,7 +29,7 @@ function section(body, title) {
 const hasContent = (text) =>
   text.split("\n").some((l) => {
     const t = l.trim();
-    return t !== "" && t !== "-" && t !== "- [ ]" && t !== "- [x]" && !/^- \[[ x]\] `?verify-[\w.-]+`?:?$/.test(t);
+    return t !== "" && t !== "-" && t !== "- [ ]" && t !== "- [x]" && !TEMPLATE_LINES.has(t) && !/^- \[[ x]\] `?verify-[\w.-]+`?:?$/.test(t);
   });
 
 export function checkPullRequest({ body, labels, changedFiles }) {

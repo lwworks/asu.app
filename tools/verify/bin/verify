@@ -22,8 +22,9 @@ port_free() { ! (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
 cmd_setup() {
   mkdir -p "$CACHE"
   if [ ! -d "$CACHE/node_modules/playwright" ]; then
-    (cd "$CACHE" && [ -f package.json ] || echo '{"private":true}' > package.json
-     cd "$CACHE" && npm install --silent --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION")
+    (cd "$CACHE" || exit 1
+     [ -f package.json ] || echo '{"private":true}' > package.json
+     npm install --silent --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION")
   fi
   (cd "$CACHE" && npx --no-install playwright install chromium >/dev/null)
   echo "setup: playwright $PLAYWRIGHT_VERSION in $CACHE"
@@ -70,6 +71,8 @@ import { mergeConfig } from "vite";
 import base from "../../vite.config.ts";
 
 export default mergeConfig(base, {
+  // Never read apps/web/.env*: apps/web/.env.local points to production.
+  envDir: "$dir",
   server: {
     port: $web,
     strictPort: true,
@@ -95,6 +98,7 @@ VITE
   (cd "$REPO/apps/web" && VITE_AUTH_URL="$origin" VITE_SYNC_URL="ws://localhost:$web/_sync" \
     exec setsid pnpm exec vite --config "$vite_cfg" >"$dir/web.log" 2>&1) &
   local pid_web=$!
+  trap 'echo "launch: interrupted, cleaning up" >&2; cmd_cleanup; exit 130' INT TERM
 
   cat > "$CURRENT" <<STATE
 RUN=$run
@@ -104,6 +108,7 @@ WEB_PORT=$web
 AUTH_PORT=$auth
 SYNC_PORT=$sync
 PIDS="$pid_auth $pid_sync $pid_web"
+STARTS="$(for p in $pid_auth $pid_sync $pid_web; do ps -o lstart= -p "$p" | tr -s ' ' '_'; done | tr '\n' ' ')"
 VITE_CFG=$vite_cfg
 DEMO_EMAIL=$DEMO_EMAIL
 DEMO_PASSWORD=$DEMO_PASSWORD
@@ -122,9 +127,9 @@ STATE
   local jar="$dir/cookies.txt"
   curl -sf -c "$jar" -H "Origin: $origin" -H "Content-Type: application/json" \
     -d "{\"email\":\"$DEMO_EMAIL\",\"password\":\"$DEMO_PASSWORD\",\"name\":\"Demo Admin\"}" \
-    "$origin/api/auth/sign-up/email" >/dev/null || die "seed: sign-up failed"
+    "$origin/api/auth/sign-up/email" >/dev/null || { cmd_cleanup; die "seed: sign-up failed"; }
   curl -sf -b "$jar" -H "Origin: $origin" -H "Content-Type: application/json" \
-    -d "{\"name\":\"$DEMO_ORG\"}" "$origin/api/orgs" >/dev/null || die "seed: org creation failed"
+    -d "{\"name\":\"$DEMO_ORG\"}" "$origin/api/orgs" >/dev/null || { cmd_cleanup; die "seed: org creation failed"; }
   rm -f "$jar"
 
   # Ready means usable: drive one sign-in so Vite's first-load dependency optimization (and the
@@ -178,7 +183,16 @@ cmd_cleanup() {
   # shellcheck disable=SC1090
   . "$CURRENT"
   # Each server runs in its own session (setsid), and its children start their own process
-  # groups, so stop by session id: exactly what launch started, nothing else.
+  # groups, so stop by session id: exactly what launch started, nothing else. A session id from
+  # stale state (reboot, crash) may belong to someone else by now: only touch it while its leader
+  # still has the start time launch recorded.
+  local ours="" i=0 starts=($STARTS)
+  for p in $PIDS; do
+    if [ "$(ps -o lstart= -p "$p" 2>/dev/null | tr -s ' ' '_')" = "${starts[$i]:-}" ]; then ours="$ours $p"
+    else echo "cleanup: session $p is gone or not ours anymore, skipping"; fi
+    i=$((i + 1))
+  done
+  PIDS="$ours"
   for p in $PIDS; do pkill -TERM -s "$p" 2>/dev/null || true; done
   for _ in $(seq 1 20); do
     local alive=""; for p in $PIDS; do pgrep -s "$p" >/dev/null && alive=1; done

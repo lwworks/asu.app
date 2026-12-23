@@ -7,14 +7,18 @@ import { squadPressureState } from "@/alerts/rules";
 import { useCurrentTime } from "@/context/current-time";
 import { cn } from "@/lib/cn";
 import { formatDuration } from "@/lib/duration";
-import { activeMs, PRESSURE_CONFIG } from "@/lib/pressure";
+import { activeMs } from "@/lib/pressure";
 import { squadPauses$ } from "@/livestore/queries/operation/alerts";
 import { logsWithPressure$ } from "@/livestore/queries/operation/logs-with-pressure";
+import { monitoringRules$ } from "@/livestore/queries/org-settings";
 import type { Squad, SquadPause } from "@/livestore/schema/operation/squad";
 import type { SquadLog } from "@/livestore/schema/operation/squad-log";
 import type { SquadMember } from "@/livestore/schema/operation/squad-member";
 import { useStore } from "@livestore/react";
 import { AlertTriangleIcon } from "lucide-react";
+
+/** Pressure (bar) of a full bar; the scale marks below assume it. */
+const BAR_SCALE_PRESSURE = 300;
 
 export const SquadStats = ({
   squad,
@@ -29,6 +33,7 @@ export const SquadStats = ({
     logsWithPressure$(squad.id)
   ) as SquadLog[];
   const pauses = store.useQuery(squadPauses$(squad.id)) as SquadPause[];
+  const rules = store.useQuery(monitoringRules$);
 
   const state = squadPressureState(
     {
@@ -40,15 +45,16 @@ export const SquadStats = ({
       })),
       pauses,
     },
-    currentTime
+    currentTime,
+    rules
   );
   const pressure = state?.predicted ?? 0;
-  const criticalPressure = PRESSURE_CONFIG.criticalPressure;
+  const { retreatPressure } = rules;
   const pressureCheckDue =
     squad.status === "active" &&
     !!state &&
-    state.minutesSinceReading >= PRESSURE_CONFIG.checkIntervalMinutes;
-  const barMax = Math.max(PRESSURE_CONFIG.defaultStartPressure, pressure);
+    state.minutesSinceReading >= rules.checkIntervalMinutes;
+  const barMax = Math.max(BAR_SCALE_PRESSURE, pressure);
 
   return (
     <div>
@@ -73,12 +79,12 @@ export const SquadStats = ({
             <div
               className={cn(
                 "text-3xl font-mono text-highlight",
-                pressure <= criticalPressure && "text-destructive"
+                pressure <= retreatPressure && "text-destructive"
               )}
             >
               {pressure}
             </div>
-            {pressure <= criticalPressure ? (
+            {pressure <= retreatPressure ? (
               <Tooltip>
                 <TooltipTrigger>
                   <AlertTriangleIcon className="size-6 text-destructive" />
@@ -108,7 +114,7 @@ export const SquadStats = ({
       <div
         className={cn(
           "relative w-full h-2.5 border-y",
-          pressure <= criticalPressure
+          pressure <= retreatPressure
             ? "bg-stripes-destructive"
             : "bg-foreground/10 dark:bg-zinc-800"
         )}
@@ -116,7 +122,7 @@ export const SquadStats = ({
         <div
           className={cn(
             "h-full bg-primary",
-            pressure <= criticalPressure && "bg-destructive"
+            pressure <= retreatPressure && "bg-destructive"
           )}
           style={{ width: `${Math.min(100, (pressure / barMax) * 100)}%` }}
         />

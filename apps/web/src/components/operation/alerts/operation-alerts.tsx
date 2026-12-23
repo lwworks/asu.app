@@ -15,6 +15,7 @@ import {
 import { useAuth } from "@/context/auth";
 import { useCurrentTime } from "@/context/current-time";
 import { cn } from "@/lib/cn";
+import { monitoringRules$ } from "@/livestore/queries/org-settings";
 import { uiSettings$ } from "@/livestore/queries/ui-settings";
 import { events } from "@/livestore/schema";
 import type { Operation } from "@/livestore/schema/operation";
@@ -30,9 +31,6 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-/** How often an unacknowledged alert repeats its tone (all alerts alike). */
-const REPEAT_MS = 5_000;
-
 const focusSquadPressureInput = (squadId: string) => {
   const input = document.getElementById(`pressure-${squadId}`);
   input?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
@@ -44,6 +42,8 @@ const useAlertSound = (alerts: ActiveAlert[]) => {
   const { currentTime } = useCurrentTime();
   const { store } = useStore();
   const enabled = store.useQuery(uiSettings$).alertSound !== false;
+  // How often an unmuted alert repeats its tone (all alerts alike).
+  const repeatMs = store.useQuery(monitoringRules$).toneRepeatSeconds * 1000;
 
   useEffect(() => {
     if (!enabled) return;
@@ -51,12 +51,12 @@ const useAlertSound = (alerts: ActiveAlert[]) => {
     const due = alerts.filter((alert) => {
       if (alert.muted) return false;
       const last = lastPlayed.current.get(alert.key);
-      return last === undefined || now - last >= REPEAT_MS;
+      return last === undefined || now - last >= repeatMs;
     });
     if (due.length === 0) return;
     for (const alert of due) lastPlayed.current.set(alert.key, now);
     playAlertTone();
-  }, [alerts, currentTime, enabled]);
+  }, [alerts, currentTime, enabled, repeatMs]);
 
   // Forget keys that are gone or acknowledged, so they sound immediately
   // once they become unmuted again.

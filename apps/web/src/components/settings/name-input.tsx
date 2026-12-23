@@ -22,8 +22,11 @@ export function SaveableNameInput({
   const [value, setValue] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Bumped after a save, so the input shows the stored value even when it
+  // did not change (e.g. an empty input that falls back to the same default).
+  const [saveCount, setSaveCount] = useState(0);
 
-  useEffect(() => setValue(initial), [initial]);
+  useEffect(() => setValue(initial), [initial, saveCount]);
 
   const trimmed = value.trim();
   const dirty = trimmed !== initial;
@@ -35,6 +38,7 @@ export function SaveableNameInput({
     setSaving(true);
     try {
       await onSave(trimmed);
+      setSaveCount((count) => count + 1);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unbekannter Fehler");
     } finally {

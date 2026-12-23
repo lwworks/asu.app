@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_MONITORING_RULES, type MonitoringRules } from "./monitoring-rules";
 import {
   activeMs,
   computePressure,
@@ -18,7 +19,8 @@ const compute = (
   now: number,
   readings: PressureReading[] = [],
   pauses: PauseInterval[] = [],
-  startPressure = 300
+  startPressure = 300,
+  rules: Partial<MonitoringRules> = {}
 ) =>
   computePressure({
     startPressure,
@@ -26,6 +28,7 @@ const compute = (
     readings,
     pauses,
     now: at(now),
+    rules: { ...DEFAULT_MONITORING_RULES, ...rules },
   });
 
 describe("computePressure", () => {
@@ -35,6 +38,12 @@ describe("computePressure", () => {
     expect(compute(5).rateSource).toBe("default");
   });
 
+  it("uses the organization's consumption rate without readings", () => {
+    const state = compute(5, [], [], 300, { consumptionRate: 20 });
+    expect(state.rate).toBe(20);
+    expect(state.predicted).toBe(200);
+  });
+
   it("never becomes negative", () => {
     expect(compute(120).predicted).toBe(0);
   });
@@ -42,6 +51,12 @@ describe("computePressure", () => {
   it("rounds down to 5 bar", () => {
     expect(compute(0, [], [], 283).predicted).toBe(280);
     expect(compute(0.5).predicted).toBe(295);
+  });
+
+  it("rounds down to the organization's step", () => {
+    expect(compute(0, [], [], 287, { roundingStep: 10 }).predicted).toBe(280);
+    expect(compute(0, [], [], 287, { roundingStep: 5 }).predicted).toBe(285);
+    expect(compute(0, [], [], 287, { roundingStep: 1 }).predicted).toBe(287);
   });
 
   it("derives the rate from the latest readings", () => {
@@ -137,15 +152,18 @@ describe("activeMs", () => {
 describe("squadStartPressure", () => {
   it("ignores removed members and missing pressures", () => {
     expect(
-      squadStartPressure([
-        { startPressure: 200, removedAt: at(1) },
-        { startPressure: 280, removedAt: null },
-        { startPressure: 0, removedAt: null },
-      ])
+      squadStartPressure(
+        [
+          { startPressure: 200, removedAt: at(1) },
+          { startPressure: 280, removedAt: null },
+          { startPressure: 0, removedAt: null },
+        ],
+        300
+      )
     ).toBe(280);
   });
 
-  it("falls back to the default", () => {
-    expect(squadStartPressure([])).toBe(300);
+  it("falls back to the organization's default start pressure", () => {
+    expect(squadStartPressure([], 200)).toBe(200);
   });
 });

@@ -21,6 +21,8 @@ Preconditions: baseline.
 - **Sicherheitstrupp.** Part of `verify drive monitoring`: after the start, an element with role `alert` containing „Kein Sicherheitstrupp in Bereitstellung“.
 - **Druckabfrage and Restdruck.** `verify drive alerts`: the squad is started with „Startzeit“ 12 minutes ago (the real path for a squad entered late). Expected: Restdruck at most 180 bar (300 bar minus 12 min × 10 bar/min) and a Druckabfrage alert.
 
+- **Organization rules.** `verify drive rules`: sets the Rückzugsdruck to 310 bar through the settings form, starts a squad with 300 bar and expects „… muss den Rückzug antreten.“; then clears the field (ASU-R02 default 60 bar) and expects the Rückzug alert to be gone. On phones run it first on a fresh launch (see the checklist gotcha in `SKILL.md`).
+
 ## Gotchas
 
 - **`alerts` fails today (DELTA-006):** every squad log with a pressure counts as a reading, including „Truppführer/in … hinzugefügt“ with the Startdruck. When the start time is earlier than that entry, the prediction restarts at 300 bar „now“: Restdruck shows 300 bar after 12 minutes and no Druckabfrage alert appears.

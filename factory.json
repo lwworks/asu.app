@@ -1,0 +1,39 @@
+{
+  "project": "asu.app",
+  "linear": {
+    "team": "ENG",
+    "project": "P-ENG-24",
+    "eligible": "status Todo, without label Human-Only",
+    "blockedLabel": "Rückfragen",
+    "customerQuestions": "ENG-333",
+    "writeAs": "linear-agent (app Atlas); fallback: Linear connector, comments start with '🤖 Agent:'"
+  },
+  "workflow": "pakete",
+  "github": "lwworks/asu.app",
+  "localPath": "/home/lukas/projects/asu.app",
+  "t3Project": "asu-app",
+  "baseBranch": "main",
+  "instructions": "AGENTS.md",
+  "intent": "context/intuition.md",
+  "verificationSkill": ".claude/skills/verify-asu/SKILL.md",
+  "commands": {
+    "setup": "scripts/worktree-setup.sh",
+    "check": "pnpm check",
+    "launch": "tools/verify/bin/verify launch",
+    "doctor": "tools/verify/bin/verify doctor",
+    "drive": "tools/verify/bin/verify drive <page|login|otp|monitoring|alerts|blocked> [device=mobile] [path=/route]",
+    "cleanup": "tools/verify/bin/verify cleanup"
+  },
+  "harness": "claude with pstack (user scope); start every agent prompt with /pstack:poteto-mode",
+  "preview": "none: Vercel previews cannot reach the auth and sync workers. Verify locally with tools/verify (fully local stack, fresh data per run).",
+  "secrets": "none needed for check or verification. .env.local files in the main checkout point to production and are never copied into worktrees or loaded by tools/verify.",
+  "forbidden": [
+    "push to main or merge any PR (only Lukas merges; merging main deploys the web app and site via Vercel)",
+    "deploy to production: wrangler deploy, pnpm --filter @asu/auth deploy, pnpm --filter @asu/sync deploy, vercel --prod",
+    "change context/vision.md or context/requirements.md without approval",
+    "anything against remote Cloudflare resources: db:migrate:prod, wrangler d1 ... --remote, wrangler r2 ... --remote, wrangler secret put",
+    "start the web app with apps/web/.env.local (e.g. pnpm --filter @asu/web dev in the main checkout): it talks to production",
+    "send real emails (Resend) or read production accounts, organizations or operation data"
+  ],
+  "afterMerge": "remove the PR's worktree and branch"
+}

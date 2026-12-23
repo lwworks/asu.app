@@ -84,10 +84,10 @@ async function signIn() {
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
   await page.waitForURL(/\/einsaetze$/, { timeout: 30_000 });
   await page.getByRole("button", { name: "Einsatz starten" }).waitFor({ timeout: 30_000 });
-  // The floating "Erste Schritte" checklist (admins, fresh org) covers the form on small screens.
-  // Close it like a user would; it stays closed for this browser context.
-  const hide = page.getByRole("button", { name: "Erste Schritte ausblenden" });
-  if (await hide.isVisible().catch(() => false)) await hide.click();
+  // The floating "Erste Schritte" checklist (admins, fresh org) can cover the form. Close it like a
+  // user would. On phones its close button sits outside the viewport (no mobile layout, see
+  // features/einsatz-ueberwachung.md), so this is best effort and journeys that need the form fail there.
+  await page.getByRole("button", { name: "Erste Schritte ausblenden" }).click({ timeout: 3_000 }).catch(() => {});
 }
 
 // Used by `verify launch` before it reports ready: the first page load makes Vite optimize the
@@ -109,7 +109,8 @@ async function warmup() {
 async function pageJourney() {
   await signIn();
   if (path !== "/einsaetze") await page.goto(`${URL}${path}`);
-  await page.waitForLoadState("networkidle");
+  // The sync WebSocket keeps the network busy, so "networkidle" never comes; give the route a moment.
+  await page.waitForTimeout(1_500);
   await shot(path.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "root");
 }
 
@@ -156,7 +157,9 @@ async function monitoring() {
   await page.getByText("Lage unverändert").first().waitFor({ timeout: 10_000 });
   await shot("pressure-recorded");
 
-  await page.goto(opUrl);
+  // Switch tabs like a user. A full reload right after a commit is a different scenario.
+  await page.getByRole("link", { name: "Einsatz", exact: true }).click();
+  await page.waitForURL(opUrl);
   for (const entry of ["Einsatz angelegt", "Einsatz gestartet", "Lage unverändert"]) {
     await page.getByText(entry).first().waitFor({ timeout: 10_000 });
   }

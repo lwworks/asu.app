@@ -1,6 +1,7 @@
 # Alarme
 
 The app alerts the monitoring person while squads are deployed: no Sicherheitstrupp available (ASU-R08), Druckabfrage due (ASU-R03), Rückzugsdruck reached (ASU-R04). Alerts show at the top of the operation pages with role `alert`, sound a tone and can be acknowledged.
+Thresholds, intervals, mute duration and tone repetition come from the organization's settings (Einstellungen → Einsätze → Überwachung); the numbers below are the ASU-R02 defaults.
 
 ## Sub-features
 

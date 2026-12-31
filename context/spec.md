@@ -20,6 +20,9 @@ no verified owner.
 
 ## Operation
 
+- On phones, `/einsaetze` puts the clock below the logo and the operation list below „Neuer Einsatz“.
+  When visible, „Erste Schritte“ follows the list in the stacked layout.
+
 - Created from „Neuer Einsatz“ with Startzeit (`dd.MM.yyyy HH:mm`, a future time is dropped), Bezeichnung,
   Einsatzort (optional GPS with reverse geocoding) and Rufgruppe (pre-filled from the organization default).
 - Slug `yyyyMMdd-HHmm-<bezeichnung>`, de-duplicated with `-2`, `-3` against this device's data only.

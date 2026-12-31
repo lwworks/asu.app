@@ -11,7 +11,7 @@ The sync worker verifies the signed user and organization on connection and asks
 current membership before each write batch. One forbidden or unclassified event rejects the entire batch
 before storage and broadcast. Offline changes use the role at upload time. A denied admin edit rolls
 back locally. The client resubmits permitted operation events from the batch and retries temporary
-access lookup failures. The remote event history and event formats stay unchanged.
+access lookup failures. Existing events remain readable.
 
 Local logs and pending writes belong to one user and organization. A different account on the same
 device opens its own store. Before upgrading, sync older devices while signed in as the original user.
@@ -40,7 +40,7 @@ no verified owner.
 
 ## Monitoring rules
 
-Code: `apps/web/src/lib/monitoring-rules.ts`. Admins set the ASU-R01 rules under Einstellungen → Einsätze →
+Code in `packages/shared/src/monitoring-rules.ts` defines the settings. Admins set the ASU-R01 rules under Einstellungen → Einsätze →
 Überwachung; non-admins see them read-only. They are stored per organization by the synced event
 `v1.MonitoringRulesSet` (absent field unchanged, `null` back to the ASU-R02 default). Saving an empty field
 resets the rule to its default. The form accepts whole numbers within JavaScript’s safe integer range
@@ -48,9 +48,18 @@ and enforces the minimum values and rounding choices in ASU-R01. Invalid numeric
 individually to their defaults during replay. The older `v1.SafetyTeamAlertDelaySet` still sets the
 Sicherheitstrupp delay.
 
-App startup waits up to three seconds for initial sync. Starting an operation saves all nine resolved
-values available on the device in `v1.OperationCreated`, including defaults. Offline or after a sync
-timeout, these can lag behind the organization’s latest edits. Reconnecting does not replace them.
+The start form requests the current rules on opening and again at submission. The sync worker checks
+membership and resolves all nine values from the organization's event history, including defaults for
+a new organization. It issues a receipt for that account, LiveStore client and rule revision. The
+device caches the latest receipt. Both start buttons require a first successful sync. A denied
+session blocks starts. Offline or after a three-second timeout the form can use the cached receipt
+with a warning. A pending local settings edit alone cannot authorize a new snapshot.
+
+Each new `v1.OperationCreated` carries the rules, revision, receipt ID and offline indicator. Before
+accepting the batch, the worker matches all nine values to the stored receipt. The operation and
+monitoring views warn if the device used cached rules or the snapshot differs from the settings at
+creation in log order. This also covers a delayed upload after an admin edit. Reconnecting never
+replaces an operation's rules.
 Every squad, pressure estimate, alert and tone uses that snapshot. Editing the reported start time or
 changing organization settings leaves the snapshot intact. For creation events without a snapshot,
 replay resolves the settings at that event’s position in the log.

@@ -23,7 +23,7 @@ const path = rest.find((a) => a.startsWith("path="))?.slice(5) ?? "/einsaetze";
 const PRODUCTION = [/(^|\.)xn--as-yka\.app$/, /(^|\.)asü\.app$/, /(^|\.)resend\.com$/];
 const LOCAL = new Set(["localhost", "127.0.0.1"]);
 
-const journeys = { warmup, page: pageJourney, login, otp, access, monitoring, alerts, rules, blocked };
+const journeys = { warmup, page: pageJourney, login, otp, access, offline, monitoring, alerts, rules, blocked };
 if (!journeys[journey]) {
   console.error(`usage: verify drive <${Object.keys(journeys).join("|")}> [device=mobile] [path=/route]`);
   process.exit(2);
@@ -89,6 +89,62 @@ process.exit(result === "PASS" ? 0 : 1);
 async function access() {
   await signIn();
   await verifyAccess({ origin: URL, page, shot, request });
+}
+
+// Keep Vite assets reachable while disconnecting rule reads and holding sync writes.
+async function offline() {
+  let disconnected = true;
+  await context.route(URL + "/_sync/rules?**", route =>
+    disconnected ? route.abort("internetdisconnected") : route.fallback()
+  );
+  await signIn();
+  const start = page.getByRole("button", { name: "Einsatz starten" });
+  const squad = page.getByRole("button", { name: "Mit Trupp starten" });
+  await page.getByText(/Vor dem ersten Einsatz/).waitFor({ timeout: 8000 });
+  if (await start.isEnabled() || await squad.isEnabled()) throw new Error("Unverified start available");
+  await shot("first-sync-required");
+  disconnected = false;
+  await page.getByRole("button", { name: "Erneut versuchen" }).click();
+  await page.locator("#with-squad:enabled").waitFor({ timeout: 8000 });
+  const observer = await observeRules(URL, page);
+  try {
+    disconnected = true;
+    await context.route(URL + "/api/sync-token?**", route =>
+      disconnected ? route.abort("internetdisconnected") : route.fallback()
+    );
+    await page.reload();
+    const warning = page.getByText(/Überwachungsregeln sind möglicherweise veraltet/);
+    await warning.waitFor({ timeout: 15000 });
+    await shot("cached");
+    const description = "Offline " + Date.now();
+    await page.getByRole("textbox", { name: "Bezeichnung" }).fill(description);
+    await squad.click({ timeout: 8000 });
+    await page.waitForURL(/\/einsatz\/.+\/ueberwachung$/, { timeout: 10000 });
+    await warning.waitFor();
+    await page.getByText("Im Einsatz").first().waitFor({ timeout: 8000 });
+    await shot("offline-start");
+    // LiveStore cancels beforeunload while the local leader has pending edits.
+    // Playwright's forced navigation would otherwise skip the browser's prompt.
+    await page.waitForFunction(() =>
+      window.dispatchEvent(new Event("beforeunload", { cancelable: true })), null, { timeout: 15000 });
+    if (observer.hasStart(description)) throw new Error("Offline write reached server early");
+    disconnected = false;
+    const url = page.url();
+    await page.goto(URL + "/einsaetze");
+    await page.locator("#with-squad:enabled").waitFor({ timeout: 15000 });
+    await page.getByText(description, { exact: true }).first().waitFor({ timeout: 10000 });
+    await observer.waitFor("v1.OperationCreated", args =>
+      args.description === description && args.startedWithCachedRules && !!args.rulesReceipt);
+    await observer.waitFor("v1.SquadStarted");
+    await page.goto(url);
+    await warning.waitFor({ timeout: 15000 });
+    await shot("after-reconnect");
+    await page.goto(URL + "/einsaetze");
+    await page.locator("#with-squad:enabled").waitFor({ timeout: 15000 });
+    if (await warning.count()) throw new Error("Connected form still stale");
+  } finally {
+    observer.close();
+  }
 }
 
 async function signIn() {

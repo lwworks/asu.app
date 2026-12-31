@@ -21,9 +21,15 @@ Preconditions: baseline.
 
 - **All steps.** `verify drive monitoring`. Textboxes „Bezeichnung“, „Einsatzort“; button „Einsatz starten“ (URL ends in `/ueberwachung`); button „Trupp hinzufügen“; comboboxes „Truppmitglied auswählen...“ and „Organisation auswählen...“ (type into „Suchen...“, click the button with the typed value); spinbutton „Startdruck“; checkbox „Truppführer/in“; button „Hinzufügen“; button „Einsatz starten“ in the card. Status text „Im Einsatz“. Then textbox „Meldung“ and spinbutton „Druck“ (exact name), Enter. Proof: screenshots `squad-ready`, `started`, `pressure-recorded`.
 
+- Run `verify drive offline` locally. With rule reads blocked, both start buttons must stay disabled.
+  Retry online, then reload without rule or sync token access. Use „Mit Trupp starten“ and check
+  the warning on the form and in Überwachung. A second connection verifies that the operation only
+  reaches the server after reconnect. The warning stays on the operation after reload.
+
 ## Gotchas
 
 - „Einsatz starten“ exists twice: on the new-operation form and in each squad card. Scope by page state.
 - Spinbutton „Druck“ needs `exact: true`, otherwise it also matches „Startdruck“.
 - A squad cannot start without a member (button disabled).
-- **Mobile:** `/einsaetze` has no small-screen layout (two fixed columns, overlapping buttons), so `monitoring device=mobile` fails at „Einsatz starten“. Known finding, reported to Lukas during onboarding; do not work around it in the journey.
+- On phones, check `verify drive offline device=mobile` with existing operations. Both start buttons,
+  the first-sync message and the stale warning must stay visible above the list (ENG-341).

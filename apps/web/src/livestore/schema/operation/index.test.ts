@@ -34,6 +34,22 @@ describe("operation rule snapshots", () => {
     expect(values).toContain(JSON.stringify(rules));
   });
 
+  it("flags cached or superseded receipts without changing the saved rules", () => {
+    const start = {
+      ...event,
+      monitoringRules: DEFAULT_MONITORING_RULES,
+      rulesRevision: 0,
+      rulesReceipt: "issued",
+    };
+    const online = replay(start, []);
+    const cached = replay({ ...start, startedWithCachedRules: true }, []);
+    const late = replay(start, [{ retreatPressure: 80 }]);
+    expect(online.values).toContain(0);
+    expect(cached.values).toContain(1);
+    expect(late.values).toEqual(cached.values);
+    expect(late.values).toContain(JSON.stringify(DEFAULT_MONITORING_RULES));
+  });
+
   it("uses defaults for invalid snapshot fields without losing valid settings", () => {
     const monitoringRules = {
       ...DEFAULT_MONITORING_RULES,

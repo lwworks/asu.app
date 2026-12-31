@@ -9,7 +9,9 @@ Protected. Agents change these only with Lukas's explicit approval (label `inten
   (whole bar, down to 5 or down to 10; always rounded down), how long an acknowledged alert stays muted, how
   often the alert tone repeats, default Startdruck and Mindestdruck. Admins may edit these rules at any
   time. Each operation captures the complete effective rule set when it starts. Later edits apply only
-  to future operations.
+  to future operations. Before the first start on a device the account must sync the organization's
+  rules. Offline starts use the last verified rules, even if an admin changed them in the meantime.
+  The app must visibly flag rules that may be stale.
   - Enter whole numbers only. Consumption, Druckabfrage interval, tone repeat interval and default
     Startdruck must be positive.
   - Rückzugsdruck, Mindestdruck, Sicherheitstrupp delay and mute duration may be zero or positive.

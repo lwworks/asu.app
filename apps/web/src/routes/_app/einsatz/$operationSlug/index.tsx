@@ -1,3 +1,4 @@
+import { RulesWarning } from "@/components/operation/rules-warning";
 import { operationName } from "@/lib/operation";
 import { OperationRadioGroup } from "@/components/operation/radio-group";
 import { OperationAlerts } from "@/components/operation/alerts/operation-alerts";
@@ -32,6 +33,7 @@ function Operation() {
       >
         <OperationRadioGroup operation={operation} />
       </Header>
+      {operation.rulesPossiblyStale && <RulesWarning />}
       <OperationOverviewPage operation={operation} />
     </>
   );

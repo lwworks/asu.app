@@ -44,7 +44,7 @@ export async function verifyAccess({ origin, page, shot, request }) {
   try {
     await once(socket, "open", { signal: AbortSignal.timeout(5000) });
     const operation = { name: "v1.OperationLocationSet", args: { id: "local", location: "Test" } };
-    const rules = { name: "v1.MonitoringRulesSet", args: { retreatPressure: 60 } };
+    const rules = { name: "v1.MonitoringRulesSet", args: { retreatPressure: 80 } };
     const radio = { name: "v1.DefaultRadioGroupSet", args: { radioGroup: "Test" } };
     const personnel = { name: "v1.ForceCreated", args: {
       id: "test", name: "Muster", organization: "Test", updatedAt: new Date().toISOString(),
@@ -52,7 +52,7 @@ export async function verifyAccess({ origin, page, shot, request }) {
     const accepted = [];
     async function push(allowed, ...events) {
       const batch = events.map((event, i) => ({
-        ...event, clientId: "verify", sessionId: "access",
+        clientId: "verify", ...event, sessionId: "access",
         parentSeqNum: accepted.length + i, seqNum: accepted.length + i + 1,
       }));
       const reply = await exchange(socket, { _tag: "WSMessage.PushReq", batch });
@@ -60,6 +60,38 @@ export async function verifyAccess({ origin, page, shot, request }) {
       if (allowed) accepted.push(...events.map(({ name }) => name));
       else assert.equal(reply.message, "Sync write denied");
     }
+    const readRules = async (clientId) => {
+      const query = new URLSearchParams({ storeId: orgId, userId: user.id, clientId });
+      const response = await member.get(origin + "/_sync/rules?" + query, {
+        headers: { Authorization: "Bearer " + token }, maxRedirects: 0,
+      });
+      assert.equal(response.status(), 200);
+      return response.json();
+    };
+    const first = await readRules("verify");
+    assert.equal(first.rules.retreatPressure, 60);
+    const start = { name: "v1.OperationCreated", args: {
+      id: "offline", slug: "offline", description: "Offline", createdAt: new Date().toISOString(),
+      recordKeeper: "Test", monitoringRules: first.rules, rulesReceipt: first.id,
+      rulesRevision: first.revision, startedWithCachedRules: true,
+    } };
+    await push(false, { ...start, args: { ...start.args, rulesReceipt: undefined } });
+    await push(false, { ...start, clientId: "other" });
+    await push(false, { ...start, args: { ...start.args, startedWithCachedRules: "false" } });
+    const adminToken = await api(admin, "GET", "sync-token?orgId=" + orgId);
+    const other = connect(origin, orgId, adminToken.token);
+    try {
+      await once(other, "open", { signal: AbortSignal.timeout(5000) });
+      const denied = await exchange(other, { _tag: "WSMessage.PushReq", batch: [
+        { ...start, clientId: "verify", sessionId: "access", parentSeqNum: 0, seqNum: 1 },
+      ] });
+      assert.equal(denied.message, "Sync write denied");
+    } finally {
+      other.close(1000);
+    }
+    await push(false, operation, { ...start, args: {
+      ...start.args, monitoringRules: { ...first.rules, retreatPressure: 0 },
+    } });
     await push(false, operation, rules);
     await push(false, radio);
     await push(false, personnel);
@@ -68,6 +100,11 @@ export async function verifyAccess({ origin, page, shot, request }) {
     await push(true, rules, radio, personnel);
     await api(admin, "PATCH", membership, { role: "member" });
     await push(false, rules);
+    const latest = await readRules("verify");
+    assert.equal(latest.rules.retreatPressure, 80);
+    assert.ok(latest.revision > first.revision);
+    // A genuine start queued before the edit must still upload afterwards.
+    await push(true, start);
     const history = await exchange(socket, { _tag: "WSMessage.PullReq" });
     assert.deepEqual(history.batch.map(({ eventEncoded }) => eventEncoded.name), accepted);
 
@@ -162,6 +199,8 @@ export async function observeRules(origin, page) {
   await once(socket, "open", { signal: AbortSignal.timeout(5000) });
   return {
     close: () => socket.close(1000),
+    hasStart: description => events.some(event =>
+      event.name === "v1.OperationCreated" && event.args.description === description),
     async waitFor(name, matches = () => true) {
       for (let attempt = 0; attempt < 100; attempt++) {
         if (events.some((event) => event.name === name && matches(event.args))) return;

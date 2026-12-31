@@ -1,4 +1,5 @@
 import {
+  MONITORING_RULE_KEYS,
   MonitoringRulesSchema,
   resolveMonitoringRules,
 } from "@/lib/monitoring-rules";
@@ -10,6 +11,7 @@ export const operationsTable = State.SQLite.table({
   columns: {
     id: State.SQLite.text({ primaryKey: true }),
     monitoringRules: State.SQLite.json({ schema: MonitoringRulesSchema }),
+    rulesPossiblyStale: State.SQLite.boolean({ default: false }),
     description: State.SQLite.text({ default: "" }),
     slug: State.SQLite.text({ default: "" }),
     /** When the operation was actually created (log order). Never changes. */
@@ -51,6 +53,9 @@ export const operationsEvents = {
     schema: Schema.Struct({
       id: Schema.String,
       monitoringRules: Schema.optional(MonitoringRulesSchema),
+      rulesRevision: Schema.optional(Schema.Number),
+      rulesReceipt: Schema.optional(Schema.String),
+      startedWithCachedRules: Schema.optional(Schema.Boolean),
       description: Schema.String,
       slug: Schema.String,
       createdAt: Schema.Date,
@@ -121,6 +126,8 @@ export const operationsMaterializers = State.SQLite.materializers(
     "v1.OperationCreated": (
       {
         monitoringRules,
+        rulesReceipt,
+        startedWithCachedRules,
         id,
         description,
         slug,
@@ -134,14 +141,23 @@ export const operationsMaterializers = State.SQLite.materializers(
         locationLng,
       },
       { query }
-    ) =>
-      operationsTable.insert({
+    ) => {
+      // Compare at creation in log order, never against later admin changes.
+      // An older receipt must show a warning even if its sender omitted the flag.
+      const current =
+        rulesReceipt || !monitoringRules
+          ? resolveMonitoringRules(
+              query(orgSettingsTable.where({ id: ORG_SETTINGS_ID }))[0]
+            )
+          : undefined;
+      const snapshot = resolveMonitoringRules(monitoringRules ?? current);
+      return operationsTable.insert({
         id,
-        // Older events lack a snapshot. Replay sees the settings at creation.
-        monitoringRules: resolveMonitoringRules(
-          monitoringRules ??
-            query(orgSettingsTable.where({ id: ORG_SETTINGS_ID }))[0]
-        ),
+        monitoringRules: snapshot,
+        rulesPossiblyStale:
+          !!startedWithCachedRules ||
+          (!!current &&
+            MONITORING_RULE_KEYS.some((key) => snapshot[key] !== current[key])),
         description,
         slug,
         createdAt,
@@ -152,7 +168,8 @@ export const operationsMaterializers = State.SQLite.materializers(
         location: location?.trim() || null,
         locationLat: location?.trim() ? (locationLat ?? null) : null,
         locationLng: location?.trim() ? (locationLng ?? null) : null,
-      }),
+      });
+    },
     "v1.OperationLocationSet": ({ id, location, lat, lng }) =>
       operationsTable
         .update({

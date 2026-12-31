@@ -12,7 +12,7 @@ patchedDependencies:
     hash: 61e3012e3d42d32eeef05adcddb666798dfda16e3b7a21df80805c7ffb989847
     path: patches/@livestore__livestore@0.3.1.patch
   '@livestore/sync-cf@0.3.1':
-    hash: 643fcaae64305bb0fdc910169178006e36687a399d466d21cf867fcac9b5b727
+    hash: ff0810c8d5fdc4a30860cca8a309ae63b8551b75fbf13f96481ff5ffc0be3b6d
     path: patches/@livestore__sync-cf@0.3.1.patch
 
 importers:
@@ -115,7 +115,7 @@ importers:
         version: link:../../packages/shared
       '@livestore/sync-cf':
         specifier: ^0.3.1
-        version: 0.3.1(patch_hash=643fcaae64305bb0fdc910169178006e36687a399d466d21cf867fcac9b5b727)(be80fa962facbf87882c2a38986acfb9)
+        version: 0.3.1(patch_hash=ff0810c8d5fdc4a30860cca8a309ae63b8551b75fbf13f96481ff5ffc0be3b6d)(be80fa962facbf87882c2a38986acfb9)
       jose:
         specifier: ^6.0.0
         version: 6.2.1
@@ -152,7 +152,7 @@ importers:
         version: 0.3.1(3dcf323a8c2b8cb1c6a23c9d315bdf8e)
       '@livestore/sync-cf':
         specifier: ^0.3.1
-        version: 0.3.1(patch_hash=643fcaae64305bb0fdc910169178006e36687a399d466d21cf867fcac9b5b727)(be80fa962facbf87882c2a38986acfb9)
+        version: 0.3.1(patch_hash=ff0810c8d5fdc4a30860cca8a309ae63b8551b75fbf13f96481ff5ffc0be3b6d)(be80fa962facbf87882c2a38986acfb9)
       '@livestore/wa-sqlite':
         specifier: 1.0.5-dev.2
         version: 1.0.5-dev.2
@@ -7409,7 +7409,7 @@ snapshots:
       - '@opentelemetry/resources'
       - effect
 
-  '@livestore/sync-cf@0.3.1(patch_hash=643fcaae64305bb0fdc910169178006e36687a399d466d21cf867fcac9b5b727)(be80fa962facbf87882c2a38986acfb9)':
+  '@livestore/sync-cf@0.3.1(patch_hash=ff0810c8d5fdc4a30860cca8a309ae63b8551b75fbf13f96481ff5ffc0be3b6d)(be80fa962facbf87882c2a38986acfb9)':
     dependencies:
       '@livestore/common': 0.3.1(patch_hash=cdb34623c9118c865fbda99db889c61c65621704d885fb83803fe7b15c4bb330)(d43f36149358dfcac80693bbc8ec7439)
       '@livestore/utils': 0.3.1(be80fa962facbf87882c2a38986acfb9)

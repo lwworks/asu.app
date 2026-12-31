@@ -1,15 +1,16 @@
 diff --git a/dist/cf-worker/durable-object.d.ts b/dist/cf-worker/durable-object.d.ts
-index e2b53b423556c308b12e77d5fd1fc2f9a068f705..12263209fc0eeb8731ffd4cf0f840a34a970c9a6 100644
+index e2b53b423556c308b12e77d5fd1fc2f9a068f705..d81a2b04284668b493c0a08a87b976f80eeadf01 100644
 --- a/dist/cf-worker/durable-object.d.ts
 +++ b/dist/cf-worker/durable-object.d.ts
-@@ -84,14 +84,17 @@ export declare const PULL_CHUNK_SIZE = 100;
+@@ -84,14 +84,18 @@ export declare const PULL_CHUNK_SIZE = 100;
   * Changing this version number will lead to a "soft reset".
   */
  export declare const PERSISTENCE_FORMAT_VERSION = 7;
 -export type MakeDurableObjectClassOptions = {
 +export type MakeDurableObjectClassOptions<TEnv extends Env = Env> = {
 +    socketTags?: (request: Request) => string[];
-+    authorizePush?: (message: WSMessage.PushReq, context: { storeId: string; tags: string[]; env: TEnv }) => Promise<boolean>;
++    readStore?: (request: Request, context: { dbName: string; storage: DurableObjectStorage; env: TEnv }) => Promise<Response>;
++    authorizePush?: (message: WSMessage.PushReq, context: { storeId: string; tags: string[]; storage: DurableObjectStorage; env: TEnv }) => Promise<boolean>;
      onPush?: (message: WSMessage.PushReq) => Effect.Effect<void> | Promise<void>;
      onPushRes?: (message: WSMessage.PushAck | WSMessage.Error) => Effect.Effect<void> | Promise<void>;
      onPull?: (message: WSMessage.PullReq) => Effect.Effect<void> | Promise<void>;
@@ -25,19 +26,34 @@ index e2b53b423556c308b12e77d5fd1fc2f9a068f705..12263209fc0eeb8731ffd4cf0f840a34
  //# sourceMappingURL=durable-object.d.ts.map
 \ No newline at end of file
 diff --git a/dist/cf-worker/durable-object.js b/dist/cf-worker/durable-object.js
-index b7ebe010190eb2f0a056271db2bd8c5155ec6928..35cb520892758bd7010925426cccd596a1e5c1fb 100644
+index b7ebe010190eb2f0a056271db2bd8c5155ec6928..edc6230ff751eabad9edd51dd2831df78f829a31 100644
 --- a/dist/cf-worker/durable-object.js
 +++ b/dist/cf-worker/durable-object.js
-@@ -43,7 +43,7 @@ export const makeDurableObject = (options) => {
+@@ -36,24 +36,26 @@ export const makeDurableObject = (options) => {
+         /** Needed to prevent concurrent pushes */
+         pushSemaphore = Effect.makeSemaphore(1).pipe(Effect.runSync);
+         currentHead = 'uninitialized';
+-        fetch = async (request) => Effect.sync(() => {
++        fetch = async (request) => Effect.promise(async () => {
+             const storeId = getStoreId(request);
+             const storage = makeStorage(this.ctx, this.env, storeId);
++            const colSpec = makeColumnSpec(eventlogTable.sqliteDef.ast);
++            await this.env.DB.exec(`CREATE TABLE IF NOT EXISTS ${storage.dbName} (${colSpec}) strict`);
++            if (options?.readStore && request.headers.get('Upgrade') !== 'websocket') {
++                return options.readStore(request, { dbName: storage.dbName, storage: this.ctx.storage, env: this.env });
++            }
+             const { 0: client, 1: server } = new WebSocketPair();
              // Since we're using websocket hibernation, we need to remember the storeId for subsequent `webSocketMessage` calls
              server.serializeAttachment(Schema.encodeSync(WebSocketAttachmentSchema)({ storeId }));
              // See https://developers.cloudflare.com/durable-objects/examples/websocket-hibernation-server
 -            this.ctx.acceptWebSocket(server);
 +            this.ctx.acceptWebSocket(server, options?.socketTags?.(request));
              this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(encodeIncomingMessage(WSMessage.Ping.make({ requestId: 'ping' })), encodeOutgoingMessage(WSMessage.Pong.make({ requestId: 'ping' }))));
-             const colSpec = makeColumnSpec(eventlogTable.sqliteDef.ast);
-             this.env.DB.exec(`CREATE TABLE IF NOT EXISTS ${storage.dbName} (${colSpec}) strict`);
-@@ -53,7 +53,6 @@ export const makeDurableObject = (options) => {
+-            const colSpec = makeColumnSpec(eventlogTable.sqliteDef.ast);
+-            this.env.DB.exec(`CREATE TABLE IF NOT EXISTS ${storage.dbName} (${colSpec}) strict`);
+             return new Response(null, {
+                 status: 101,
+                 webSocket: client,
              });
          }).pipe(Effect.tapCauseLogPretty, Effect.runPromise);
          webSocketMessage = (ws, message) => {
@@ -45,13 +61,13 @@ index b7ebe010190eb2f0a056271db2bd8c5155ec6928..35cb520892758bd7010925426cccd596
              const decodedMessageRes = decodeIncomingMessage(message);
              if (decodedMessageRes._tag === 'Left') {
                  console.error('Invalid message received', decodedMessageRes.left);
-@@ -101,6 +100,15 @@ export const makeDurableObject = (options) => {
+@@ -101,6 +103,15 @@ export const makeDurableObject = (options) => {
                                  yield* respond(WSMessage.PushAck.make({ requestId }));
                                  return;
                              }
 +                            if (options?.authorizePush) {
 +                                const allowed = yield* Effect.promise(() => options.authorizePush(decodedMessage, {
-+                                    storeId, tags: this.ctx.getTags(ws), env: this.env,
++                                    storeId, tags: this.ctx.getTags(ws), storage: this.ctx.storage, env: this.env,
 +                                }).catch(() => null));
 +                                if (!allowed) {
 +                                    yield* respond(WSMessage.Error.make({ requestId, message: allowed === null ? 'Sync access unavailable' : 'Sync write denied' }));
@@ -61,7 +77,7 @@ index b7ebe010190eb2f0a056271db2bd8c5155ec6928..35cb520892758bd7010925426cccd596
                              yield* this.pushSemaphore.take(1);
                              if (options?.onPush) {
                                  yield* Effect.tryAll(() => options.onPush(decodedMessage));
-@@ -283,4 +291,5 @@ const getStoreId = (request) => {
+@@ -283,4 +294,5 @@ const getStoreId = (request) => {
      return storeId;
  };
  const toValidTableName = (str) => str.replaceAll(/[^a-zA-Z0-9]/g, '_');

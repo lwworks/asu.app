@@ -15,9 +15,9 @@ function Index() {
         tabs={MAIN_TABS}
       />
       <Main>
-        <div className="h-full flex gap-8 p-8 items-stretch">
-          <NewOperation className="h-full" />
-          <OperationsOverview className="h-full w-full flex-1" />
+        <div className="flex flex-col gap-6 p-4 lg:h-full lg:flex-row lg:gap-8 lg:p-8">
+          <NewOperation className="w-full lg:w-128 lg:shrink-0" />
+          <OperationsOverview className="h-96 min-w-0 lg:h-full lg:flex-1" />
         </div>
       </Main>
     </>

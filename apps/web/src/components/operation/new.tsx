@@ -2,10 +2,9 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth";
 import { useCurrentTime } from "@/context/current-time";
 import { cn } from "@/lib/cn";
-import {
-  defaultRadioGroup$,
-  monitoringRules$,
-} from "@/livestore/queries/org-settings";
+import { useVerifiedRules } from "@/lib/use-verified-rules";
+import { RulesWarning } from "./rules-warning";
+import { defaultRadioGroup$ } from "@/livestore/queries/org-settings";
 import { events, tables } from "@/livestore/schema";
 import { useStore } from "@livestore/react";
 import { useNavigate } from "@tanstack/react-router";
@@ -20,27 +19,31 @@ import {
   CardHeader,
   CardTitle,
 } from "../ui/card";
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from "../ui/field";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { LocationInput, type LocationValue } from "./location-input";
 
 export const NewOperation = ({ className }: { className?: string }) => {
   const { currentTime } = useCurrentTime();
   const { user } = useAuth();
-  const [withFirstSquad, setWithFirstSquad] = useState<boolean>(false);
+  const { rules, refresh } = useVerifiedRules();
+  const [starting, setStarting] = useState(false);
   const [location, setLocation] = useState<LocationValue>({ text: "" });
   const { store } = useStore();
   const defaultRadioGroup = store.useQuery(defaultRadioGroup$);
   const navigate = useNavigate();
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const formData = new FormData(event.target as HTMLFormElement);
+    if (starting || !rules) return;
+    const formData = new FormData(event.currentTarget);
+    const withFirstSquad =
+      (event.nativeEvent as SubmitEvent).submitter?.id === "with-squad";
+    setStarting(true);
+    const verified = await refresh();
+    setStarting(false);
+    if (!verified) return;
+    const { receipt, cached } = verified;
     // The log keeps the actual creation time; an earlier Einsatzbeginn
     // (e.g. the alarm time) is stored separately.
     const createdAt = currentTime;
@@ -60,7 +63,11 @@ export const NewOperation = ({ className }: { className?: string }) => {
     // The slug is the URL and never changes. Operations started without a
     // description in the same minute would otherwise share one.
     let slug = baseSlug;
-    for (let n = 2; store.query(tables.operations.where({ slug })).length; n++) {
+    for (
+      let n = 2;
+      store.query(tables.operations.where({ slug })).length;
+      n++
+    ) {
       slug = `${baseSlug}-${n}`;
     }
     const operationId = crypto.randomUUID();
@@ -69,7 +76,10 @@ export const NewOperation = ({ className }: { className?: string }) => {
     store.commit(
       events.operationCreated({
         id: operationId,
-        monitoringRules: store.query(monitoringRules$),
+        monitoringRules: receipt.rules,
+        rulesRevision: receipt.revision,
+        rulesReceipt: receipt.id,
+        startedWithCachedRules: cached,
         description,
         slug,
         createdAt,
@@ -195,15 +205,34 @@ export const NewOperation = ({ className }: { className?: string }) => {
             </Field>
           </FieldGroup>
         </CardContent>
-        <CardFooter className="grid grid-cols-2 gap-2">
-          <Button type="submit" className="w-full order-2">
+        <CardFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {rules === null && (
+            <div className="col-span-full text-sm" role="status">
+              Vor dem ersten Einsatz die Überwachungsregeln online
+              synchronisieren.
+              <Button type="button" variant="link" onClick={refresh}>
+                Erneut versuchen
+              </Button>
+            </div>
+          )}
+          {rules?.cached && (
+            <div className="col-span-full">
+              <RulesWarning />
+            </div>
+          )}
+          <Button
+            type="submit"
+            disabled={!rules || starting}
+            className="w-full order-2"
+          >
             Einsatz starten
           </Button>
           <Button
             type="submit"
             variant="outline"
             className="w-full order-1"
-            onClick={() => setWithFirstSquad(true)}
+            id="with-squad"
+            disabled={!rules || starting}
           >
             Mit Trupp starten
           </Button>

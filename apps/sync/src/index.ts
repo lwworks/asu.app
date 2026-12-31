@@ -16,8 +16,20 @@ export interface Env {
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
+
+async function verifiedUser(env: Env, token: string, storeId: string) {
+  const secret = new TextEncoder().encode(env.AUTH_JWT_SECRET);
+  const claims = await jwtVerify(token, secret, {
+    algorithms: ["HS256"],
+    requiredClaims: ["exp", "orgId", "userId"],
+  }).then(result => result.payload, () => null);
+  if (!claims || claims.orgId !== storeId || typeof claims.userId !== "string" || !claims.userId) {
+    return null;
+  }
+  return (await env.SYNC_ACCESS.roleFor(storeId, claims.userId)) ? claims.userId : null;
+}
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
@@ -41,6 +53,29 @@ export default {
       });
     }
 
+    if (url.pathname === "/rules" && request.method === "GET") {
+      const org = url.searchParams.get("storeId");
+      const client = url.searchParams.get("clientId");
+      const bearer = request.headers.get("Authorization");
+      const headers = { ...corsHeaders, "Cache-Control": "no-store" };
+      if (!org || !client || client.length > 128 || !bearer?.startsWith("Bearer ")) {
+        return new Response("Invalid request", { status: 400, headers });
+      }
+      const user = await verifiedUser(env, bearer.slice(7), org);
+      if (!user || url.searchParams.get("userId") !== user) {
+        return new Response("Access denied", { status: 403, headers });
+      }
+      const room = env.WEBSOCKET_SERVER.get(env.WEBSOCKET_SERVER.idFromName(org));
+      const target = new URL("/rules", url);
+      target.searchParams.set("storeId", org);
+      target.searchParams.set("clientId", client);
+      const result = await room.fetch(target.toString(), { headers: { [USER_HEADER]: user } });
+      return new Response(result.body, {
+        status: result.status,
+        headers: { ...headers, "Content-Type": "application/json" },
+      });
+    }
+
     if (url.pathname.endsWith("/websocket")) {
       const stores = url.searchParams.getAll("storeId");
       if (stores.length !== 1 || !stores[0]) {
@@ -59,21 +94,11 @@ export default {
           ) {
             throw new Error("Missing auth token");
           }
-          const secret = new TextEncoder().encode(env.AUTH_JWT_SECRET);
-          const { payload: claims } = await jwtVerify(payload.authToken, secret, {
-            algorithms: ["HS256"],
-            requiredClaims: ["exp", "orgId", "userId"],
-          });
-          if (claims.orgId !== stores[0] || typeof claims.userId !== "string" || !claims.userId) {
+          const user = await verifiedUser(env, payload.authToken, stores[0]);
+          if (!user || ("userId" in payload && user !== payload.userId)) {
             throw new Error("Invalid sync identity");
           }
-          if ("userId" in payload && claims.userId !== payload.userId) {
-            throw new Error("Sync account mismatch");
-          }
-          if (!(await env.SYNC_ACCESS.roleFor(stores[0], claims.userId))) {
-            throw new Error("Organization access denied");
-          }
-          upgrade.headers.set(USER_HEADER, claims.userId);
+          upgrade.headers.set(USER_HEADER, user);
         },
       });
     }

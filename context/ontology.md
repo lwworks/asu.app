@@ -1,5 +1,8 @@
 # Ontology
 
+- **Verified rules** are the organization's effective monitoring settings confirmed by the sync worker.
+  A receipt identifies the exact values verified for one account, organization and LiveStore client.
+
 - **Druckabfrage:** Asking a deployed squad for its current cylinder pressure over radio. Due every interval
   set by the organization (ASU-R01). Code: `pressure-check-overdue`, `checkIntervalMinutes`.
 - **Restdruckwarneinrichtung:** Warning device on the breathing apparatus that sounds between 55 and 65 bar.

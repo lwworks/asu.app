@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_MONITORING_RULES,
   MONITORING_RULE_KEYS,
+  ROUNDING_STEPS,
   resolveMonitoringRules,
   sanitizeRule,
+  validRuleValue,
   type StoredMonitoringRules,
 } from "./monitoring-rules";
 
@@ -37,6 +39,34 @@ describe("resolveMonitoringRules", () => {
     expect(
       resolveMonitoringRules({ ...noSettings, roundingStep: 7 }).roundingStep
     ).toBe(DEFAULT_MONITORING_RULES.roundingStep);
+  });
+});
+
+describe("ASU-R01 input limits", () => {
+  it.each([
+    ["consumptionRate", false],
+    ["checkIntervalMinutes", false],
+    ["toneRepeatSeconds", false],
+    ["defaultStartPressure", false],
+    ["retreatPressure", true],
+    ["minStartPressure", true],
+    ["safetyTeamDelayMinutes", true],
+    ["muteMinutes", true],
+  ] as const)("checks the full input range for %s", (key, allowZero) => {
+    expect(validRuleValue(key, 0)).toBe(allowZero);
+    expect(validRuleValue(key, 1)).toBe(true);
+    expect(validRuleValue(key, Number.MAX_SAFE_INTEGER)).toBe(true);
+    for (const invalid of [-1, 7.5, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(validRuleValue(key, invalid)).toBe(false);
+    }
+  });
+
+  it("only offers 1, 5 and 10 bar rounding steps", () => {
+    expect(ROUNDING_STEPS).toEqual([1, 5, 10]);
+    for (const roundingStep of ROUNDING_STEPS) {
+      expect(resolveMonitoringRules({ ...noSettings, roundingStep }).roundingStep)
+        .toBe(roundingStep);
+    }
   });
 });
 

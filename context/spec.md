@@ -28,8 +28,10 @@ Rules that must hold are in `requirements.md`; this file says how the app satisf
 Code: `apps/web/src/lib/monitoring-rules.ts`. Admins set the ASU-R01 rules under Einstellungen → Einsätze →
 Überwachung; non-admins see them read-only. They are stored per organization by the synced event
 `v1.MonitoringRulesSet` (absent field unchanged, `null` back to the ASU-R02 default). Saving an empty field
-resets the rule to its default. Input takes whole numbers only (> 0 for consumption, interval, tone
-repetition and Standard-Startdruck); a stored value too large to hold exactly counts as no setting. The older `v1.SafetyTeamAlertDelaySet` still sets the Sicherheitstrupp delay.
+resets the rule to its default. The form accepts whole numbers within JavaScript’s safe integer range
+and enforces the minimum values and rounding choices in ASU-R01. Invalid numeric fields fall back
+individually to their defaults during replay. The older `v1.SafetyTeamAlertDelaySet` still sets the
+Sicherheitstrupp delay.
 
 App startup waits up to three seconds for initial sync. Starting an operation saves all nine resolved
 values available on the device in `v1.OperationCreated`, including defaults. Offline or after a sync

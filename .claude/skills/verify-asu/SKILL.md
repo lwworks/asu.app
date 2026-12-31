@@ -84,5 +84,5 @@ Stops exactly the sessions launch started (by session ID, never by process name)
 
 - `wrangler dev` rewrites the `Origin` header to the route host in `apps/auth/wrangler.toml`. The harness trusts `http(s)://auth.xn--as-yka.app` locally for that reason; without it BetterAuth answers `INVALID_ORIGIN` as soon as cookies are sent.
 - Demo data lives only for one run. To inspect a state by hand, keep the run open and sign in at the printed URL.
-- The floating „Erste Schritte“ checklist covers the new-operation form on small screens; journeys close it like a user.
+- On narrow screens, „Erste Schritte“ follows the operation list on `/einsaetze`. Sign-in journeys dismiss it, so check the expanded card before dismissal.
 - For manual previews on another device use the `lan-preview` skill instead; it uses fixed ports and HTTPS over the LAN.

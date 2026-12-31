@@ -154,9 +154,7 @@ async function signIn() {
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
   await page.waitForURL(/\/einsaetze$/, { timeout: 30_000 });
   await page.getByRole("button", { name: "Einsatz starten" }).waitFor({ timeout: 30_000 });
-  // The floating "Erste Schritte" checklist (admins, fresh org) can cover the form. Close it like a
-  // user would. On phones its close button sits outside the viewport (no mobile layout, see
-  // features/einsatz-ueberwachung.md), so this is best effort and journeys that need the form fail there.
+  // The checklist is optional and may already be dismissed.
   await page.getByRole("button", { name: "Erste Schritte ausblenden" }).click({ timeout: 3_000 }).catch(() => {});
 }
 

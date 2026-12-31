@@ -166,7 +166,10 @@ export function FirstStepsChecklist({ className }: { className?: string }) {
   return (
     <Card
       className={cn(
-        "fixed right-4 bottom-4 left-4 z-40 shadow-2xl sm:left-auto sm:w-88",
+        "fixed right-4 bottom-4 left-4 z-40 shadow-2xl",
+        pathname === "/einsaetze"
+          ? "max-lg:static max-lg:mx-4 max-lg:mb-4 lg:left-auto lg:w-88"
+          : "sm:left-auto sm:w-88",
         className
       )}
       aria-labelledby="first-steps-title"

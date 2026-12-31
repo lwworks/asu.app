@@ -1,0 +1,13 @@
+diff --git a/dist/store/store.js b/dist/store/store.js
+index 1ed4163bf6dbff5c1c235d8cfcb66cbda81b4e1f..188f7889bdc1ccdd3ffba12670d06420f23174a5 100644
+--- a/dist/store/store.js
++++ b/dist/store/store.js
+@@ -94,6 +94,8 @@ export class Store extends Inspectable.Class {
+             },
+             rollback: (changeset) => {
+                 this.sqliteDbWrapper.rollback(changeset);
++                // Applying a changeset bypasses normal SQL cache invalidation.
++                this.sqliteDbWrapper.resultCache.invalidate(this.schema.state.sqlite.tables.keys());
+             },
+             refreshTables: (tables) => {
+                 const tablesToUpdate = [];

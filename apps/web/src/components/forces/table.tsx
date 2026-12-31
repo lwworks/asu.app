@@ -44,7 +44,7 @@ import { Input } from "../ui/input";
 import { IconOutline } from "../visuals/icon-outline";
 import { ForceForm } from "./force-form";
 
-export const ForcesTable = () => {
+export const ForcesTable = ({ isAdmin }: { isAdmin: boolean }) => {
   const { store } = useStore();
   const [sorting, setSorting] = useState<SortingState>([
     { id: "name", desc: false },
@@ -166,6 +166,7 @@ export const ForcesTable = () => {
     state: {
       sorting,
       columnFilters,
+      columnVisibility: { actions: isAdmin },
     },
   });
 
@@ -196,17 +197,19 @@ export const ForcesTable = () => {
               </button>
             )}
           </div>
-          <ForceForm
-            forceId={forceId}
-            setForceId={setForceId}
-            open={forceFormOpen}
-            setOpen={setForceFormOpen}
-          />
+          {isAdmin && (
+            <ForceForm
+              forceId={forceId}
+              setForceId={setForceId}
+              open={forceFormOpen}
+              setOpen={setForceFormOpen}
+            />
+          )}
         </div>
       </CardHeader>
       <CardContent className="p-0 flex-1 min-h-0 overflow-auto">
         <Table wrapperClassName="overflow-x-visible">
-          <TableHeader className="sticky top-0 z-10 bg-card">
+          <TableHeader className="sticky top-0 z-10 bg-card after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow
                 key={headerGroup.id}
@@ -229,7 +232,6 @@ export const ForcesTable = () => {
                 })}
               </TableRow>
             ))}
-            <div className="absolute h-px bg-border inset-x-0 bottom-0" />
           </TableHeader>
           <TableBody className="text-muted-foreground">
             {table.getRowModel().rows?.length ? (

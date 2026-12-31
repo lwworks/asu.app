@@ -3,6 +3,21 @@
 Today's logic, exact and short. Agents update this file in the same PR when approved behavior changes.
 Rules that must hold are in `requirements.md`; this file says how the app satisfies them today.
 
+## Organization permissions (ASU-R05–R07)
+
+Members and admins can run operations. Only admins can import, add, edit or archive Personal and change
+organization defaults or monitoring rules. The auth worker checks organization details, roles and invites.
+The sync worker verifies the signed user and organization on connection and asks the auth worker for
+current membership before each write batch. One forbidden or unclassified event rejects the entire batch
+before storage and broadcast. Offline changes use the role at upload time. A denied admin edit rolls
+back locally. The client resubmits permitted operation events from the batch and retries temporary
+access lookup failures. The remote event history and event formats stay unchanged.
+
+Local logs and pending writes belong to one user and organization. A different account on the same
+device opens its own store. Before upgrading, sync older devices while signed in as the original user.
+The new app leaves the old organization-only local stores untouched because their queued writes have
+no verified owner.
+
 ## Operation
 
 - Created from „Neuer Einsatz“ with Startzeit (`dd.MM.yyyy HH:mm`, a future time is dropped), Bezeichnung,

@@ -29,3 +29,4 @@ Each feature file has an H1 title, one paragraph, and the four H2s `Sub-features
 - [Einsatz und Überwachung](./einsatz-ueberwachung.md): create an operation, squads, members, start, pressure readings.
 - [Alarme](./alarme.md): Sicherheitstrupp, Druckabfrage, Rückzug.
 - [Einsatzverlauf und PDF](./einsatzverlauf.md): the record of every change and its export.
+- [Organization roles](./roles.md) covers Personal and write permissions during a session.

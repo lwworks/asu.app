@@ -21,7 +21,7 @@ Preconditions: baseline.
 - **Sicherheitstrupp.** Part of `verify drive monitoring`: after the start, an element with role `alert` containing „Kein Sicherheitstrupp in Bereitstellung“.
 - **Druckabfrage and Restdruck.** `verify drive alerts`: the squad is started with „Startzeit“ 12 minutes ago (the real path for a squad entered late). Expected: Restdruck at most 180 bar (300 bar minus 12 min × 10 bar/min) and a Druckabfrage alert.
 
-- **Organization rules.** Run `verify drive rules`. Set Rückzugsdruck to 310 bar, start a squad with 300 bar and expect „… muss den Rückzug antreten.“ Reset the setting to the ASU-R02 default of 60 bar. Reload the operation and confirm the alert remains. Start another operation with the same pressure and confirm it has no Rückzug alert. On phones the start buttons may overlap (ENG-341).
+- **Organization rules.** Run `verify drive rules` on its own. A second local connection verifies the server broadcasts before the browser reloads. Set Rückzugsdruck to 310 bar, start a squad with 300 bar and expect „… muss den Rückzug antreten.“ Reset the setting to the ASU-R02 default of 60 bar. Reload the operation and confirm the alert remains. Start another operation with the same pressure and confirm it has no Rückzug alert. On phones the start buttons may overlap (ENG-341).
 
 ## Gotchas
 

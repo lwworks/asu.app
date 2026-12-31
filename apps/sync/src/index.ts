@@ -1,10 +1,12 @@
 import { handleWebSocket } from "@livestore/sync-cf/cf-worker";
 import { jwtVerify } from "jose";
-import type { SyncTokenPayload } from "@asu/shared";
+import type { OrgRole } from "@asu/shared";
+import { USER_HEADER } from "./durable-object.ts";
 
 export { WebSocketServer } from "./durable-object.ts";
 
-interface Env {
+export interface Env {
+  SYNC_ACCESS: { roleFor(orgId: string, userId: string): Promise<OrgRole | null> };
   AUTH_JWT_SECRET: string;
   ADMIN_SECRET: string;
   WEBSOCKET_SERVER: DurableObjectNamespace;
@@ -40,22 +42,38 @@ export default {
     }
 
     if (url.pathname.endsWith("/websocket")) {
-      return handleWebSocket(request, env, ctx, {
+      const stores = url.searchParams.getAll("storeId");
+      if (stores.length !== 1 || !stores[0]) {
+        return new Response("Invalid store", { status: 400, headers: corsHeaders });
+      }
+      const upgrade = new Request(request);
+      upgrade.headers.delete(USER_HEADER);
+      return handleWebSocket(upgrade, env, ctx, {
         headers: corsHeaders,
         validatePayload: async (payload) => {
-          const { authToken } = payload as { authToken?: string };
-          if (!authToken) {
+          if (
+            !payload ||
+            typeof payload !== "object" ||
+            !("authToken" in payload) ||
+            typeof payload.authToken !== "string"
+          ) {
             throw new Error("Missing auth token");
           }
-
           const secret = new TextEncoder().encode(env.AUTH_JWT_SECRET);
-          const { payload: jwtPayload } = await jwtVerify(authToken, secret);
-          const tokenData = jwtPayload as unknown as SyncTokenPayload;
-
-          const storeId = url.searchParams.get("storeId");
-          if (storeId && storeId !== tokenData.orgId) {
-            throw new Error("storeId does not match token orgId");
+          const { payload: claims } = await jwtVerify(payload.authToken, secret, {
+            algorithms: ["HS256"],
+            requiredClaims: ["exp", "orgId", "userId"],
+          });
+          if (claims.orgId !== stores[0] || typeof claims.userId !== "string" || !claims.userId) {
+            throw new Error("Invalid sync identity");
           }
+          if ("userId" in payload && claims.userId !== payload.userId) {
+            throw new Error("Sync account mismatch");
+          }
+          if (!(await env.SYNC_ACCESS.roleFor(stores[0], claims.userId))) {
+            throw new Error("Organization access denied");
+          }
+          upgrade.headers.set(USER_HEADER, claims.userId);
         },
       });
     }

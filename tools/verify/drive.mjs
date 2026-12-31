@@ -3,9 +3,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { observeRules, verifyAccess } from "./access.mjs";
 
 const cache = process.env.VERIFY_CACHE ?? `${process.env.HOME}/.cache/verify-asu`;
-const { chromium, devices } = createRequire(`${cache}/`)("playwright");
+const { chromium, devices, request } = createRequire(`${cache}/`)("playwright");
 
 const URL = process.env.VERIFY_URL;
 const DIR = process.env.VERIFY_DIR;
@@ -22,7 +23,7 @@ const path = rest.find((a) => a.startsWith("path="))?.slice(5) ?? "/einsaetze";
 const PRODUCTION = [/(^|\.)xn--as-yka\.app$/, /(^|\.)asü\.app$/, /(^|\.)resend\.com$/];
 const LOCAL = new Set(["localhost", "127.0.0.1"]);
 
-const journeys = { warmup, page: pageJourney, login, otp, monitoring, alerts, rules, blocked };
+const journeys = { warmup, page: pageJourney, login, otp, access, monitoring, alerts, rules, blocked };
 if (!journeys[journey]) {
   console.error(`usage: verify drive <${Object.keys(journeys).join("|")}> [device=mobile] [path=/route]`);
   process.exit(2);
@@ -84,6 +85,11 @@ console.log(`result: ${result}${error ? ` (${error})` : ""}`);
 process.exit(result === "PASS" ? 0 : 1);
 
 // ---- Journeys -------------------------------------------------------------------------------
+
+async function access() {
+  await signIn();
+  await verifyAccess({ origin: URL, page, shot, request });
+}
 
 async function signIn() {
   await page.goto(`${URL}/anmelden`);
@@ -204,6 +210,15 @@ async function alerts() {
 // started squad must retreat at once (ASU-R04). A reset affects only the next operation.
 async function rules() {
   await signIn();
+  const observer = await observeRules(URL, page);
+  try {
+    await verifyRuleSnapshots(observer);
+  } finally {
+    observer.close();
+  }
+}
+
+async function verifyRuleSnapshots(observer) {
   await page.goto(`${URL}/einstellungen/einsaetze`);
   const retreat = page.getByLabel("Rückzugsdruck (bar)");
   // A value JavaScript cannot hold exactly is refused at input.
@@ -212,7 +227,7 @@ async function rules() {
   await page.getByRole("alert").filter({ hasText: "Zahl zu groß." }).waitFor({ timeout: 5_000 });
   await retreat.fill("310");
   await retreat.press("Enter");
-  await page.waitForTimeout(500);
+  await observer.waitFor("v1.MonitoringRulesSet", (args) => args.retreatPressure === 310);
   await shot("retreat-310");
 
   await page.goto(`${URL}/einsaetze`);
@@ -220,6 +235,7 @@ async function rules() {
   await page.getByRole("button", { name: "Einsatz starten" }).click();
   await page.getByText("Im Einsatz").first().waitFor({ timeout: 10_000 });
   await expectAlert(/muss den Rückzug antreten/);
+  await observer.waitFor("v1.SquadStarted");
   await shot("retreat-alert");
   const opUrl = page.url();
 
@@ -227,6 +243,7 @@ async function rules() {
   await page.getByLabel("Rückzugsdruck (bar)").fill("");
   await page.getByLabel("Rückzugsdruck (bar)").press("Enter");
   await page.waitForFunction(() => document.getElementById("monitoring-rule-retreatPressure")?.value === "60", null, { timeout: 10_000 });
+  await observer.waitFor("v1.MonitoringRulesSet", (args) => args.retreatPressure === null);
   await shot("retreat-default");
 
   await page.goto(opUrl);
@@ -240,6 +257,7 @@ async function rules() {
   await page.getByText("Im Einsatz").first().waitFor({ timeout: 10_000 });
   await expectAlert(/Kein Sicherheitstrupp/);
   if (await page.getByRole("alert").filter({ hasText: /Rückzug/ }).count()) throw new Error("New operation reused the old Rückzugsdruck");
+  await observer.waitFor("v1.OperationCreated", (args) => args.monitoringRules?.retreatPressure === 60);
   await shot("new-operation-default");
 }
 

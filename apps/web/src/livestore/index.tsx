@@ -55,11 +55,14 @@ const cleanupOpfs = () => {
 
 type Props = {
   children: React.ReactNode;
+  userId: string;
   orgId: string;
   syncToken: string;
 };
 
-export const Livestore = ({ children, orgId, syncToken }: Props) => {
+export const Livestore = ({ children, userId, orgId, syncToken }: Props) => {
+  // Scope OPFS, shared workers and pending events to the signed-in account.
+  const storeId = `${orgId}_${userId}`;
   const adapter = useMemo(() => {
     const resetFromUrl =
       import.meta.env.DEV &&
@@ -84,7 +87,7 @@ export const Livestore = ({ children, orgId, syncToken }: Props) => {
     });
   }, []);
 
-  const syncPayload = useMemo(() => ({ authToken: syncToken }), [syncToken]);
+  const syncPayload = useMemo(() => ({ authToken: syncToken, userId }), [syncToken, userId]);
 
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -123,13 +126,13 @@ export const Livestore = ({ children, orgId, syncToken }: Props) => {
 
   return (
     <LiveStoreProvider
-      key={orgId}
+      key={storeId}
       schema={schema}
       adapter={adapter}
       renderLoading={(_) => <Loading stage={_.stage} />}
       renderError={(_) => <StoreError error={String(_)} />}
       batchUpdates={batchUpdates}
-      storeId={orgId}
+      storeId={storeId}
       syncPayload={syncPayload}
     >
       <ThemeSync />

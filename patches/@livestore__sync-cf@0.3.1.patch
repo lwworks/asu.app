@@ -1,0 +1,95 @@
+diff --git a/dist/cf-worker/durable-object.d.ts b/dist/cf-worker/durable-object.d.ts
+index e2b53b423556c308b12e77d5fd1fc2f9a068f705..12263209fc0eeb8731ffd4cf0f840a34a970c9a6 100644
+--- a/dist/cf-worker/durable-object.d.ts
++++ b/dist/cf-worker/durable-object.d.ts
+@@ -84,14 +84,17 @@ export declare const PULL_CHUNK_SIZE = 100;
+  * Changing this version number will lead to a "soft reset".
+  */
+ export declare const PERSISTENCE_FORMAT_VERSION = 7;
+-export type MakeDurableObjectClassOptions = {
++export type MakeDurableObjectClassOptions<TEnv extends Env = Env> = {
++    socketTags?: (request: Request) => string[];
++    authorizePush?: (message: WSMessage.PushReq, context: { storeId: string; tags: string[]; env: TEnv }) => Promise<boolean>;
+     onPush?: (message: WSMessage.PushReq) => Effect.Effect<void> | Promise<void>;
+     onPushRes?: (message: WSMessage.PushAck | WSMessage.Error) => Effect.Effect<void> | Promise<void>;
+     onPull?: (message: WSMessage.PullReq) => Effect.Effect<void> | Promise<void>;
+     onPullRes?: (message: WSMessage.PullRes | WSMessage.Error) => Effect.Effect<void> | Promise<void>;
+ };
+-export type MakeDurableObjectClass = (options?: MakeDurableObjectClassOptions) => {
+-    new (ctx: DurableObjectState, env: Env): DurableObject<Env>;
++export type MakeDurableObjectClass = <TEnv extends Env = Env>(options?: MakeDurableObjectClassOptions<TEnv>) => {
++    new (ctx: DurableObjectState, env: TEnv): DurableObject<TEnv>;
+ };
+ export declare const makeDurableObject: MakeDurableObjectClass;
++export declare const makeAuthorizedDurableObject: MakeDurableObjectClass;
+ //# sourceMappingURL=durable-object.d.ts.map
+\ No newline at end of file
+diff --git a/dist/cf-worker/durable-object.js b/dist/cf-worker/durable-object.js
+index b7ebe010190eb2f0a056271db2bd8c5155ec6928..35cb520892758bd7010925426cccd596a1e5c1fb 100644
+--- a/dist/cf-worker/durable-object.js
++++ b/dist/cf-worker/durable-object.js
+@@ -43,7 +43,7 @@ export const makeDurableObject = (options) => {
+             // Since we're using websocket hibernation, we need to remember the storeId for subsequent `webSocketMessage` calls
+             server.serializeAttachment(Schema.encodeSync(WebSocketAttachmentSchema)({ storeId }));
+             // See https://developers.cloudflare.com/durable-objects/examples/websocket-hibernation-server
+-            this.ctx.acceptWebSocket(server);
++            this.ctx.acceptWebSocket(server, options?.socketTags?.(request));
+             this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(encodeIncomingMessage(WSMessage.Ping.make({ requestId: 'ping' })), encodeOutgoingMessage(WSMessage.Pong.make({ requestId: 'ping' }))));
+             const colSpec = makeColumnSpec(eventlogTable.sqliteDef.ast);
+             this.env.DB.exec(`CREATE TABLE IF NOT EXISTS ${storage.dbName} (${colSpec}) strict`);
+@@ -53,7 +53,6 @@ export const makeDurableObject = (options) => {
+             });
+         }).pipe(Effect.tapCauseLogPretty, Effect.runPromise);
+         webSocketMessage = (ws, message) => {
+-            console.log('webSocketMessage', message);
+             const decodedMessageRes = decodeIncomingMessage(message);
+             if (decodedMessageRes._tag === 'Left') {
+                 console.error('Invalid message received', decodedMessageRes.left);
+@@ -101,6 +100,15 @@ export const makeDurableObject = (options) => {
+                                 yield* respond(WSMessage.PushAck.make({ requestId }));
+                                 return;
+                             }
++                            if (options?.authorizePush) {
++                                const allowed = yield* Effect.promise(() => options.authorizePush(decodedMessage, {
++                                    storeId, tags: this.ctx.getTags(ws), env: this.env,
++                                }).catch(() => null));
++                                if (!allowed) {
++                                    yield* respond(WSMessage.Error.make({ requestId, message: allowed === null ? 'Sync access unavailable' : 'Sync write denied' }));
++                                    return;
++                                }
++                            }
+                             yield* this.pushSemaphore.take(1);
+                             if (options?.onPush) {
+                                 yield* Effect.tryAll(() => options.onPush(decodedMessage));
+@@ -283,4 +291,5 @@ const getStoreId = (request) => {
+     return storeId;
+ };
+ const toValidTableName = (str) => str.replaceAll(/[^a-zA-Z0-9]/g, '_');
++export const makeAuthorizedDurableObject = makeDurableObject;
+ //# sourceMappingURL=durable-object.js.map
+\ No newline at end of file
+diff --git a/dist/sync-impl/ws-impl.d.ts b/dist/sync-impl/ws-impl.d.ts
+index 4a3ddf882eaef013d38553c3b5a041ec1c638ce4..d86905e4e3c1305bfcb9d99f612c3de714fe7877 100644
+--- a/dist/sync-impl/ws-impl.d.ts
++++ b/dist/sync-impl/ws-impl.d.ts
+@@ -2,6 +2,7 @@ import type { SyncBackendConstructor } from '@livestore/common';
+ import type { SyncMetadata } from '../common/ws-message-types.js';
+ export interface WsSyncOptions {
+     url: string;
++    isRestricted?: (name: string) => boolean;
+ }
+ export declare const makeCfSync: (options: WsSyncOptions) => SyncBackendConstructor<SyncMetadata>;
+ //# sourceMappingURL=ws-impl.d.ts.map
+\ No newline at end of file
+diff --git a/dist/sync-impl/ws-impl.js b/dist/sync-impl/ws-impl.js
+index 5d44e3ba7ffffa64ada0453a9688150740079661..c0c2909c6594226bc93b7cd66ddd59d6782622e8 100644
+--- a/dist/sync-impl/ws-impl.js
++++ b/dist/sync-impl/ws-impl.js
+@@ -23,6 +23,7 @@ export const makeCfSync = (options) => ({ storeId, payload }) => Effect.gen(func
+     // We currently only support one pull stream for a sync backend.
+     let pullStarted = false;
+     const api = {
++        isRestricted: options.isRestricted,
+         isConnected,
+         // Currently we're already eagerly connecting when the sync backend is created but we might want to refactor this later to clean this up
+         connect: Effect.void,

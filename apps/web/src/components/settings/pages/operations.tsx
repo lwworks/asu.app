@@ -9,6 +9,7 @@ import {
 import { useOrg } from "@/context/org";
 import {
   MONITORING_RULE_KEYS,
+  POSITIVE_RULES,
   ROUNDING_STEPS,
   type MonitoringRuleKey,
 } from "@/lib/monitoring-rules";
@@ -33,14 +34,6 @@ const RULE_LABELS: Record<MonitoringRuleKey, string> = {
   defaultStartPressure: "Standard-Startdruck (bar)",
   minStartPressure: "Mindestdruck (bar)",
 };
-
-/** Rules where zero is not allowed. */
-const POSITIVE_RULES = new Set<MonitoringRuleKey>([
-  "consumptionRate",
-  "checkIntervalMinutes",
-  "toneRepeatSeconds",
-  "defaultStartPressure",
-]);
 
 /** Empty input means back to the default (`null`). */
 const parseRuleInput = (value: string, positive: boolean): number | null => {
@@ -119,7 +112,7 @@ export function OperationSettingsPage() {
         title="Einsätze"
         description={
           isAdmin
-            ? "Voreinstellungen und Überwachung für Einsätze deiner Organisation."
+            ? "Änderungen gelten nur für neue Einsätze."
             : "Änderungen sind nur für Admins möglich."
         }
       />

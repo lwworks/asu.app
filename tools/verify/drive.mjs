@@ -201,8 +201,7 @@ async function alerts() {
 }
 
 // Organization rules (ASU-R01) reach the alerts: with a Rückzugsdruck above the Startdruck, a freshly
-// started squad must retreat at once (ASU-R04). Clearing the field restores the ASU-R02 default
-// (60 bar) and the alert disappears.
+// started squad must retreat at once (ASU-R04). A reset affects only the next operation.
 async function rules() {
   await signIn();
   await page.goto(`${URL}/einstellungen/einsaetze`);
@@ -232,9 +231,16 @@ async function rules() {
 
   await page.goto(opUrl);
   await page.getByText("Im Einsatz").first().waitFor({ timeout: 10_000 });
+  await expectAlert(/muss den Rückzug antreten/);
+  await shot("existing-operation-keeps-alert");
+
+  await page.goto(`${URL}/einsaetze`);
+  await operationWithSquad("Übung Standard", { signedIn: true });
+  await page.getByRole("button", { name: "Einsatz starten" }).click();
+  await page.getByText("Im Einsatz").first().waitFor({ timeout: 10_000 });
   await expectAlert(/Kein Sicherheitstrupp/);
-  if (await page.getByRole("alert").filter({ hasText: /Rückzug/ }).count()) throw new Error("Rückzug alert still shown at the default Rückzugsdruck");
-  await shot("retreat-alert-gone");
+  if (await page.getByRole("alert").filter({ hasText: /Rückzug/ }).count()) throw new Error("New operation reused the old Rückzugsdruck");
+  await shot("new-operation-default");
 }
 
 async function operationWithSquad(name, { signedIn = false } = {}) {

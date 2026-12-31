@@ -15,7 +15,6 @@ import {
 import { useAuth } from "@/context/auth";
 import { useCurrentTime } from "@/context/current-time";
 import { cn } from "@/lib/cn";
-import { monitoringRules$ } from "@/livestore/queries/org-settings";
 import { uiSettings$ } from "@/livestore/queries/ui-settings";
 import { events } from "@/livestore/schema";
 import type { Operation } from "@/livestore/schema/operation";
@@ -37,13 +36,11 @@ const focusSquadPressureInput = (squadId: string) => {
   input?.focus({ preventScroll: true });
 };
 
-const useAlertSound = (alerts: ActiveAlert[]) => {
+const useAlertSound = (alerts: ActiveAlert[], repeatMs: number) => {
   const lastPlayed = useRef(new Map<string, number>());
   const { currentTime } = useCurrentTime();
   const { store } = useStore();
   const enabled = store.useQuery(uiSettings$).alertSound !== false;
-  // How often an unmuted alert repeats its tone (all alerts alike).
-  const repeatMs = store.useQuery(monitoringRules$).toneRepeatSeconds * 1000;
 
   useEffect(() => {
     if (!enabled) return;
@@ -97,7 +94,10 @@ export const OperationAlerts = ({ operation }: { operation: Operation }) => {
   const { store } = useStore();
   const soundEnabled = store.useQuery(uiSettings$).alertSound !== false;
   const audioUnlocked = useSyncExternalStore(subscribeAudioState, isAudioUnlocked);
-  useAlertSound(operationAlerts);
+  useAlertSound(
+    operationAlerts,
+    operation.monitoringRules.toneRepeatSeconds * 1000
+  );
   useAlertTitle(operationAlerts);
 
   // Insert the audio hint after unacknowledged critical alerts.

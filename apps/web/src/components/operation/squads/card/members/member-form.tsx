@@ -19,7 +19,7 @@ import { useCurrentTime } from "@/context/current-time";
 import { cn } from "@/lib/utils";
 import { forces$ } from "@/livestore/queries/force/forces";
 import { organizations$ } from "@/livestore/queries/organization/organizations";
-import { monitoringRules$ } from "@/livestore/queries/org-settings";
+import { operationRules$ } from "@/livestore/queries/operation";
 import { events } from "@/livestore/schema";
 import type { SquadMember } from "@/livestore/schema/operation/squad-member";
 import { useStore } from "@livestore/react";
@@ -33,6 +33,7 @@ import {
 import { useEffect, useState, type FormEvent } from "react";
 
 export const MemberForm = ({
+  operationId,
   squadId,
   members,
   memberToEdit,
@@ -40,6 +41,7 @@ export const MemberForm = ({
   onCloseClick,
   className,
 }: {
+  operationId: string;
   squadId: string;
   members: SquadMember[];
   memberToEdit?: SquadMember | null;
@@ -50,7 +52,7 @@ export const MemberForm = ({
   const { store } = useStore();
   const { currentTime } = useCurrentTime();
   const { defaultStartPressure, minStartPressure } =
-    store.useQuery(monitoringRules$);
+    store.useQuery(operationRules$(operationId));
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState<string>("");
   const [organization, setOrganization] = useState("");

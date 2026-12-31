@@ -5,7 +5,7 @@ import {
   operationSquadMembers$,
   operationSquadPauses$,
 } from "@/livestore/queries/operation/alerts";
-import { monitoringRules$ } from "@/livestore/queries/org-settings";
+import { operationRules$ } from "@/livestore/queries/operation";
 import { operationSquads$ } from "@/livestore/queries/operation/squads";
 import type { AlertAcknowledgement } from "@/livestore/schema/operation/alert";
 import type { Squad, SquadPause } from "@/livestore/schema/operation/squad";
@@ -41,7 +41,7 @@ export const useOperationAlerts = (operationId: string): ActiveAlert[] => {
   const acknowledgements = store.useQuery(
     alertAcknowledgements$(operationId)
   ) as AlertAcknowledgement[];
-  const rules = store.useQuery(monitoringRules$);
+  const rules = store.useQuery(operationRules$(operationId));
 
   const snapshots = useMemo<SquadSnapshot[]>(() => {
     const membersBySquad = groupBy(members);

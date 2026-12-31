@@ -1,27 +1,30 @@
+import { Schema } from "@livestore/livestore";
+
 /** Rounding steps for displayed pressure (bar). Always rounded down. */
 export const ROUNDING_STEPS = [1, 5, 10] as const;
 export type RoundingStep = (typeof ROUNDING_STEPS)[number];
 
 /** Monitoring rules an organization maintains (ASU-R01). */
-export type MonitoringRules = {
+export const MonitoringRulesSchema = Schema.Struct({
   /** Assumed air consumption (bar/min) when no measured rate is available. */
-  consumptionRate: number;
+  consumptionRate: Schema.Number,
   /** A new pressure reading is required after this many active minutes. */
-  checkIntervalMinutes: number;
+  checkIntervalMinutes: Schema.Number,
   /** At or below this predicted pressure (bar) the squad must retreat. */
-  retreatPressure: number;
+  retreatPressure: Schema.Number,
   /** Minutes after the first squad started before a missing safety team alerts. */
-  safetyTeamDelayMinutes: number;
-  roundingStep: RoundingStep;
+  safetyTeamDelayMinutes: Schema.Number,
+  roundingStep: Schema.Literal(...ROUNDING_STEPS),
   /** How long an acknowledged alert stays muted. */
-  muteMinutes: number;
+  muteMinutes: Schema.Number,
   /** How often an unmuted alert repeats its tone. */
-  toneRepeatSeconds: number;
+  toneRepeatSeconds: Schema.Number,
   /** Start pressure (bar) assumed when no member has one. */
-  defaultStartPressure: number;
+  defaultStartPressure: Schema.Number,
   /** Start pressures (bar) below this are flagged. */
-  minStartPressure: number;
-};
+  minStartPressure: Schema.Number,
+});
+export type MonitoringRules = typeof MonitoringRulesSchema.Type;
 
 export type MonitoringRuleKey = keyof MonitoringRules;
 
@@ -41,6 +44,20 @@ export const DEFAULT_MONITORING_RULES: MonitoringRules = {
 export const MONITORING_RULE_KEYS = Object.keys(
   DEFAULT_MONITORING_RULES
 ) as MonitoringRuleKey[];
+
+/** Rules where zero is not allowed. */
+export const POSITIVE_RULES: ReadonlySet<MonitoringRuleKey> = new Set([
+  "consumptionRate",
+  "checkIntervalMinutes",
+  "toneRepeatSeconds",
+  "defaultStartPressure",
+]);
+
+export function validRuleValue(key: MonitoringRuleKey, value: number) {
+  return (
+    Number.isSafeInteger(value) && value >= (POSITIVE_RULES.has(key) ? 1 : 0)
+  );
+}
 
 /** Stored organization setting per rule; `null` means no setting. */
 export type StoredMonitoringRules = Record<MonitoringRuleKey, number | null>;
@@ -62,8 +79,12 @@ const isRoundingStep = (value: number | null): value is RoundingStep =>
 export const resolveMonitoringRules = (
   stored: StoredMonitoringRules | undefined
 ): MonitoringRules => {
-  const value = (key: Exclude<MonitoringRuleKey, "roundingStep">) =>
-    stored?.[key] ?? DEFAULT_MONITORING_RULES[key];
+  const value = (key: Exclude<MonitoringRuleKey, "roundingStep">) => {
+    const raw = stored?.[key];
+    return raw != null && validRuleValue(key, raw)
+      ? raw
+      : DEFAULT_MONITORING_RULES[key];
+  };
   const roundingStep = stored?.roundingStep ?? null;
   return {
     consumptionRate: value("consumptionRate"),

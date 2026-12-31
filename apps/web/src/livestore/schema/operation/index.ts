@@ -1,9 +1,15 @@
+import {
+  MonitoringRulesSchema,
+  resolveMonitoringRules,
+} from "@/lib/monitoring-rules";
+import { ORG_SETTINGS_ID, orgSettingsTable } from "../org-settings";
 import { Events, Schema, State } from "@livestore/livestore";
 
 export const operationsTable = State.SQLite.table({
   name: "operation",
   columns: {
     id: State.SQLite.text({ primaryKey: true }),
+    monitoringRules: State.SQLite.json({ schema: MonitoringRulesSchema }),
     description: State.SQLite.text({ default: "" }),
     slug: State.SQLite.text({ default: "" }),
     /** When the operation was actually created (log order). Never changes. */
@@ -44,6 +50,7 @@ export const operationsEvents = {
     name: "v1.OperationCreated",
     schema: Schema.Struct({
       id: Schema.String,
+      monitoringRules: Schema.optional(MonitoringRulesSchema),
       description: Schema.String,
       slug: Schema.String,
       createdAt: Schema.Date,
@@ -111,21 +118,30 @@ export const operationsEvents = {
 export const operationsMaterializers = State.SQLite.materializers(
   operationsEvents,
   {
-    "v1.OperationCreated": ({
-      id,
-      description,
-      slug,
-      createdAt,
-      startedAt,
-      recordKeeper,
-      recordKeeperId,
-      radioGroup,
-      location,
-      locationLat,
-      locationLng,
-    }) =>
+    "v1.OperationCreated": (
+      {
+        monitoringRules,
+        id,
+        description,
+        slug,
+        createdAt,
+        startedAt,
+        recordKeeper,
+        recordKeeperId,
+        radioGroup,
+        location,
+        locationLat,
+        locationLng,
+      },
+      { query }
+    ) =>
       operationsTable.insert({
         id,
+        // Older events lack a snapshot. Replay sees the settings at creation.
+        monitoringRules: resolveMonitoringRules(
+          monitoringRules ??
+            query(orgSettingsTable.where({ id: ORG_SETTINGS_ID }))[0]
+        ),
         description,
         slug,
         createdAt,
@@ -146,9 +162,7 @@ export const operationsMaterializers = State.SQLite.materializers(
         })
         .where({ id }),
     "v1.OperationDescriptionUpdated": ({ id, description }) =>
-      operationsTable
-        .update({ description: description.trim() })
-        .where({ id }),
+      operationsTable.update({ description: description.trim() }).where({ id }),
     "v1.OperationStartTimeUpdated": ({ id, startedAt, createdAt }) =>
       operationsTable
         .update({ startedAt: startedAt ?? createdAt ?? null })

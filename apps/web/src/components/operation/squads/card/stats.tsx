@@ -10,7 +10,7 @@ import { formatDuration } from "@/lib/duration";
 import { activeMs } from "@/lib/pressure";
 import { squadPauses$ } from "@/livestore/queries/operation/alerts";
 import { logsWithPressure$ } from "@/livestore/queries/operation/logs-with-pressure";
-import { monitoringRules$ } from "@/livestore/queries/org-settings";
+import { operationRules$ } from "@/livestore/queries/operation";
 import type { Squad, SquadPause } from "@/livestore/schema/operation/squad";
 import type { SquadLog } from "@/livestore/schema/operation/squad-log";
 import type { SquadMember } from "@/livestore/schema/operation/squad-member";
@@ -33,7 +33,7 @@ export const SquadStats = ({
     logsWithPressure$(squad.id)
   ) as SquadLog[];
   const pauses = store.useQuery(squadPauses$(squad.id)) as SquadPause[];
-  const rules = store.useQuery(monitoringRules$);
+  const rules = store.useQuery(operationRules$(squad.operationId));
 
   const state = squadPressureState(
     {

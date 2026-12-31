@@ -2,7 +2,10 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth";
 import { useCurrentTime } from "@/context/current-time";
 import { cn } from "@/lib/cn";
-import { defaultRadioGroup$ } from "@/livestore/queries/org-settings";
+import {
+  defaultRadioGroup$,
+  monitoringRules$,
+} from "@/livestore/queries/org-settings";
 import { events, tables } from "@/livestore/schema";
 import { useStore } from "@livestore/react";
 import { useNavigate } from "@tanstack/react-router";
@@ -66,6 +69,7 @@ export const NewOperation = ({ className }: { className?: string }) => {
     store.commit(
       events.operationCreated({
         id: operationId,
+        monitoringRules: store.query(monitoringRules$),
         description,
         slug,
         createdAt,

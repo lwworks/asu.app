@@ -14,5 +14,9 @@ console.error = (...args: unknown[]) => {
 
 makeWorker({
   schema,
-  sync: { backend: makeCfSync({ url: import.meta.env.VITE_SYNC_URL }) },
+  sync: {
+    backend: makeCfSync({ url: import.meta.env.VITE_SYNC_URL }),
+    // Let new devices pull settings before the first operation. Keep offline startup bounded.
+    initialSyncOptions: { _tag: "Blocking", timeout: 3000 },
+  },
 });

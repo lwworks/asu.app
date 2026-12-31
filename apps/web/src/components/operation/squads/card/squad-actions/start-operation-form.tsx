@@ -10,7 +10,7 @@ import { useCurrentTime } from "@/context/current-time";
 import { cn } from "@/lib/utils";
 import { validateTimeInput } from "@/lib/validate-time-input";
 import { lowestStartPressure$ } from "@/livestore/queries/operation/lowest-start-pressure";
-import { monitoringRules$ } from "@/livestore/queries/org-settings";
+import { operationRules$ } from "@/livestore/queries/operation";
 import { events } from "@/livestore/schema";
 import type { Squad } from "@/livestore/schema/operation/squad";
 import { useStore } from "@livestore/react";
@@ -47,7 +47,7 @@ export const StartOperationForm = ({
     }
     const startPressure =
       store.query(lowestStartPressure$(squadId))?.startPressure ??
-      store.query(monitoringRules$).defaultStartPressure;
+      store.query(operationRules$(squad.operationId)).defaultStartPressure;
     store.commit(events.squadStarted({ id: squadId, startedAt: startTime }));
     store.commit(
       events.squadLogCreatedWithTextAndPressure({

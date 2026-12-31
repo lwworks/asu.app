@@ -1,6 +1,7 @@
 import {
   MONITORING_RULE_KEYS,
   sanitizeRule,
+  validRuleValue,
   type StoredMonitoringRules,
 } from "@/lib/monitoring-rules";
 import { Events, Schema, State } from "@livestore/livestore";
@@ -79,7 +80,8 @@ export const orgSettingsMaterializers = State.SQLite.materializers(
       const changes: Partial<StoredMonitoringRules> = {};
       for (const key of MONITORING_RULE_KEYS) {
         const value = rules[key];
-        if (value !== undefined) changes[key] = sanitizeRule(value);
+        if (value === undefined) continue;
+        changes[key] = value !== null && validRuleValue(key, value) ? value : null;
       }
       if (Object.keys(changes).length === 0) return [];
       return orgSettingsTable

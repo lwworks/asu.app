@@ -6,3 +6,10 @@ export const operation$ = (operationSlug: string) => {
     label: "operation",
   });
 };
+
+export const operationRules$ = (operationId: string) =>
+  queryDb(tables.operations.where({ id: operationId }).first(), {
+    label: "operation-rules",
+    deps: operationId,
+    map: (operation) => operation.monitoringRules,
+  });

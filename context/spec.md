@@ -31,6 +31,13 @@ Code: `apps/web/src/lib/monitoring-rules.ts`. Admins set the ASU-R01 rules under
 resets the rule to its default. Input takes whole numbers only (> 0 for consumption, interval, tone
 repetition and Standard-Startdruck); a stored value too large to hold exactly counts as no setting. The older `v1.SafetyTeamAlertDelaySet` still sets the Sicherheitstrupp delay.
 
+App startup waits up to three seconds for initial sync. Starting an operation saves all nine resolved
+values available on the device in `v1.OperationCreated`, including defaults. Offline or after a sync
+timeout, these can lag behind the organization’s latest edits. Reconnecting does not replace them.
+Every squad, pressure estimate, alert and tone uses that snapshot. Editing the reported start time or
+changing organization settings leaves the snapshot intact. For creation events without a snapshot,
+replay resolves the settings at that event’s position in the log.
+
 ## Pressure prediction
 
 Code: `apps/web/src/lib/pressure.ts`, invariants tested in `pressure.test.ts`.

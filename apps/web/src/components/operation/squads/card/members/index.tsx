@@ -59,6 +59,7 @@ export const SquadMembers = ({
               )}
             >
               <MemberForm
+                operationId={squad.operationId}
                 squadId={squad.id}
                 members={members}
                 memberToEdit={memberToEdit}

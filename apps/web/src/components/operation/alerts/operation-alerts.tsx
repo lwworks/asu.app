@@ -30,16 +30,13 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-/** How often an unacknowledged alert repeats its tone (all alerts alike). */
-const REPEAT_MS = 5_000;
-
 const focusSquadPressureInput = (squadId: string) => {
   const input = document.getElementById(`pressure-${squadId}`);
   input?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
   input?.focus({ preventScroll: true });
 };
 
-const useAlertSound = (alerts: ActiveAlert[]) => {
+const useAlertSound = (alerts: ActiveAlert[], repeatMs: number) => {
   const lastPlayed = useRef(new Map<string, number>());
   const { currentTime } = useCurrentTime();
   const { store } = useStore();
@@ -51,12 +48,12 @@ const useAlertSound = (alerts: ActiveAlert[]) => {
     const due = alerts.filter((alert) => {
       if (alert.muted) return false;
       const last = lastPlayed.current.get(alert.key);
-      return last === undefined || now - last >= REPEAT_MS;
+      return last === undefined || now - last >= repeatMs;
     });
     if (due.length === 0) return;
     for (const alert of due) lastPlayed.current.set(alert.key, now);
     playAlertTone();
-  }, [alerts, currentTime, enabled]);
+  }, [alerts, currentTime, enabled, repeatMs]);
 
   // Forget keys that are gone or acknowledged, so they sound immediately
   // once they become unmuted again.
@@ -97,7 +94,10 @@ export const OperationAlerts = ({ operation }: { operation: Operation }) => {
   const { store } = useStore();
   const soundEnabled = store.useQuery(uiSettings$).alertSound !== false;
   const audioUnlocked = useSyncExternalStore(subscribeAudioState, isAudioUnlocked);
-  useAlertSound(operationAlerts);
+  useAlertSound(
+    operationAlerts,
+    operation.monitoringRules.toneRepeatSeconds * 1000
+  );
   useAlertTitle(operationAlerts);
 
   // Insert the audio hint after unacknowledged critical alerts.

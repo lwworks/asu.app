@@ -3,9 +3,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { observeRules, verifyAccess } from "./access.mjs";
 
 const cache = process.env.VERIFY_CACHE ?? `${process.env.HOME}/.cache/verify-asu`;
-const { chromium, devices } = createRequire(`${cache}/`)("playwright");
+const { chromium, devices, request } = createRequire(`${cache}/`)("playwright");
 
 const URL = process.env.VERIFY_URL;
 const DIR = process.env.VERIFY_DIR;
@@ -22,7 +23,7 @@ const path = rest.find((a) => a.startsWith("path="))?.slice(5) ?? "/einsaetze";
 const PRODUCTION = [/(^|\.)xn--as-yka\.app$/, /(^|\.)asü\.app$/, /(^|\.)resend\.com$/];
 const LOCAL = new Set(["localhost", "127.0.0.1"]);
 
-const journeys = { warmup, page: pageJourney, login, otp, monitoring, alerts, blocked };
+const journeys = { warmup, page: pageJourney, login, otp, access, offline, monitoring, alerts, rules, blocked };
 if (!journeys[journey]) {
   console.error(`usage: verify drive <${Object.keys(journeys).join("|")}> [device=mobile] [path=/route]`);
   process.exit(2);
@@ -84,6 +85,67 @@ console.log(`result: ${result}${error ? ` (${error})` : ""}`);
 process.exit(result === "PASS" ? 0 : 1);
 
 // ---- Journeys -------------------------------------------------------------------------------
+
+async function access() {
+  await signIn();
+  await verifyAccess({ origin: URL, page, shot, request });
+}
+
+// Keep Vite assets reachable while disconnecting rule reads and holding sync writes.
+async function offline() {
+  let disconnected = true;
+  await context.route(URL + "/_sync/rules?**", route =>
+    disconnected ? route.abort("internetdisconnected") : route.fallback()
+  );
+  await signIn();
+  const start = page.getByRole("button", { name: "Einsatz starten" });
+  const squad = page.getByRole("button", { name: "Mit Trupp starten" });
+  await page.getByText(/Vor dem ersten Einsatz/).waitFor({ timeout: 8000 });
+  if (await start.isEnabled() || await squad.isEnabled()) throw new Error("Unverified start available");
+  await shot("first-sync-required");
+  disconnected = false;
+  await page.getByRole("button", { name: "Erneut versuchen" }).click();
+  await page.locator("#with-squad:enabled").waitFor({ timeout: 8000 });
+  const observer = await observeRules(URL, page);
+  try {
+    disconnected = true;
+    await context.route(URL + "/api/sync-token?**", route =>
+      disconnected ? route.abort("internetdisconnected") : route.fallback()
+    );
+    await page.reload();
+    const warning = page.getByText(/Überwachungsregeln sind möglicherweise veraltet/);
+    await warning.waitFor({ timeout: 15000 });
+    await shot("cached");
+    const description = "Offline " + Date.now();
+    await page.getByRole("textbox", { name: "Bezeichnung" }).fill(description);
+    await squad.click({ timeout: 8000 });
+    await page.waitForURL(/\/einsatz\/.+\/ueberwachung$/, { timeout: 10000 });
+    await warning.waitFor();
+    await page.getByText("Im Einsatz").first().waitFor({ timeout: 8000 });
+    await shot("offline-start");
+    // LiveStore cancels beforeunload while the local leader has pending edits.
+    // Playwright's forced navigation would otherwise skip the browser's prompt.
+    await page.waitForFunction(() =>
+      window.dispatchEvent(new Event("beforeunload", { cancelable: true })), null, { timeout: 15000 });
+    if (observer.hasStart(description)) throw new Error("Offline write reached server early");
+    disconnected = false;
+    const url = page.url();
+    await page.goto(URL + "/einsaetze");
+    await page.locator("#with-squad:enabled").waitFor({ timeout: 15000 });
+    await page.getByText(description, { exact: true }).first().waitFor({ timeout: 10000 });
+    await observer.waitFor("v1.OperationCreated", args =>
+      args.description === description && args.startedWithCachedRules && !!args.rulesReceipt);
+    await observer.waitFor("v1.SquadStarted");
+    await page.goto(url);
+    await warning.waitFor({ timeout: 15000 });
+    await shot("after-reconnect");
+    await page.goto(URL + "/einsaetze");
+    await page.locator("#with-squad:enabled").waitFor({ timeout: 15000 });
+    if (await warning.count()) throw new Error("Connected form still stale");
+  } finally {
+    observer.close();
+  }
+}
 
 async function signIn() {
   await page.goto(`${URL}/anmelden`);
@@ -200,8 +262,64 @@ async function alerts() {
   await shot("alerts");
 }
 
-async function operationWithSquad(name) {
+// Organization rules (ASU-R01) reach the alerts: with a Rückzugsdruck above the Startdruck, a freshly
+// started squad must retreat at once (ASU-R04). A reset affects only the next operation.
+async function rules() {
   await signIn();
+  const observer = await observeRules(URL, page);
+  try {
+    await verifyRuleSnapshots(observer);
+  } finally {
+    observer.close();
+  }
+}
+
+async function verifyRuleSnapshots(observer) {
+  await page.goto(`${URL}/einstellungen/einsaetze`);
+  const retreat = page.getByLabel("Rückzugsdruck (bar)");
+  // A value JavaScript cannot hold exactly is refused at input.
+  await retreat.fill("9007199254740993");
+  await retreat.press("Enter");
+  await page.getByRole("alert").filter({ hasText: "Zahl zu groß." }).waitFor({ timeout: 5_000 });
+  await retreat.fill("310");
+  await retreat.press("Enter");
+  await observer.waitFor("v1.MonitoringRulesSet", (args) => args.retreatPressure === 310);
+  await shot("retreat-310");
+
+  await page.goto(`${URL}/einsaetze`);
+  await operationWithSquad("Übung Regeln", { signedIn: true });
+  await page.getByRole("button", { name: "Einsatz starten" }).click();
+  await page.getByText("Im Einsatz").first().waitFor({ timeout: 10_000 });
+  await expectAlert(/muss den Rückzug antreten/);
+  await observer.waitFor("v1.SquadStarted");
+  await shot("retreat-alert");
+  const opUrl = page.url();
+
+  await page.goto(`${URL}/einstellungen/einsaetze`);
+  await page.getByLabel("Rückzugsdruck (bar)").fill("");
+  await page.getByLabel("Rückzugsdruck (bar)").press("Enter");
+  await page.waitForFunction(() => document.getElementById("monitoring-rule-retreatPressure")?.value === "60", null, { timeout: 10_000 });
+  await observer.waitFor("v1.MonitoringRulesSet", (args) => args.retreatPressure === null);
+  await shot("retreat-default");
+
+  await page.goto(opUrl);
+  await page.getByText("Im Einsatz").first().waitFor({ timeout: 10_000 });
+  await expectAlert(/muss den Rückzug antreten/);
+  await shot("existing-operation-keeps-alert");
+
+  await page.goto(`${URL}/einsaetze`);
+  await operationWithSquad("Übung Standard", { signedIn: true });
+  await page.getByRole("button", { name: "Einsatz starten" }).click();
+  await page.getByText("Im Einsatz").first().waitFor({ timeout: 10_000 });
+  await expectAlert(/Kein Sicherheitstrupp/);
+  if (await page.getByRole("alert").filter({ hasText: /Rückzug/ }).count()) throw new Error("New operation reused the old Rückzugsdruck");
+  await observer.waitFor("v1.OperationCreated", (args) => args.monitoringRules?.retreatPressure === 60);
+  await shot("new-operation-default");
+}
+
+async function operationWithSquad(name, { signedIn = false } = {}) {
+  if (!signedIn) await signIn();
+  else await page.getByRole("textbox", { name: "Bezeichnung" }).waitFor({ timeout: 15_000 });
   await page.getByRole("textbox", { name: "Bezeichnung" }).fill(name);
   await page.getByRole("textbox", { name: "Einsatzort" }).fill("Feuerwehrhaus");
   await page.getByRole("button", { name: "Einsatz starten" }).click();

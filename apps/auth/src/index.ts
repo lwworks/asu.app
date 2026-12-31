@@ -1,5 +1,7 @@
 import { Hono } from "hono";
-import type { AppEnv } from "./types.ts";
+import { WorkerEntrypoint } from "cloudflare:workers";
+import { getMembership } from "./lib/access.ts";
+import type { AppEnv, Bindings } from "./types.ts";
 import { getDb } from "./db.ts";
 import { getAuth } from "./auth.ts";
 import orgsRoutes from "./routes/orgs.ts";
@@ -7,6 +9,14 @@ import invitesRoutes, { orgInvitesRoutes } from "./routes/invites.ts";
 import syncTokenRoutes from "./routes/sync-token.ts";
 import filesRoutes from "./routes/files.ts";
 import geocodeRoutes from "./routes/geocode.ts";
+
+// Private service binding. The sync worker never needs access to the auth database.
+export class SyncAccess extends WorkerEntrypoint<Bindings> {
+  async roleFor(orgId: string, userId: string) {
+    const membership = await getMembership(getDb(this.env.DB), orgId, userId);
+    return membership?.role ?? null;
+  }
+}
 
 const app = new Hono<AppEnv>();
 

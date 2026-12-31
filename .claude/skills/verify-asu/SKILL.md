@@ -55,9 +55,11 @@ $V drive <journey> [device=mobile] [path=/route]
 |---|---|---|
 | `page` | sign in, open `path=` (default `/einsaetze`), screenshot; for small UI changes | — |
 | `login` | password sign-in lands on Einsätze with the seeded organization | [anmeldung](features/anmeldung.md) |
+| `access` | Personal controls and live sync authorization across role changes | [roles](features/roles.md) |
 | `otp` | sign-in with an e-mailed code; the code appears only in the local auth log | [anmeldung](features/anmeldung.md) |
 | `monitoring` | operation, squad with free-text member, start, Sicherheitstrupp alert, pressure reading, Einsatzverlauf, PDF | [einsatz-ueberwachung](features/einsatz-ueberwachung.md), [einsatzverlauf](features/einsatzverlauf.md) |
 | `alerts` | squad started 12 min ago: Druckabfrage alert and plausible Restdruck | [alarme](features/alarme.md) |
+| `rules` | After resetting Rückzugsdruck from 310 to 60 bar, the first operation keeps its alert after reload and the next uses the default | [alarme](features/alarme.md) |
 | `blocked` | the production guard aborts a request to the production app | — |
 
 Desktop is 1440×900; `device=mobile` emulates a Pixel 7 (Chromium). Each journey uses a fresh browser context and signs in through the UI. Exit code 0 means PASS.

@@ -1,12 +1,15 @@
 # Ontology
 
+- **Verified rules** are the organization's effective monitoring settings confirmed by the sync worker.
+  A receipt identifies the exact values verified for one account, organization and LiveStore client.
+
 - **Druckabfrage:** Asking a deployed squad for its current cylinder pressure over radio. Due every interval
   set by the organization (ASU-R01). Code: `pressure-check-overdue`, `checkIntervalMinutes`.
 - **Restdruckwarneinrichtung:** Warning device on the breathing apparatus that sounds between 55 and 65 bar.
   It is the trigger for the Rückzug.
 - **Rückzug:** The squad leaves the hazard area. Indicated by the Restdruckwarneinrichtung.
 - **Rückzugsdruck:** The pressure at which the app predicts the Rückzug. The default (ASU-R02) is the middle
-  of the Restdruckwarneinrichtung's range. Code: `criticalPressure`, alert `pressure-critical`.
+  of the Restdruckwarneinrichtung's range. Code: `retreatPressure`, alert `pressure-critical`.
 - **Admin / Nutzer:** The two roles of a user in an organization. UI shows "Nutzer" for the role `member`.
   At least one Admin always remains.
 - **Sicherheitstrupp:** Squad held ready to rescue deployed squads. Code: `safetyTeam`.

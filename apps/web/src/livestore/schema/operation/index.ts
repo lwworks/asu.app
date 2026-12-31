@@ -1,9 +1,17 @@
+import {
+  MONITORING_RULE_KEYS,
+  MonitoringRulesSchema,
+  resolveMonitoringRules,
+} from "@/lib/monitoring-rules";
+import { ORG_SETTINGS_ID, orgSettingsTable } from "../org-settings";
 import { Events, Schema, State } from "@livestore/livestore";
 
 export const operationsTable = State.SQLite.table({
   name: "operation",
   columns: {
     id: State.SQLite.text({ primaryKey: true }),
+    monitoringRules: State.SQLite.json({ schema: MonitoringRulesSchema }),
+    rulesPossiblyStale: State.SQLite.boolean({ default: false }),
     description: State.SQLite.text({ default: "" }),
     slug: State.SQLite.text({ default: "" }),
     /** When the operation was actually created (log order). Never changes. */
@@ -44,6 +52,10 @@ export const operationsEvents = {
     name: "v1.OperationCreated",
     schema: Schema.Struct({
       id: Schema.String,
+      monitoringRules: Schema.optional(MonitoringRulesSchema),
+      rulesRevision: Schema.optional(Schema.Number),
+      rulesReceipt: Schema.optional(Schema.String),
+      startedWithCachedRules: Schema.optional(Schema.Boolean),
       description: Schema.String,
       slug: Schema.String,
       createdAt: Schema.Date,
@@ -111,21 +123,41 @@ export const operationsEvents = {
 export const operationsMaterializers = State.SQLite.materializers(
   operationsEvents,
   {
-    "v1.OperationCreated": ({
-      id,
-      description,
-      slug,
-      createdAt,
-      startedAt,
-      recordKeeper,
-      recordKeeperId,
-      radioGroup,
-      location,
-      locationLat,
-      locationLng,
-    }) =>
-      operationsTable.insert({
+    "v1.OperationCreated": (
+      {
+        monitoringRules,
+        rulesReceipt,
+        startedWithCachedRules,
         id,
+        description,
+        slug,
+        createdAt,
+        startedAt,
+        recordKeeper,
+        recordKeeperId,
+        radioGroup,
+        location,
+        locationLat,
+        locationLng,
+      },
+      { query }
+    ) => {
+      // Compare at creation in log order, never against later admin changes.
+      // An older receipt must show a warning even if its sender omitted the flag.
+      const current =
+        rulesReceipt || !monitoringRules
+          ? resolveMonitoringRules(
+              query(orgSettingsTable.where({ id: ORG_SETTINGS_ID }))[0]
+            )
+          : undefined;
+      const snapshot = resolveMonitoringRules(monitoringRules ?? current);
+      return operationsTable.insert({
+        id,
+        monitoringRules: snapshot,
+        rulesPossiblyStale:
+          !!startedWithCachedRules ||
+          (!!current &&
+            MONITORING_RULE_KEYS.some((key) => snapshot[key] !== current[key])),
         description,
         slug,
         createdAt,
@@ -136,7 +168,8 @@ export const operationsMaterializers = State.SQLite.materializers(
         location: location?.trim() || null,
         locationLat: location?.trim() ? (locationLat ?? null) : null,
         locationLng: location?.trim() ? (locationLng ?? null) : null,
-      }),
+      });
+    },
     "v1.OperationLocationSet": ({ id, location, lat, lng }) =>
       operationsTable
         .update({
@@ -146,9 +179,7 @@ export const operationsMaterializers = State.SQLite.materializers(
         })
         .where({ id }),
     "v1.OperationDescriptionUpdated": ({ id, description }) =>
-      operationsTable
-        .update({ description: description.trim() })
-        .where({ id }),
+      operationsTable.update({ description: description.trim() }).where({ id }),
     "v1.OperationStartTimeUpdated": ({ id, startedAt, createdAt }) =>
       operationsTable
         .update({ startedAt: startedAt ?? createdAt ?? null })

@@ -8,33 +8,27 @@
  * - The prediction is never negative and never above the latest reading.
  * - No air is consumed while the squad is paused (mask off).
  * - The consumption rate is only derived from readings that lie far enough
- *   apart and is clamped to a plausible range; otherwise a default is used.
- * - The displayed value is rounded down (conservative).
+ *   apart and is clamped to a plausible range; otherwise the organization's
+ *   consumption rate is used.
+ * - The displayed value is rounded down to the rounding step (conservative).
  */
 
-export const PRESSURE_CONFIG = {
-  /** bar/min assumed when no measured rate is available. */
-  defaultRate: 10,
+import type { MonitoringRules } from "./monitoring-rules";
+
+/** Plausibility bounds for a measured rate. Not organization rules. */
+const RATE_CONFIG = {
   /** Lower / upper bound for a measured consumption rate (bar/min). */
   minRate: 3,
   maxRate: 40,
   /** Minimum active time between two readings to derive a rate. */
   minRateWindowMinutes: 2,
-  /** Displayed pressure is rounded down to this step. */
-  step: 5,
-  /** At or below this predicted pressure the squad must retreat. */
-  criticalPressure: 60,
-  /** A new pressure reading is required after this many active minutes. */
-  checkIntervalMinutes: 10,
-  /** Start pressure assumed when no member has one. */
-  defaultStartPressure: 300,
 } as const;
 
 export type PressureReading = { pressure: number; timestamp: Date };
 export type PauseInterval = { pausedAt: Date; resumedAt: Date | null };
 
 export type PressureState = {
-  /** Predicted pressure, rounded down to `step`. */
+  /** Predicted pressure, rounded down to the rounding step. */
   predicted: number;
   /** Latest measured reading the prediction is based on. */
   anchor: PressureReading;
@@ -71,15 +65,14 @@ const isValidPressure = (value: number | null | undefined): value is number =>
 
 /** Lowest start pressure of the given (non-removed) members. */
 export const squadStartPressure = (
-  members: { startPressure: number | null; removedAt: Date | null }[]
+  members: { startPressure: number | null; removedAt: Date | null }[],
+  defaultStartPressure: number
 ): number => {
   const pressures = members
     .filter((member) => member.removedAt === null)
     .map((member) => member.startPressure)
     .filter((pressure): pressure is number => isValidPressure(pressure) && pressure > 0);
-  return pressures.length > 0
-    ? Math.min(...pressures)
-    : PRESSURE_CONFIG.defaultStartPressure;
+  return pressures.length > 0 ? Math.min(...pressures) : defaultStartPressure;
 };
 
 export const computePressure = ({
@@ -88,12 +81,14 @@ export const computePressure = ({
   readings,
   pauses,
   now,
+  rules,
 }: {
   startPressure: number;
   startedAt: Date;
   readings: PressureReading[];
   pauses: PauseInterval[];
   now: Date;
+  rules: Pick<MonitoringRules, "consumptionRate" | "roundingStep">;
 }): PressureState => {
   const nowMs = now.getTime();
   const startMs = startedAt.getTime();
@@ -125,16 +120,16 @@ export const computePressure = ({
     if (series[i].pressure > series[i - 1].pressure) segmentStart = i;
   }
 
-  let rate: number = PRESSURE_CONFIG.defaultRate;
+  let rate = rules.consumptionRate;
   let rateSource: PressureState["rateSource"] = "default";
   for (let i = anchorIndex - 1; i >= segmentStart; i--) {
     const minutes =
       activeMs(series[i].timestamp, anchor.timestamp, pauses, now) / MINUTE;
-    if (minutes >= PRESSURE_CONFIG.minRateWindowMinutes) {
+    if (minutes >= RATE_CONFIG.minRateWindowMinutes) {
       const measured = (series[i].pressure - anchor.pressure) / minutes;
       rate = Math.min(
-        PRESSURE_CONFIG.maxRate,
-        Math.max(PRESSURE_CONFIG.minRate, measured)
+        RATE_CONFIG.maxRate,
+        Math.max(RATE_CONFIG.minRate, measured)
       );
       rateSource = "measured";
       break;
@@ -146,7 +141,7 @@ export const computePressure = ({
   const raw = anchor.pressure - rate * minutesSinceReading;
   const clamped = Math.min(anchor.pressure, Math.max(0, raw));
   const predicted =
-    Math.floor(clamped / PRESSURE_CONFIG.step) * PRESSURE_CONFIG.step;
+    Math.floor(clamped / rules.roundingStep) * rules.roundingStep;
 
   return { predicted, anchor, rate, rateSource, minutesSinceReading };
 };

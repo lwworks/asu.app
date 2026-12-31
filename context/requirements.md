@@ -7,7 +7,15 @@ Protected. Agents change these only with Lukas's explicit approval (label `inten
 - **ASU-R01 Organization-maintained rules:** Each organization maintains its own monitoring rules: assumed air
   consumption, Druckabfrage interval, Rückzugsdruck, Sicherheitstrupp delay, rounding of displayed pressure
   (whole bar, down to 5 or down to 10; always rounded down), how long an acknowledged alert stays muted, how
-  often the alert tone repeats, default Startdruck and Mindestdruck.
+  often the alert tone repeats, default Startdruck and Mindestdruck. Admins may edit these rules at any
+  time. Each operation captures the complete effective rule set when it starts. Later edits apply only
+  to future operations. Before the first start on a device the account must sync the organization's
+  rules. Offline starts use the last verified rules, even if an admin changed them in the meantime.
+  The app must visibly flag rules that may be stale.
+  - Enter whole numbers only. Consumption, Druckabfrage interval, tone repeat interval and default
+    Startdruck must be positive.
+  - Rückzugsdruck, Mindestdruck, Sicherheitstrupp delay and mute duration may be zero or positive.
+  - Rounding steps are limited to 1, 5 or 10 bar. The other fields have no domain-specific upper limits.
 - **ASU-R02 Defaults:** Without an organization setting, the rules are: consumption 10 bar/min (100 bar per
   10 minutes), Druckabfrage every 10 minutes, Rückzugsdruck 60 bar, Sicherheitstrupp delay 0 minutes,
   pressure rounded down to 5 bar, acknowledged alerts muted for 2 minutes, tone repeated every 5 seconds,

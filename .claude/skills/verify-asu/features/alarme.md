@@ -1,6 +1,7 @@
 # Alarme
 
 The app alerts the monitoring person while squads are deployed: no Sicherheitstrupp available (ASU-R08), Druckabfrage due (ASU-R03), Rückzugsdruck reached (ASU-R04). Alerts show at the top of the operation pages with role `alert`, sound a tone and can be acknowledged.
+Thresholds, intervals, mute duration and tone repetition come from the organization settings captured at operation start. The numbers below are the ASU-R02 defaults.
 
 ## Sub-features
 
@@ -19,6 +20,8 @@ Preconditions: baseline.
 
 - **Sicherheitstrupp.** Part of `verify drive monitoring`: after the start, an element with role `alert` containing „Kein Sicherheitstrupp in Bereitstellung“.
 - **Druckabfrage and Restdruck.** `verify drive alerts`: the squad is started with „Startzeit“ 12 minutes ago (the real path for a squad entered late). Expected: Restdruck at most 180 bar (300 bar minus 12 min × 10 bar/min) and a Druckabfrage alert.
+
+- **Organization rules.** Run `verify drive rules` on its own. A second local connection verifies the server broadcasts before the browser reloads. Set Rückzugsdruck to 310 bar, start a squad with 300 bar and expect „… muss den Rückzug antreten.“ Reset the setting to the ASU-R02 default of 60 bar. Reload the operation and confirm the alert remains. Start another operation with the same pressure and confirm it has no Rückzug alert.
 
 ## Gotchas
 

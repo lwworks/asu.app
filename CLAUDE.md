@@ -90,7 +90,13 @@ The app uses Livestore for event-driven state management with client-side SQLite
 
 - `apps/sync/` — Cloudflare Worker with Durable Objects
 - `storeId = orgId` → one Durable Object per org
-- JWT validation on WebSocket connect: signature, expiry and `storeId = orgId`. Membership is checked only when the auth worker issues the token (1 h lifetime)
+- WebSocket connections require a signed, unexpired sync token for the store and current membership.
+- The private `SyncAccess` service binding checks membership again on each push. Deploy auth before sync.
+- Classify each synced event in `apps/sync/src/permissions.ts`. Unclassified events block the batch.
+- Local store IDs include both the organization UUID and user. The worker sends only the organization UUID to sync.
+- The pnpm patches for LiveStore 0.3.1 bind socket identity and authorize before writes (`sync-cf`),
+  rebase the local queue after an explicit denial (`common`) and invalidate stale SQLite results on
+  rollback (`livestore`). On upgrade, retain these guarantees and run `tools/verify/bin/verify drive access`.
 
 ### Routing: TanStack Router
 

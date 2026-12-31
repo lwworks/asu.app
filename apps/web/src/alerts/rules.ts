@@ -1,6 +1,6 @@
+import type { MonitoringRules } from "@/lib/monitoring-rules";
 import {
   computePressure,
-  PRESSURE_CONFIG,
   squadStartPressure,
   type PauseInterval,
   type PressureReading,
@@ -10,8 +10,7 @@ import type { Squad } from "@/livestore/schema/operation/squad";
 import type { SquadMember } from "@/livestore/schema/operation/squad-member";
 import type { ActiveAlert, Alert, AlertSeverity } from "./types";
 
-/** After this time an acknowledged but unresolved alert sounds again. */
-export const ACKNOWLEDGEMENT_SNOOZE_MS = 2 * 60_000;
+const MINUTE = 60_000;
 
 export type SquadSnapshot = {
   squad: Pick<
@@ -25,15 +24,20 @@ export type SquadSnapshot = {
 
 export const squadPressureState = (
   { squad, members, readings, pauses }: SquadSnapshot,
-  now: Date
+  now: Date,
+  rules: Pick<
+    MonitoringRules,
+    "consumptionRate" | "roundingStep" | "defaultStartPressure"
+  >
 ): PressureState | null => {
   if (!squad.startedAt) return null;
   return computePressure({
-    startPressure: squadStartPressure(members),
+    startPressure: squadStartPressure(members, rules.defaultStartPressure),
     startedAt: squad.startedAt,
     readings,
     pauses,
     now,
+    rules,
   });
 };
 
@@ -41,13 +45,12 @@ export const evaluateAlerts = ({
   operationId,
   squads,
   now,
-  safetyTeamAlertDelayMinutes = 0,
+  rules,
 }: {
   operationId: string;
   squads: SquadSnapshot[];
   now: Date;
-  /** Grace period after the first squad of the operation started. */
-  safetyTeamAlertDelayMinutes?: number;
+  rules: MonitoringRules;
 }): Alert[] => {
   const alerts: Alert[] = [];
 
@@ -64,7 +67,7 @@ export const evaluateAlerts = ({
     ...squads.map(({ squad }) => squad.startedAt?.getTime() ?? Infinity)
   );
   const safetyTeamRequired =
-    now.getTime() - firstStart >= safetyTeamAlertDelayMinutes * 60_000;
+    now.getTime() - firstStart >= rules.safetyTeamDelayMinutes * MINUTE;
 
   if (
     active.length > 0 &&
@@ -82,10 +85,10 @@ export const evaluateAlerts = ({
 
   for (const snapshot of active) {
     const { squad } = snapshot;
-    const state = squadPressureState(snapshot, now);
+    const state = squadPressureState(snapshot, now, rules);
     if (!state) continue;
 
-    if (state.predicted <= PRESSURE_CONFIG.criticalPressure) {
+    if (state.predicted <= rules.retreatPressure) {
       alerts.push({
         key: `pressure-critical:${squad.id}`,
         type: "pressure-critical",
@@ -96,9 +99,7 @@ export const evaluateAlerts = ({
       });
     }
 
-    const overdueBy =
-      state.minutesSinceReading - PRESSURE_CONFIG.checkIntervalMinutes;
-    if (overdueBy >= 0) {
+    if (state.minutesSinceReading >= rules.checkIntervalMinutes) {
       alerts.push({
         key: `pressure-check-overdue:${squad.id}:${state.anchor.timestamp.getTime()}`,
         type: "pressure-check-overdue",
@@ -121,7 +122,9 @@ const severityOrder: Record<AlertSeverity, number> = {
 export const applyAcknowledgements = (
   alerts: Alert[],
   acknowledgements: { alertKey: string; acknowledgedAt: Date }[],
-  now: Date
+  now: Date,
+  /** How long an acknowledged but unresolved alert stays muted. */
+  muteMinutes: number
 ): ActiveAlert[] => {
   const latest = new Map<string, Date>();
   for (const { alertKey, acknowledgedAt } of acknowledgements) {
@@ -135,7 +138,7 @@ export const applyAcknowledgements = (
       const acknowledgedAt = latest.get(alert.key) ?? null;
       const muted =
         acknowledgedAt !== null &&
-        now.getTime() - acknowledgedAt.getTime() < ACKNOWLEDGEMENT_SNOOZE_MS;
+        now.getTime() - acknowledgedAt.getTime() < muteMinutes * MINUTE;
       return { ...alert, acknowledgedAt, muted };
     })
     .sort(

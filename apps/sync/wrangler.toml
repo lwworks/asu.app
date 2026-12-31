@@ -23,3 +23,8 @@ database_id = "344e7db9-a455-47ff-8e1e-a662f26332a3"
 
 [placement]
 mode = "smart"
+
+[[services]]
+binding = "SYNC_ACCESS"
+service = "asu-auth"
+entrypoint = "SyncAccess"

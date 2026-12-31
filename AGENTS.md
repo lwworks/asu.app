@@ -18,8 +18,9 @@ Never push to `main`, merge or deploy. Merging to `main` deploys the app and sit
 
 ## Rules and enforcement
 
-- Only Lukas may approve changes to `context/vision.md` or `context/requirements.md`. The protected intent check requires the `intent-freigabe` label. Agents must never set it.
-- Run `pnpm check` locally. CI runs the same command.
+- Factory checks PRs from this repository targeting `main`. For forks or other targets, verify the checks and approval manually before merging.
+- Only Lukas may approve changes to `context/vision.md` or `context/requirements.md` on any PR. `Factory / PR Description` requires the `intent-freigabe` label. Agents must never set it.
+- Run `pnpm check` locally. `Factory / CI` runs the same command via `t3.json` on eligible PRs and the latest `main` commit.
 - Use only the local stack. `tools/verify` prevents Wrangler and Vite from loading environment files, blocks production requests and WebSockets and blocks Resend. Its doctor rejects non-local URLs.
 - Never load or copy production environment files, start the app with `apps/web/.env.local`, send real email, or read production accounts, organizations, operations or logs. Never run Vercel commands, deployment scripts or production migrations. Use Wrangler only through `tools/verify` for local development and local D1 commands. Describe any required production action for a human in the PR.
 - Reserve ports 60001, 4321, 8787 and 8788 for the developer. Use `tools/verify/bin/verify launch` for a free port block starting at 3200 and finish with `tools/verify/bin/verify cleanup`.
